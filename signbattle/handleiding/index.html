@@ -27,8 +27,14 @@ h2{font-family:Fredoka,sans-serif;font-size:21px;margin:0 0 6px}
   box-shadow:4px 5px 0 rgba(61,44,141,.22)}
 ol,ul{padding-left:22px;margin:0} li{margin:5px 0}
 .mag{background:#E3F8EE} .magniet{background:#FFE6E8}
-table{border-collapse:collapse;width:100%} td{padding:7px 4px;vertical-align:top;border-bottom:1.5px dashed #CDB8F5}
-tr:last-child td{border-bottom:none} .ic{font-size:22px;width:34px;text-align:center} .vak{font-weight:800;white-space:nowrap}
+.vakjes{list-style:none;padding:0;margin:0}
+.vakjes li{display:grid;grid-template-columns:34px 1fr;gap:2px 8px;padding:9px 0;margin:0;border-bottom:1.5px dashed #CDB8F5}
+.vakjes li:last-child{border-bottom:none}
+.vakjes .ic{font-size:22px;line-height:1.2;text-align:center;grid-row:span 2}
+.vakjes b.vak{font-weight:800}
+.vakjes .nr{display:inline-block;min-width:22px;padding:0 6px;margin-right:4px;border-radius:99px;background:var(--inkt);color:#fff;font-size:13px;text-align:center}
+.sub{font-family:Fredoka,sans-serif;font-size:24px;margin:0 0 8px}
+*{overflow-wrap:anywhere}
 .knoppen{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .knop{font-family:Fredoka,sans-serif;font-size:17px;color:#fff;text-decoration:none;background:var(--mandarijn);
   border:3px solid var(--inkt);border-radius:14px;padding:9px 16px;box-shadow:0 4px 0 var(--inkt)}
@@ -39,7 +45,8 @@ a{color:var(--inkt)}
 </head>
 <body>
 <div class="wrap">
- <h1>SIGN BATTLE · spelregels</h1>
+ <h1>SIGN BATTLE</h1>
+ <p class="sub">Spelregels</p>
  <span class="slogan">SEE IT. SIGN IT. GUESS IT.</span>
  <div class="knoppen">
   <a class="knop" href="../">📲 Download de app</a>
@@ -85,15 +92,15 @@ a{color:var(--inkt)}
  <div class="kaart"><h2>✨ Speciale vakjes</h2>
   <p style="margin-top:0">Een speciaal vakje werkt alleen als je beurt er <b>precies op eindigt</b>. Alleen de deur 🚪 werkt
   ook als je erlangs komt. Brengt een effect je op een ander speciaal vakje, dan gebeurt daar niets meer.</p>
-  <table>
-   <tr><td class="ic">🟤</td><td class="vak">11 Oorsmeer!</td><td>Glibber 1 vakje terug, naar 10.</td></tr>
-   <tr><td class="ic">🥁</td><td class="vak">14 Boing!</td><td>Stuiter meteen door naar 16.</td></tr>
-   <tr><td class="ic">💨</td><td class="vak">17 Plop!</td><td>Je volgende beurt loop je door de <b>Buis van Eustachius</b>: 3 vakjes, dan verder vanaf 23. Zo sla je 18 t/m 22 over!</td></tr>
-   <tr><td class="ic">🚪</td><td class="vak">25 Deur dicht!</td><td>Kom je hier langs, dan stop je hier, ook als je verder mocht. Stappen die je over hebt, vervallen. Volgende beurt ga je gewoon door.</td></tr>
-   <tr><td class="ic">🙌</td><td class="vak">27 · 33 Iedereen raadt!</td><td>Jullie volgende beurt raden <b>alle teams</b> mee. Elk woord is voor het team dat het als eerste goed roept: dat team zet 1 stap.</td></tr>
-   <tr><td class="ic">🌀</td><td class="vak">29 Duizelig!</td><td>Je volgende beurt loop je eerst het rondje van het <b>Evenwichtsorgaan</b>: 3 vakjes, dan verder vanaf 31.</td></tr>
-   <tr><td class="ic">⚡</td><td class="vak">36 Bliksem!</td><td>Schiet meteen door naar 38.</td></tr>
-  </table></div>
+  <ul class="vakjes">
+   <li><span class="ic">🟤</span><b class="vak"><span class="nr">11</span>Oorsmeer!</b><span>Glibber 1 vakje terug, naar 10.</span></li>
+   <li><span class="ic">🥁</span><b class="vak"><span class="nr">14</span>Boing!</b><span>Stuiter meteen door naar 16.</span></li>
+   <li><span class="ic">💨</span><b class="vak"><span class="nr">17</span>Plop!</b><span>Je volgende beurt loop je door de <b>Buis van Eustachius</b>: 3 vakjes, dan verder vanaf 23. Zo sla je 18 t/m 22 over!</span></li>
+   <li><span class="ic">🚪</span><b class="vak"><span class="nr">25</span>Deur dicht!</b><span>Kom je hier langs, dan stop je hier, ook als je verder mocht. Stappen die je over hebt, vervallen. Volgende beurt ga je gewoon door.</span></li>
+   <li><span class="ic">🙌</span><b class="vak"><span class="nr">27 · 33</span>Iedereen raadt!</b><span>Jullie volgende beurt raden <b>alle teams</b> mee. Elk woord is voor het team dat het als eerste goed roept: dat team zet 1 stap.</span></li>
+   <li><span class="ic">🌀</span><b class="vak"><span class="nr">29</span>Duizelig!</b><span>Je volgende beurt loop je eerst het rondje van het <b>Evenwichtsorgaan</b>: 3 vakjes, dan verder vanaf 31.</span></li>
+   <li><span class="ic">⚡</span><b class="vak"><span class="nr">36</span>Bliksem!</b><span>Schiet meteen door naar 38.</span></li>
+  </ul></div>
 
  <div class="kaart"><h2>🏆 Wie wint?</h2>
   Wie de hersenen haalt, hoeft er niet precies op te landen. Onthoud wel hoeveel stappen je <b>over</b> had.
@@ -103,7 +110,7 @@ a{color:var(--inkt)}
 
  <div class="lint">🤟 Nederlandse Gebarentaal (NGT) is een echte taal, met een eigen grammatica, en is sinds 2021 bij wet
   erkend. De gebaren in de app komen uit het woordenboek van het
-  <a href="https://www.gebarencentrum.nl" style="color:#fff">Nederlands Gebarencentrum</a> en worden met toestemming gebruikt.</div>
+  <a href="https://www.gebarencentrum.nl" style="color:#fff">Nederlands Gebarencentrum</a>.</div>
 </div>
 </body>
 </html>
