@@ -1,15 +1,15 @@
 /* Tijdelijk wachtwoordslot voor Sign Battle (tot de toestemming van het Gebarencentrum er is).
-   Wachtwoorden staan hier alleen als SHA-256 van "signbattle:" + wachtwoord (kleine letters, zonder spaties).
+   Wachtwoorden staan hier alleen als SHA-256 van "signbattle:" + wachtwoord (hoofdlettergevoelig; alleen spaties aan begin/eind tellen niet).
    Weghalen: de <script src="/signbattle/slot.js"> uit de pagina's halen. */
 (function () {
   var GELDIG = [
-    "ce5c7ff122bdc770d0178872e66296e09d06bd0ac475e315a9f5d4c9f04fe16a",
-    "c5d895904f7d56711f4e3b52d3bfcaa241c77e062616baff47b908ee2ac3a5e7",
-    "56e235cb3727c02b730cb31a19f61cf7981190f624dc5ed0b06fa0a5fd70ce2b",
-    "3cfb6330236886386d13a8187d4cb5e87a9faaad000cb2e2bf75880f8329f2d0",
-    "32492464493a64b24dcc44ea4a5e5f605f3e62b633fad8e6f79f7cd019b734ad"
+    "3f127f6beae3274f28c50c40b69a2fdcaf8da70dbf04051bfa57d379d995363e",
+    "3c4e3691b7a7b844386beb2ee7645c126fde266d69aab6bea7373dd380476554",
+    "7be16b3418b7530c1a66a6b6afa365c2bffaeeb02d706fd6bedfd5d7e1db5c09",
+    "9f3272efc3546744ff1a1a455e3f55363dd85345f40137e2df0f1e0619ffb5e3",
+    "768167e90d9b7ed4cddab124d367b003b4949fb43984ec2b80b68e3eb757bf8e"
   ];
-  var SLEUTEL = "signbattle-open";
+  var SLEUTEL = "signbattle-open2";
   try { if (localStorage.getItem(SLEUTEL) === "1") return; } catch (e) {}
 
   var html = document.documentElement;
@@ -43,7 +43,7 @@
     slot.innerHTML =
       '<form autocomplete="off">' +
       '<div class="oor">🔒👂</div><h1>SIGN BATTLE</h1>' +
-      '<p>Deze pagina is nog even geheim.<br>Vul het wachtwoord in dat je gekregen hebt.</p>' +
+      '<p>Deze pagina is nog even geheim.<br>Vul het wachtwoord in dat je gekregen hebt.<br>Let op hoofdletters en tekens!</p>' +
       '<input type="password" aria-label="Wachtwoord" placeholder="Wachtwoord" autocapitalize="none" autofocus>' +
       '<button type="submit">Open! 🔓</button><p class="fout" aria-live="polite"></p></form>';
     document.body.appendChild(slot);
@@ -51,7 +51,7 @@
     invoer.focus();
     slot.querySelector("form").addEventListener("submit", function (ev) {
       ev.preventDefault();
-      var schoon = invoer.value.toLowerCase().replace(/[^a-z0-9]/g, "");
+      var schoon = invoer.value.trim();
       hash("signbattle:" + schoon).then(function (h) {
         if (GELDIG.indexOf(h) >= 0) {
           try { localStorage.setItem(SLEUTEL, "1"); } catch (e) {}
