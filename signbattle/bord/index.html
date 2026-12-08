@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<script src="/signbattle/slot.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign Battle – bordspel printen</title>
+<meta name="description" content="Print het bord van Sign Battle zelf: op A4, A3 of A2, met pionnen erbij.">
+<link rel="canonical" href="https://kvdhdevelopment.github.io/signbattle/bord/">
+<meta name="theme-color" content="#FF6B3D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Ccircle cx='54' cy='54' r='50' fill='%23FF6B3D'/%3E%3Ccircle cx='54' cy='54' r='40' fill='%23FFD23F'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(/fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(/fonts/nunito-latin-800-normal.woff2) format('woff2')}
+:root{--room:#FFF4E0;--mandarijn:#FF6B3D;--zon:#FFD23F;--inkt:#3D2C8D;--lagune:#2EC4B6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;font-weight:600;color:var(--inkt);line-height:1.5;
+  background:var(--room) radial-gradient(circle,rgba(46,196,182,.35) 2px,transparent 2.5px) 0 0/46px 46px}
+.wrap{max-width:720px;margin:0 auto;padding:20px 18px 48px}
+h1{font-family:Fredoka,sans-serif;font-size:clamp(30px,8vw,44px);line-height:1.05;margin:6px 0 4px;color:var(--mandarijn);
+  -webkit-text-stroke:1.6px var(--inkt);paint-order:stroke fill;letter-spacing:.5px}
+.slogan{display:inline-block;background:var(--zon);border:2.5px solid var(--inkt);border-radius:99px;padding:2px 12px;
+  font-weight:800;font-size:13px;letter-spacing:.5px}
+h2{font-family:Fredoka,sans-serif;font-size:21px;margin:0 0 6px}
+.kaart{background:#fff;border:3px solid var(--inkt);border-radius:18px;padding:16px 18px;margin:14px 0;
+  box-shadow:4px 5px 0 rgba(61,44,141,.22)}
+ol,ul{padding-left:22px;margin:0} li{margin:5px 0}
+.mag{background:#E3F8EE} .magniet{background:#FFE6E8}
+.vakjes{list-style:none;padding:0;margin:0}
+.vakjes li{display:grid;grid-template-columns:34px 1fr;gap:2px 8px;padding:9px 0;margin:0;border-bottom:1.5px dashed #CDB8F5}
+.vakjes li:last-child{border-bottom:none}
+.vakjes .ic{font-size:22px;line-height:1.2;text-align:center;grid-row:span 2}
+.vakjes b.vak{font-weight:800}
+.vakjes .nr{display:inline-block;min-width:22px;padding:0 6px;margin-right:4px;border-radius:99px;background:var(--inkt);color:#fff;font-size:13px;text-align:center}
+.sub{font-family:Fredoka,sans-serif;font-size:24px;margin:0 0 8px}
+*{overflow-wrap:anywhere}
+.knoppen{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.knop{font-family:Fredoka,sans-serif;font-size:17px;color:#fff;text-decoration:none;background:var(--mandarijn);
+  border:3px solid var(--inkt);border-radius:14px;padding:9px 16px;box-shadow:0 4px 0 var(--inkt)}
+.knop.tweede{background:var(--lagune)}
+.lint{background:var(--lagune);color:#fff;border:3px solid var(--inkt);border-radius:16px;padding:12px 16px;font-weight:800}
+a{color:var(--inkt)}
+.terug{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:16px;text-decoration:none;
+  background:#fff;border:2.5px solid var(--inkt);border-radius:99px;padding:5px 14px;box-shadow:0 3px 0 var(--inkt)}
+.voorbeeld{width:100%;height:auto;border:3px solid var(--inkt);border-radius:14px;display:block;margin-top:12px;background:#fff}
+.keuzes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px;margin-top:10px}
+.keuze{display:flex;flex-direction:column;gap:4px;background:var(--room);border:2.5px solid var(--inkt);border-radius:14px;
+  padding:12px 14px;text-decoration:none;box-shadow:0 4px 0 var(--inkt);transition:transform .1s}
+.keuze:hover{transform:translateY(-2px)} .keuze:active{transform:translateY(2px);box-shadow:0 2px 0 var(--inkt)}
+.keuze .em{font-size:28px;line-height:1}
+.keuze b{font-family:Fredoka,sans-serif;font-size:19px}
+.keuze span{font-size:14px;opacity:.85}
+.keuze .pdf{margin-top:auto;padding-top:6px;font-weight:800;font-size:14px;color:var(--mandarijn);opacity:1}
+.keuze.tip{background:#FFF0B8}
+.klein{font-size:14px;opacity:.8;margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <a class="terug" href="../">← Terug naar Sign Battle</a>
+ <h1>SIGN BATTLE</h1>
+ <p class="sub">Het bordspel</p>
+ <span class="slogan">SEE IT. SIGN IT. GUESS IT.</span>
+
+ <div class="kaart">
+  <h2>🎲 Speel je met teams?</h2>
+  <p style="margin:0">Dan heb je het bord nodig. Print het gewoon zelf! Race met je team door het oor, van de oorschelp
+  tot in je hersenen. Wie is als eerste bij <b>GOT IT!</b>?</p>
+  <img class="voorbeeld" src="bord.webp" width="1404" height="993" alt="Het bord van Sign Battle: een route door een groot oor tot in de hersenen">
+ </div>
+
+ <div class="kaart">
+  <h2>🖨️ Kies je formaat</h2>
+  <div class="keuzes">
+ <a class="keuze" href="bord-1xA4.pdf" download>
+   <span class="em">📄</span><b>1 vel A4</b><span>Het hele bord klein op één vel. Handig om even te proberen.</span><span class="pdf">⬇️ PDF · 1,4 MB</span>
+  </a>
+ <a class="keuze" href="bord-2xA4.pdf" download>
+   <span class="em">📄📄</span><b>2 vellen A4</b><span>Voor een gewone printer. Eén keer plakken en je bent klaar.</span><span class="pdf">⬇️ PDF · 1,4 MB</span>
+  </a>
+ <a class="keuze" href="bord-4xA4.pdf" download>
+   <span class="em">🧩</span><b>4 vellen A4</b><span>Lekker groot. Knippen en aan elkaar plakken langs de randen.</span><span class="pdf">⬇️ PDF · 1,4 MB</span>
+  </a>
+ <a class="keuze" href="bord-1xA3.pdf" download>
+   <span class="em">📰</span><b>1 vel A3</b><span>Het hele bord op één vel, zonder plakken.</span><span class="pdf">⬇️ PDF · 1,4 MB</span>
+  </a>
+ <a class="keuze tip" href="bord-2xA3.pdf" download>
+   <span class="em">⭐</span><b>2 vellen A3</b><span>Bijna echt formaat: de pionnen passen precies op de vakjes.</span><span class="pdf">⬇️ PDF · 1,4 MB</span>
+  </a>
+ <a class="keuze" href="bord-A2.pdf" download>
+   <span class="em">🖼️</span><b>1 vel A2</b><span>Het echte formaat. Laat hem printen bij een copyshop.</span><span class="pdf">⬇️ PDF · 1,5 MB</span>
+  </a>
+ <a class="keuze" href="bord-A2-drukker.pdf" download>
+   <span class="em">🏭</span><b>A2 voor de drukker</b><span>Met 3 mm extra rand om te laten drukken en snijden.</span><span class="pdf">⬇️ PDF · 1,5 MB</span>
+  </a>
+  </div>
+  <p class="klein">💡 Op de kleine formaten zijn de vakjes kleiner dan een pion. Gebruik dan muntjes of knopen.</p>
+ </div>
+
+ <div class="kaart">
+  <h2>♟️ Geen pionnen?</h2>
+  <p style="margin:0 0 4px">Print ze! Twee sets van vier sta-pionnen in de kleuren van de app. Neem stevig papier.</p>
+  <img class="voorbeeld" src="pionnen.webp" alt="Papieren sta-pionnen in vier kleuren" style="max-width:420px">
+  <div class="knoppen" style="margin-top:12px"><a class="knop" href="pionnen.pdf" download>⬇️ Pionnen (PDF · 0,3 MB)</a></div>
+ </div>
+
+ <div class="kaart">
+  <h2>✅ Wat heb je nodig?</h2>
+  <ul>
+   <li>📲 De app Sign Battle op een telefoon (één voor iedereen is genoeg)</li>
+   <li>🗺️ Het geprinte bord</li>
+   <li>♟️ Een pion per team (2 tot 4 teams)</li>
+  </ul>
+  <div class="knoppen"><a class="knop tweede" href="../handleiding/">📖 Naar de spelregels</a><a class="knop" href="../">📲 Download de app</a></div>
+ </div>
+</div>
+</body>
+</html>
