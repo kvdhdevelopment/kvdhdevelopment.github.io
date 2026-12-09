@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- De inlogcode staat in de adresbalk: nooit meesturen naar andere sites. -->
+<meta name="referrer" content="no-referrer">
+<title>Sign Battle – inloggen</title>
+<meta name="theme-color" content="#FF6B3D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Ccircle cx='54' cy='54' r='50' fill='%23FF6B3D'/%3E%3Ccircle cx='54' cy='54' r='40' fill='%23FFD23F'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(/fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(/fonts/nunito-latin-800-normal.woff2) format('woff2')}
+:root{--room:#FFF4E0;--mandarijn:#FF6B3D;--zon:#FFD23F;--inkt:#3D2C8D;--lagune:#2EC4B6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;font-weight:600;color:var(--inkt);line-height:1.5;
+  background:var(--room) radial-gradient(circle,rgba(46,196,182,.35) 2px,transparent 2.5px) 0 0/46px 46px}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px 48px}
+h1{font-family:Fredoka,sans-serif;font-size:clamp(30px,8vw,44px);line-height:1.05;margin:6px 0 4px;color:var(--mandarijn);
+  -webkit-text-stroke:1.6px var(--inkt);paint-order:stroke fill;letter-spacing:.5px}
+.sub{font-family:Fredoka,sans-serif;font-size:24px;margin:0 0 8px}
+.kaart{background:#fff;border:3px solid var(--inkt);border-radius:18px;padding:16px 18px;margin:14px 0;
+  box-shadow:4px 5px 0 rgba(61,44,141,.22)}
+.knop{display:inline-block;font-family:Fredoka,sans-serif;font-size:19px;color:#fff;text-decoration:none;background:var(--mandarijn);
+  border:3px solid var(--inkt);border-radius:14px;padding:10px 18px;box-shadow:0 4px 0 var(--inkt);margin:6px 0}
+.knop.tweede{background:var(--lagune)}
+.verborgen{display:none}
+a{color:var(--inkt)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>SIGN BATTLE</h1>
+ <p class="sub">Inloggen 🎥</p>
+
+ <!-- Android: de app staat er (nog) niet op, of de link opende in een browser. -->
+ <div class="kaart verborgen" id="android">
+  <p>Tik op de knop om in te loggen in de app:</p>
+  <a class="knop" id="open">📲 Open Sign Battle</a>
+  <p>Gebeurt er niets? Typ dan de <b>code uit de mail</b> in de app (🎥 op het beginscherm).</p>
+  <p>Heb je de app nog niet? <a href="/signbattle/">Download Sign Battle</a>.</p>
+ </div>
+
+ <!-- Computer of iPhone: inloggen gaat in de app op een Android-telefoon. -->
+ <div class="kaart verborgen" id="anders">
+  <p><b>Open de mail op je Android-telefoon</b> waar Sign Battle op staat en tik daar op de knop.</p>
+  <p>Of typ de <b>code uit de mail</b> in de app (🎥 op het beginscherm).</p>
+  <a class="knop tweede" href="/signbattle/">📲 Over Sign Battle</a>
+ </div>
+
+ <div class="kaart verborgen" id="leeg">
+  <p>Deze link is niet compleet. Vraag in de app een nieuwe inlogmail aan.</p>
+ </div>
+</div>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var hash = p.get('token_hash');
+  var toon = function (id) { document.getElementById(id).classList.remove('verborgen'); };
+  if (!hash) { toon('leeg'); return; }
+  if (/android/i.test(navigator.userAgent)) {
+    // Opent de app zelf (ook als de link in een browser bleef hangen). Geen app? Dan naar de downloadpagina.
+    var doel = 'kvdhdevelopment.github.io/signbattle/login/?token_hash=' + encodeURIComponent(hash) + '&type=email';
+    document.getElementById('open').href = 'intent://' + doel +
+      '#Intent;scheme=https;package=io.github.kvdhdevelopment.signbattle;' +
+      'S.browser_fallback_url=' + encodeURIComponent('https://kvdhdevelopment.github.io/signbattle/') + ';end';
+    toon('android');
+  } else {
+    toon('anders');
+  }
+})();
+</script>
+</body>
+</html>

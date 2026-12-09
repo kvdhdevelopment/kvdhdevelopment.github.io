@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.kvdhdevelopment.signbattle",
+      "sha256_cert_fingerprints": [
+        "C6:58:BB:93:52:28:55:12:F3:40:19:47:90:0F:4C:74:0A:A7:E1:FD:D9:59:E4:3A:F3:1F:12:29:DF:F6:A1:25",
+        "58:3D:79:23:AE:FE:7A:5C:23:E2:9E:37:F9:34:0A:B7:D9:9F:99:0E:73:5E:28:68:46:CE:99:50:85:A3:DE:26"
+      ]
+    }
+  }
+]
