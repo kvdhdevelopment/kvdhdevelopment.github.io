@@ -7,7 +7,8 @@
     "3c4e3691b7a7b844386beb2ee7645c126fde266d69aab6bea7373dd380476554",
     "7be16b3418b7530c1a66a6b6afa365c2bffaeeb02d706fd6bedfd5d7e1db5c09",
     "9f3272efc3546744ff1a1a455e3f55363dd85345f40137e2df0f1e0619ffb5e3",
-    "768167e90d9b7ed4cddab124d367b003b4949fb43984ec2b80b68e3eb757bf8e"
+    "768167e90d9b7ed4cddab124d367b003b4949fb43984ec2b80b68e3eb757bf8e",
+    "000913352a5379dac6e5a645aba7285073c91f968daac04a5c2cecacec44e31e"
   ];
   var SLEUTEL = "signbattle-open2";
   try { if (localStorage.getItem(SLEUTEL) === "1") return; } catch (e) {}
