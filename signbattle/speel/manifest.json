@@ -1,0 +1,15 @@
+{
+  "name": "Sign Battle",
+  "short_name": "Sign Battle",
+  "description": "Partyspel met Nederlandse Gebarentaal: SEE IT. SIGN IT. GUESS IT.",
+  "lang": "nl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF4E0",
+  "theme_color": "#FFF4E0",
+  "icons": [
+    { "src": "icoon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icoon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

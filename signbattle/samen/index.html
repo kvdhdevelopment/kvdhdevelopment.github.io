@@ -80,7 +80,8 @@ h1,.titel{font-family:Fredoka,sans-serif;margin:0}
     <p class="klein" style="margin-top:6px">Typ de code die de spelleider ziet in de app (teamscherm → 🌐 Samen spelen).</p>
     <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
     <button class="knop" id="verbind">Verbind</button>
-    <p class="klein">📱 Speel je mee met je telefoon? Open de Sign Battle-app → 🎲 Nieuw spel → 🔗 Meedoen.</p>
+    <p class="klein">📱 Speel je mee met je telefoon? Open de Sign Battle-app → 🎲 Nieuw spel → 🔗 Meedoen.
+      iPhone of geen app? <a href="../speel/" style="color:inherit;font-weight:800">Speel mee in de browser</a>.</p>
   </div>
 </div>
 
@@ -93,7 +94,7 @@ h1,.titel{font-family:Fredoka,sans-serif;margin:0}
     <div class="blok verborgen" id="ieder"><b>🙌 Iedereen raadt mee!</b><br>Wie een woord als eerste goed roept, krijgt het.</div>
     <div class="blok" id="stand"></div>
     <div class="blok verborgen" id="log"></div>
-    <div id="hint" class="blok">🏠 Op afstand? Bel elkaar met video erbij, dan zie je het gebaar.<br>📱 Eigen telefoon per team: app → 🎲 Nieuw spel → 🔗 Meedoen.</div>
+    <div id="hint" class="blok">🏠 Op afstand? Bel elkaar met video erbij, dan zie je het gebaar.<br>📱 Eigen telefoon per team: app → 🎲 Nieuw spel → 🔗 Meedoen, of <a id="speellink" href="../speel/" style="color:inherit;font-weight:800">in de browser</a> (ook iPhone).</div>
   </div>
 </div>
 
@@ -326,6 +327,7 @@ async function begin(code) {
   $('start').classList.add('verborgen');
   $('spel').classList.remove('verborgen');
   $('codechip').textContent = code;
+  $('speellink').href = '../speel/?code=' + code;
   if (inApp) $('hint').classList.add('verborgen');
   if (document.fullscreenEnabled && !inApp) $('vol').classList.remove('verborgen');
   $('status').innerHTML = '<div class="emoji">⏳</div><div class="tekst">Wachten op de spelleider…</div><div class="sub">Staat het teamscherm in de app nog open?</div>';
