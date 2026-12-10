@@ -41,9 +41,9 @@ h1,.titel{font-family:Fredoka,sans-serif;margin:0}
 .pion.actief{transform:translate(-50%,-50%) scale(1.25);z-index:2}
 #zij{width:340px;flex:none;display:flex;flex-direction:column;gap:12px;overflow:auto}
 .blok{background:rgba(255,255,255,.93);border:3px solid var(--inkt);border-radius:20px;padding:14px}
-#kop{display:flex;align-items:center;gap:10px}
-#kop .titel{font-size:22px;white-space:nowrap;color:var(--mandarijn);-webkit-text-stroke:1.5px var(--inkt);paint-order:stroke fill;flex:1}
-#codechip{font:700 22px Fredoka,sans-serif;letter-spacing:4px;background:var(--zon);border:2.5px solid var(--inkt);border-radius:99px;padding:2px 12px}
+#kop{display:flex;align-items:center;gap:7px}
+#kop .titel{font-size:17px;min-width:0;overflow:hidden;white-space:nowrap;color:var(--mandarijn);-webkit-text-stroke:1.5px var(--inkt);paint-order:stroke fill;flex:1}
+#codechip{font:700 18px Fredoka,sans-serif;letter-spacing:2px;background:var(--zon);border:2.5px solid var(--inkt);border-radius:99px;padding:2px 9px}
 #lamp{width:12px;height:12px;border-radius:50%;background:#f5b700}
 #lamp.aan{background:#2BB673}
 #status{text-align:center}
@@ -61,7 +61,9 @@ h1,.titel{font-family:Fredoka,sans-serif;margin:0}
 #log div{margin:4px 0}
 #ieder{background:var(--zon)}
 #hint{font-size:13px;opacity:.85}
-#vol{font-size:18px;background:#fff;border:2.5px solid var(--inkt);border-radius:50%;width:38px;height:38px;cursor:pointer;color:var(--inkt);padding:0}
+#pionknop{flex:none;font-size:17px;background:#fff;border:2.5px solid var(--inkt);border-radius:50%;width:34px;height:34px;cursor:pointer;color:var(--inkt);padding:0}
+#pionknop.uit{opacity:.45;text-decoration:line-through}
+#vol{flex:none;font-size:17px;background:#fff;border:2.5px solid var(--inkt);border-radius:50%;width:34px;height:34px;cursor:pointer;color:var(--inkt);padding:0}
 @media (max-aspect-ratio:1/1){
   body{overflow:auto}
   #spel{flex-direction:column;height:auto;min-height:100%;justify-content:center}
@@ -89,7 +91,7 @@ h1,.titel{font-family:Fredoka,sans-serif;margin:0}
 <div id="spel" class="verborgen">
   <div id="bordvak"><div id="bord"><div id="camera"><img src="bord.webp" alt="Het bord: een oor"></div></div></div>
   <div id="zij">
-    <div class="blok" id="kop"><span class="titel">SIGN BATTLE</span><span id="lamp" title="Verbinding"></span><span id="codechip"></span><button id="vol" class="verborgen" title="Schermvullend">⛶</button></div>
+    <div class="blok" id="kop"><span class="titel">SIGN BATTLE</span><span id="lamp" title="Verbinding"></span><span id="codechip"></span><button id="pionknop" title="Pionnen aan/uit">♟️</button><button id="vol" class="verborgen" title="Schermvullend">⛶</button></div>
     <div class="blok" id="status"></div>
     <div class="blok verborgen" id="ieder"><b>🙌 Iedereen raadt mee!</b><br>Wie een woord als eerste goed roept, krijgt het.</div>
     <div class="blok" id="stand"></div>
@@ -119,6 +121,8 @@ let getoond = null;       // plekken die nu op het scherm staan
 let laatsteZetNr = null;
 let bezig = false;        // pionnen lopen
 let tijdEinde = 0, tijdTotaal = 0;
+/** Pionnen uit (eigenaar 2026-12-10): je zet je eigen pionnen; het bord toont dan alleen wie waarheen moet. */
+let pionnenUit = localStorage.getItem('sb-pionnen-uit') === '1';
 
 // ---------------------------------------------------------------- Plekken
 
@@ -149,7 +153,7 @@ function sleutel(i) {
 function tekenPionnen(actief) {
   const cam = $('camera');
   cam.querySelectorAll('.pion').forEach((e) => e.remove());
-  if (!stand || !getoond) return;
+  if (!stand || !getoond || pionnenUit) return;
   const breed = $('bord').clientWidth;
   const maat = Math.min(Math.max(breed * bord.pion * 1.2, 18), 46);
   stand.teams.forEach((t, i) => {
@@ -179,7 +183,7 @@ function zetPion(i, p, actief) {
 
 function camera(focus) {
   const cam = $('camera');
-  if (!focus) { cam.style.transform = ''; return; }
+  if (!focus || pionnenUit) { cam.style.transform = ''; return; }
   const z = 2.6, [fx, fy] = positie(focus);
   const w = $('bord').clientWidth, h = $('bord').clientHeight;
   const tx = Math.min(0, Math.max(-(z - 1) * w, w / 2 - fx * w * z));
@@ -264,10 +268,12 @@ async function loop(s) {
   tekenZij();
   await wacht(500);
   for (const z of s.zetten) {
-    camera(z.van); tekenPionnen(z.team);
-    await wacht(800);
-    for (const p of z.pad) { zetPion(z.team, p, z.team); camera(p); await wacht(380); }
-    if (z.sprong) { await wacht(450); zetPion(z.team, z.sprong, z.team); camera(z.sprong); await wacht(500); }
+    if (!pionnenUit) { // pionnen uit: niets te lopen, alleen zeggen waarheen
+      camera(z.van); tekenPionnen(z.team);
+      await wacht(800);
+      for (const p of z.pad) { zetPion(z.team, p, z.team); camera(p); await wacht(380); }
+      if (z.sprong) { await wacht(450); zetPion(z.team, z.sprong, z.team); camera(z.sprong); await wacht(500); }
+    }
     const t = s.teams[z.team];
     log.classList.remove('verborgen');
     log.insertAdjacentHTML('beforeend', `<div><b style="color:${UI_KLEUR[t.kleur]}">${esc(t.naam)}</b>: ${z.pad.length} ${z.pad.length === 1 ? 'vakje' : 'vakjes'} → ${label(z.sprong || z.pad[z.pad.length - 1])}` +
@@ -340,6 +346,17 @@ async function begin(code) {
 }
 
 window.addEventListener('resize', () => tekenPionnen(stand && ['klaar', 'spelen', 'tijdom'].includes(stand.fase) ? stand.beurt : null));
+function zetPionknop() {
+  $('pionknop').classList.toggle('uit', pionnenUit);
+  $('pionknop').title = pionnenUit ? 'Pionnen staan uit (je zet ze zelf). Tik = aan' : 'Pionnen aan. Tik = uit (eigen pionnen)';
+}
+$('pionknop').onclick = () => {
+  pionnenUit = !pionnenUit;
+  localStorage.setItem('sb-pionnen-uit', pionnenUit ? '1' : '0');
+  zetPionknop();
+  tekenPionnen(stand && ['klaar', 'spelen', 'tijdom'].includes(stand.fase) ? stand.beurt : null);
+};
+zetPionknop();
 $('vol').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 
 function schoon(c) { return (c || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); }
@@ -348,8 +365,8 @@ if (gegeven.length === 4) begin(gegeven);
 else {
   $('start').classList.remove('verborgen');
   const veld = $('code');
-  veld.addEventListener('input', () => { veld.value = schoon(veld.value); });
-  const ga = () => { if (veld.value.length === 4) begin(veld.value); else veld.focus(); };
+  veld.addEventListener('input', () => { const l = veld.value.replace(/[^A-Za-z]/g, '').slice(0, 4); if (l !== veld.value) veld.value = l; });
+  const ga = () => { if (veld.value.length === 4) begin(schoon(veld.value)); else veld.focus(); };
   $('verbind').onclick = ga;
   veld.addEventListener('keydown', (e) => { if (e.key === 'Enter') ga(); });
   veld.focus();

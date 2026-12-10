@@ -439,6 +439,17 @@ function speel(n, snelheid = 1) {
   s.buffer = geluid.buf[n]; s.playbackRate.value = snelheid; s.connect(geluid.ctx.destination); s.start();
 }
 function wisselGeluid() { geluid.aan = !geluid.aan; bewaar('sb-geluid', geluid.aan); render(); }
+/** Spelleider: de code klein in beeld, zodat iemand later nog kan meedoen (eigenaar 2026-12-10). Tik = groot. */
+const codeChip = () => SM.rol === 'leider' && SM.code
+  ? `<button class="chip" style="background:rgba(255,255,255,.8);border:1.5px solid rgba(61,44,141,.25);letter-spacing:2px" onclick="toonCode()">${SM.gejoind ? '🌐' : '🟡'} ${SM.code}</button>` : '';
+function toonCode() {
+  const l = $('laag');
+  l.className = '';
+  l.innerHTML = `<div class="dialoog" style="text-align:center" onclick="sluitLaag()"><div class="zacht">Code van dit spel</div>
+    <div class="code" style="font-size:64px">${SM.code}</div>
+    <p style="font-weight:800">📱 Meedoen: app → 🎲 Nieuw spel → 🔗 Meedoen,<br>of kvdhdevelopment.github.io/signbattle/speel</p>
+    <p style="font-weight:800">📺 Bord: kvdhdevelopment.github.io/signbattle/samen</p><p class="zacht">Tik om te sluiten</p></div>`;
+}
 const geluidKnop = () => `<button onclick="wisselGeluid()" title="Geluid">${geluid.aan ? '🔊' : '🔇'}</button>`;
 
 let slot = null;
@@ -770,7 +781,7 @@ function tekenKlaar() {
   const vorm = vormVan(t);
   const ieder = iedereenNu();
   $('app').innerHTML = `
-    <div class="kop">${`<button class="link" style="font-size:22px" onclick="wisselGeluid()">${geluid.aan ? '🔊' : '🔇'}</button>`}<span class="ruimte"></span>
+    <div class="kop">${`<button class="link" style="font-size:22px" onclick="wisselGeluid()">${geluid.aan ? '🔊' : '🔇'}</button>`}${codeChip()}<span class="ruimte"></span>
       <button class="link" onclick="if(confirm('Spel stoppen?'))naarEindstand()">${SM.rol === 'speler' ? 'Stoppen' : 'Spel stoppen'}</button></div>
     <div class="midden">
       ${G.bordInSpel ? '<div id="bordplek"></div>' : tussenstand()}
@@ -861,6 +872,7 @@ function tekenBord() {
   const volgend = huidig();
   $('app').innerHTML = `
     <div class="midden" style="justify-content:center">
+      ${codeChip()}
       <h1 style="font-size:34px">🎲 Het bord</h1>
       <div id="bordplek"></div>
       <div class="kaart log" id="log" style="border-width:2px;width:100%;text-align:left">${G.zetten.length ? '' : 'Geen stappen deze beurt.'}</div>
@@ -1023,7 +1035,7 @@ function stuurStand(altijd) {
 
 function bericht(event, data) {
   if (SM.rol === 'speler') {
-    if (event === 'stand') { SM.stand = data; SM.nietGevonden = false; volgStand(); }
+    if (event === 'stand') { SM.stand = data; SM.ontvangen = Date.now(); SM.nietGevonden = false; volgStand(); }
     return;
   }
   if (SM.rol !== 'leider') return;
@@ -1060,7 +1072,7 @@ function tekenKlaarElders() {
     : f === 'tijdom' ? '<div style="font-size:44px">⏰</div><b>Tijd is om: ze vinken aan wat goed was…</b>'
     : '<div style="font-size:44px">📱</div><b>Ze tikken op START op hun eigen telefoon.</b>';
   $('app').innerHTML = `
-    <div class="kop"><span class="ruimte"></span><button class="link" onclick="if(confirm('Spel stoppen?'))naarEindstand()">Spel stoppen</button></div>
+    <div class="kop">${codeChip()}<span class="ruimte"></span><button class="link" onclick="if(confirm('Spel stoppen?'))naarEindstand()">Spel stoppen</button></div>
     <div class="midden">
       <div id="bordplek"></div>
       <div><div style="font-weight:800;font-size:22px">Aan de beurt:</div><div class="teampil" style="background:${k};margin-top:8px">${esc(t.naam)}</div></div>
@@ -1096,10 +1108,14 @@ function tekenMeedoen() {
     </div>`;
   const veld = $('codeveld');
   const toon = () => {
-    veld.value = schoon(veld.value);
+    // Alleen ingrijpen als er iets weg moet (cijfers, te lang). Kleine letters laten staan: het toetsenbord is
+    // misschien nog met een woord bezig, en de waarde veranderen brengt het in de war. De vakjes tonen hoofdletters.
+    const letters = veld.value.replace(/[^A-Za-z]/g, '').slice(0, 4);
+    if (letters !== veld.value) veld.value = letters;
+    const code = schoon(letters);
     const vakken = document.querySelectorAll('.lettervakken div');
-    vakken.forEach((v, i) => { v.textContent = veld.value[i] || ''; v.classList.toggle('actief', document.activeElement === veld && i === Math.min(veld.value.length, 3)); });
-    $('meedoenknop').disabled = veld.value.length !== 4;
+    vakken.forEach((v, i) => { v.textContent = code[i] || ''; v.classList.toggle('actief', document.activeElement === veld && i === Math.min(code.length, 3)); });
+    $('meedoenknop').disabled = code.length !== 4;
   };
   veld.addEventListener('input', toon); veld.addEventListener('focus', toon); veld.addEventListener('blur', toon);
   veld.addEventListener('keydown', (e) => { if (e.key === 'Enter' && veld.value.length === 4) meedoen(veld.value); });
@@ -1186,6 +1202,9 @@ function tekenSamen() {
   else if (s.fase === 'teams') status = '<div style="font-size:40px">⏳</div><b style="font-size:20px">De spelleider zet de teams klaar…</b>';
   else if (s.fase === 'eind') status = '<div style="font-size:40px">🏆</div><b style="font-size:20px">Het spel is uit!</b>';
   else if (s.fase === 'bord') status = '<div style="font-size:40px"><span class="zandloper">⏳</span></div><b style="font-size:20px">Wachten op de spelleider…</b>';
+  else if (s.fase === 'spelen' && s.tijd) status = `<div class="zacht">Aan de beurt</div><div class="teampil" style="background:${UI[aan.kleur]};font-size:26px;margin:6px 0">${esc(aan.naam)}</div>` +
+    `<div id="wachtklok" style="font:700 56px Fredoka,sans-serif;color:${UI[aan.kleur]}"></div>`;
+  else if (s.fase === 'tijdom') status = `<div style="font-size:40px">⏰</div><b style="font-size:20px">Tijd is om bij ${esc(aan.naam)}!</b><div class="zacht">Ze vinken aan wat goed was…</div>`;
   else status = `<div class="zacht">Aan de beurt</div><div class="teampil" style="background:${UI[aan.kleur]};font-size:26px;margin:6px 0">${esc(aan.naam)}</div>` +
     (s.beurt === mijn && !s.elders ? '<div class="zacht">Jullie spelen deze beurt op de telefoon van de spelleider.</div>' : '');
   const volgorde = s.teams.map((_, i) => i).sort((a, b) => voortgang(s.plekken[b], s.over[b]) - voortgang(s.plekken[a], s.over[a]));
@@ -1198,6 +1217,18 @@ function tekenSamen() {
     <div style="margin-top:12px">${volgorde.map((i) => `<div class="knop klein" style="background:${UI[s.teams[i].kleur]};margin-bottom:8px;display:flex;justify-content:space-between;box-shadow:none">
       <span>${i + 1}. ${esc(s.teams[i].naam)}</span><span>${s.over[i] !== null && s.over[i] !== undefined ? '🧠 +' + s.over[i] : label(s.plekken[i])}</span></div>`).join('')}</div>`;
   plaatsBordje('bordplek', teams, s.plekken, null);
+  if (s.fase === 'spelen' && s.tijd) {
+    const einde = SM.ontvangen + s.tijd.rest, kleur = UI[aan.kleur];
+    clearInterval(eldersTimer);
+    const tik = () => {
+      const e = $('wachtklok');
+      if (!e) { clearInterval(eldersTimer); return; }
+      const rest = einde - Date.now();
+      e.textContent = Math.max(0, Math.ceil(rest / 1000));
+      e.style.color = rest <= 5000 ? 'var(--alarm)' : kleur;
+    };
+    tik(); eldersTimer = setInterval(tik, 200);
+  }
   if (nieuw && !BORDJE.bezig) {
     SM.gezienZet = s.zetNr;
     wachtLog = '';
