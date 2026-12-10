@@ -39,6 +39,18 @@ h2{font-family:Fredoka,sans-serif;font-size:22px;margin:0 0 8px}
 .knop.tweede{background:var(--lagune);font-size:20px}
 .klein{font-size:14px;opacity:.8;text-align:center;margin:0}
 ol{padding-left:22px;margin:0} li{margin:6px 0}
+details{margin-top:12px;border-top:2px dashed rgba(61,44,141,.25);padding-top:10px}
+summary{cursor:pointer;font-weight:800;list-style:none;text-align:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:" ▾"} details[open] summary::after{content:" ▴"}
+details ol{margin-top:8px}
+.tegels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.tegel{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;background:#fff;color:var(--inkt);
+  text-decoration:none;border:3px solid var(--inkt);border-radius:18px;padding:12px 8px;box-shadow:0 4px 0 var(--inkt)}
+.tegel:active{transform:translateY(3px);box-shadow:0 1px 0 var(--inkt)}
+.tegel .emo{font-size:30px;line-height:1.1}
+.tegel b{font-family:Fredoka,sans-serif;font-size:17px;line-height:1.2}
+.tegel small{font-size:13px;opacity:.75;line-height:1.3}
 .bron{font-size:14px}
 a{color:var(--inkt)}
 </style>
@@ -55,44 +67,25 @@ a{color:var(--inkt)}
  en jullie reizen over het bord door het oor naar de hersenen. 🤟</p>
 
  <div class="kaart">
-  <h2>📲 Download de app</h2>
-  <a class="knop" href="https://github.com/kvdhdevelopment/SignBattle-app/releases/latest/download/SignBattle.apk">Download Sign Battle</a>
+  <a class="knop" href="https://github.com/kvdhdevelopment/SignBattle-app/releases/latest/download/SignBattle.apk">📲 Download Sign Battle</a>
   <p class="klein">Gratis · Android 8 of nieuwer · ± 130 MB · spelen kan helemaal offline</p>
+  <details>
+   <summary>🛠️ Zo installeer je de app</summary>
+   <ol>
+    <li>Tik op <b>Download Sign Battle</b>.</li>
+    <li>Open het gedownloade bestand <b>SignBattle.apk</b> (in je meldingen of de map Downloads).</li>
+    <li>Vraagt Android of je apps uit deze bron wilt toestaan? Kies <b>Instellingen</b> → <b>Toestaan</b> en ga terug.</li>
+    <li>Tik op <b>Installeren</b>. Klaar: je vindt Sign Battle tussen je apps.</li>
+   </ol>
+   <p class="klein" style="text-align:left;margin-top:8px">Nieuwe versie? Download en installeer hem op dezelfde manier: je app wordt bijgewerkt.</p>
+  </details>
  </div>
 
- <div class="kaart">
-  <h2>🛠️ Zo installeer je de app</h2>
-  <ol>
-   <li>Tik hierboven op <b>Download Sign Battle</b>.</li>
-   <li>Open het gedownloade bestand <b>SignBattle.apk</b> (in je meldingen of de map Downloads).</li>
-   <li>Vraagt Android of je apps uit deze bron wilt toestaan? Kies <b>Instellingen</b> → <b>Toestaan</b> en ga terug.</li>
-   <li>Tik op <b>Installeren</b>. Klaar: je vindt Sign Battle tussen je apps.</li>
-  </ol>
-  <p class="klein" style="text-align:left;margin-top:10px">Nieuwe versie? Download en installeer hem op dezelfde manier: je app wordt bijgewerkt.</p>
- </div>
-
- <div class="kaart">
-  <h2>🎲 Het bordspel</h2>
-  <p style="margin-top:0">Speel je met teams? Print het bord zelf, op A4, A3 of A2. Pionnen zitten erbij.</p>
-  <a class="knop" href="bord/">Bord printen</a>
- </div>
-
- <div class="kaart">
-  <h2>🌐 iPhone of geen app? Speel in de browser</h2>
-  <p style="margin-top:0">Het teamspel met het bord werkt ook in de browser, op iPhone, iPad en laptop. Je hebt wel internet nodig. Op de iPhone: Safari → Delen → Zet op beginscherm.</p>
-  <a class="knop tweede" href="speel/">Spelen in de browser</a>
- </div>
-
- <div class="kaart">
-  <h2>📺 Bord op een tablet of tv</h2>
-  <p style="margin-top:0">Geen geprint bord? Kies in de app bij de teams 🌐 Samen spelen. Open dan hier het bord op een tablet, tv of laptop en typ de code. Een eigen telefoon per team en spelen op afstand kan ook.</p>
-  <a class="knop tweede" href="samen/">Bord openen</a>
- </div>
-
- <div class="kaart">
-  <h2>📖 Spelregels</h2>
-  <p style="margin-top:0">Hoe een beurt gaat, wat de speciale vakjes doen en wie er wint.</p>
-  <a class="knop tweede" href="handleiding/">Naar de handleiding</a>
+ <div class="tegels">
+  <a class="tegel" href="bord/"><span class="emo">🎲</span><b>Bord printen</b><small>A4, A3 of A2, pionnen erbij</small></a>
+  <a class="tegel" href="handleiding/"><span class="emo">📖</span><b>Spelregels</b><small>beurt, vakjes, winnen</small></a>
+  <a class="tegel" href="speel/"><span class="emo">🌐</span><b>In de browser</b><small>iPhone, iPad, laptop</small></a>
+  <a class="tegel" href="samen/"><span class="emo">📺</span><b>Bord op tablet/tv</b><small>met de code uit de app</small></a>
  </div>
 
  <p class="bron">De gebarenfilmpjes komen uit het Online Gebarenwoordenboek van het
