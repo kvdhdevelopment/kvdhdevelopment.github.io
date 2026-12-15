@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign Battle – opnemen</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FFF4E0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Ccircle cx='54' cy='54' r='50' fill='%23E63946'/%3E%3Ccircle cx='54' cy='54' r='24' fill='%23fff'/%3E%3C/svg%3E">
+<!--
+  Opnamepagina voor eigen video's (eigenaar 2026-12-15): snel achter elkaar gebaren opnemen en meteen uploaden.
+  Eigen wachtwoord (alleen voor de makers), daarna inloggen met je Sign Battle-account (e-mailcode).
+  Woordenlijst: data.json, gemaakt met `node scraper/opnemen-data.js <deze map>` in de app-repo.
+  Uploaden gaat precies zoals in de app: bestand in bucket 'videos' (<gebruiker>/<id>.mp4), rij in videos,
+  dan vraag_iedereen; kies je "direct voor iedereen" (alleen beheerders) dan ook meteen beoordeel(goed).
+-->
+<style>
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(/fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(/fonts/nunito-latin-800-normal.woff2) format('woff2')}
+:root{--room:#FFF4E0;--mandarijn:#FF6B3D;--zon:#FFD23F;--inkt:#3D2C8D;--snoep:#FF5DA2;--lagune:#2EC4B6;--alarm:#E63946;--groen:#2BB673}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;font-weight:600;color:var(--inkt);
+  background:var(--room) radial-gradient(circle,rgba(255,93,162,.18) 2px,transparent 2.5px) 0 0/46px 46px}
+button,input,select,textarea{font-family:inherit;color:inherit}
+.verborgen{display:none!important}
+h1,h2,h3,.titel{font-family:Fredoka,Nunito,sans-serif;margin:0}
+#app{max-width:1280px;margin:0 auto;padding:14px 18px 24px}
+.kop{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.kop h1{font-size:28px;flex:1}
+.kop .wie{font-weight:800;font-size:14px;opacity:.8}
+.kaart{background:#fff;border:3px solid var(--inkt);border-radius:22px;padding:16px}
+.knop{border:0;border-radius:18px;padding:12px 18px;font:800 18px Nunito,sans-serif;color:#fff;background:var(--mandarijn);
+  box-shadow:0 5px 0 rgba(0,0,0,.22);cursor:pointer;white-space:nowrap}
+.knop:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.knop[disabled]{opacity:.4;pointer-events:none}
+.knop.wit{background:#fff;color:var(--inkt);border:3px solid var(--inkt)}
+.knop.groen{background:var(--groen)}.knop.rood{background:var(--alarm)}.knop.lagune{background:var(--lagune)}.knop.inkt{background:var(--inkt)}
+.knop.klein{font-size:15px;padding:8px 12px;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.knop kbd{font:800 12px Nunito,sans-serif;background:rgba(255,255,255,.3);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.knop.wit kbd{background:rgba(61,44,141,.1)}
+input[type=text],input[type=email],input[type=password],select,textarea{font-size:17px;padding:10px 12px;border:3px solid var(--inkt);
+  border-radius:14px;background:#fff;width:100%}
+textarea{min-height:170px;resize:vertical}
+label.vink{display:flex;gap:8px;align-items:center;font-weight:800;cursor:pointer;margin:8px 0}
+label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
+.klein{font-size:13px;opacity:.75}
+.fout{color:var(--alarm);font-weight:800}
+.midden{min-height:80vh;display:flex;align-items:center;justify-content:center}
+.midden .kaart{max-width:440px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px}
+.midden .groot{font-size:56px;line-height:1}
+
+/* wachtrij */
+.twee{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.twee{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:3px solid var(--inkt);background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px;cursor:pointer}
+.tabs button.aan{background:var(--inkt);color:#fff}
+.rij2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.rij2>*{flex:1;min-width:140px}
+.lijst{max-height:420px;overflow:auto;border:2px solid rgba(61,44,141,.15);border-radius:14px}
+.item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid rgba(61,44,141,.1);font-weight:800}
+.item:last-child{border-bottom:0}
+.item .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .g{font-size:12px;opacity:.6;font-weight:600}
+.item button{border:0;background:none;cursor:pointer;font-size:17px;padding:2px 6px;border-radius:8px}
+.item button:hover{background:rgba(61,44,141,.08)}
+.item.nu{background:#FFF7D1}
+.item.klikbaar{cursor:pointer}
+.chip{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;background:rgba(61,44,141,.08);white-space:nowrap}
+.chip.knopje{cursor:pointer;border:0}
+.chip.groen{background:#D6F5E4;color:#14774a}.chip.zon{background:#FFF0B3}.chip.rood{background:#FCD9DC;color:#a3202b}
+.voorbeeld{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;margin-top:10px}
+.instelling{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(61,44,141,.1);flex-wrap:wrap}
+.instelling:last-child{border-bottom:0}
+.instelling .t{flex:1;min-width:160px;font-weight:800}
+.instelling .t small{display:block;font-weight:600;opacity:.7;font-size:12.5px}
+.keus{display:flex;gap:6px;flex-wrap:wrap}
+.keus button{border:3px solid var(--inkt);background:#fff;border-radius:12px;padding:6px 11px;font-weight:800;font-size:14px;cursor:pointer}
+.keus button.aan{background:var(--mandarijn);color:#fff;border-color:var(--mandarijn)}
+.keus button[disabled]{opacity:.35;cursor:not-allowed}
+.pm{display:flex;align-items:center;gap:8px;font-weight:800}
+.pm button{width:36px;height:36px;border-radius:12px;border:3px solid var(--inkt);background:#fff;font-weight:800;font-size:18px;cursor:pointer}
+
+/* opnemen */
+.opkop{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.woord{font:700 clamp(36px,5vw,64px)/1.05 Fredoka,sans-serif;flex:1;min-width:0;overflow-wrap:anywhere}
+.teller{font-weight:800;font-size:15px;text-align:right}
+.panelen{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:900px){.panelen{grid-template-columns:1fr}}
+.paneel{position:relative;background:#111;border:3px solid var(--inkt);border-radius:22px;overflow:hidden;aspect-ratio:16/9}
+.paneel video,.paneel canvas{width:100%;height:100%;object-fit:contain;display:block}
+.paneel .label{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 11px;font-weight:800;font-size:13px}
+.paneel .rechtsboven{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.paneel .rechtsboven button{border:0;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 10px;font-weight:800;font-size:14px;cursor:pointer}
+.paneel .rechtsboven button.aan{background:var(--zon)}
+.eigen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;padding:20px;
+  background:linear-gradient(135deg,var(--inkt),#5b45c4)}
+.eigen .e{font-size:54px}.eigen b{font:700 clamp(28px,4vw,48px) Fredoka,sans-serif}
+.aftel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 160px Fredoka,sans-serif;color:#fff;
+  text-shadow:0 6px 0 rgba(0,0,0,.35);background:rgba(0,0,0,.25)}
+.aftel.pof{animation:pof .9s ease-out}
+@keyframes pof{0%{transform:scale(1.5);opacity:0}25%{transform:scale(1);opacity:1}100%{opacity:.85}}
+.rec{position:absolute;left:10px;top:10px;background:var(--alarm);color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;animation:knip 1s infinite}
+@keyframes knip{50%{opacity:.55}}
+.balk{position:absolute;left:0;right:0;bottom:0;height:10px;background:rgba(255,255,255,.25)}
+.balk i{display:block;height:100%;background:var(--alarm);width:100%;transform-origin:left}
+.knoppen{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.hint{text-align:center;margin-top:10px;font-weight:800;min-height:1.4em}
+.spiegel{transform:scaleX(-1)}
+.uploads{font-weight:800;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 1. Eigen wachtwoord -->
+  <section id="slot" class="midden verborgen">
+    <form class="kaart" id="slotForm">
+      <div class="groot">🎥</div>
+      <h1>Opnemen</h1>
+      <p class="klein" style="margin:0">Alleen voor de makers van Sign Battle.</p>
+      <input type="password" id="slotWw" placeholder="Wachtwoord" autocomplete="current-password" autofocus>
+      <button class="knop">Open 🔓</button>
+      <div class="fout" id="slotFout"></div>
+    </form>
+  </section>
+
+  <!-- 2. Inloggen met je Sign Battle-account -->
+  <section id="login" class="midden verborgen">
+    <form class="kaart" id="loginForm">
+      <div class="groot">👤</div>
+      <h1>Inloggen</h1>
+      <p class="klein" style="margin:0">Met hetzelfde e-mailadres als in de app. Je krijgt een code per mail.</p>
+      <input type="email" id="loginMail" placeholder="jij@voorbeeld.nl" autocomplete="email">
+      <input type="text" id="loginCode" class="verborgen" placeholder="Code uit de mail" inputmode="numeric" autocomplete="one-time-code">
+      <button class="knop" id="loginKnop">Stuur code ✉️</button>
+      <div class="fout" id="loginFout"></div>
+    </form>
+  </section>
+
+  <!-- 3. Wachtrij maken -->
+  <section id="wachtrij" class="verborgen">
+    <div class="kop">
+      <h1>🎥 Opnemen</h1>
+      <span class="wie" id="wie"></span>
+      <button class="knop wit klein" id="uitloggen">Uitloggen</button>
+    </div>
+    <div class="twee">
+      <div class="kaart">
+        <h2 style="font-size:22px;margin-bottom:10px">➕ Woorden toevoegen</h2>
+        <div class="tabs" id="tabs">
+          <button data-tab="app" class="aan">📚 Uit de app</button>
+          <button data-tab="zoek">🔍 Zoeken</button>
+          <button data-tab="plak">📋 Lijst plakken</button>
+          <button data-tab="eigen">✍️ Eigen woorden</button>
+        </div>
+
+        <div data-paneel="app">
+          <div class="rij2">
+            <select id="appNiveau"><option value="">Alle niveaus</option><option>Beginner</option><option>Gevorderd</option><option>Expert</option></select>
+            <select id="appThema"></select>
+          </div>
+          <label class="vink"><input type="checkbox" id="appNieuw" checked> Alleen woorden die nog niet opgenomen zijn</label>
+          <div class="rij2"><span id="appAantal" style="font-weight:800"></span><button class="knop klein" id="appVoeg" style="flex:none">➕ In de wachtrij</button></div>
+          <div class="lijst" id="appLijst"></div>
+        </div>
+
+        <div data-paneel="zoek" class="verborgen">
+          <input type="text" id="zoekVeld" placeholder="Zoek in alle ± 20.600 gebaren…" autocomplete="off">
+          <p class="klein">Tik op een woord om het filmpje te zien, ➕ zet het in de wachtrij.</p>
+          <div class="lijst" id="zoekLijst"></div>
+          <video id="zoekVideo" class="voorbeeld verborgen" muted loop playsinline autoplay></video>
+        </div>
+
+        <div data-paneel="plak" class="verborgen">
+          <p class="klein" style="margin-top:0">Eén woord per regel. Bij elk woord wordt het filmpje van het Gebarencentrum gezocht (hebben ze er meer, dan kies je tijdens het opnemen). Niet gevonden = eigen woord.</p>
+          <textarea id="plakVeld" placeholder="hond&#10;kat&#10;oma"></textarea>
+          <div class="rij2"><span id="plakUitslag" style="font-weight:800"></span><button class="knop klein" id="plakVoeg" style="flex:none">➕ In de wachtrij</button></div>
+        </div>
+
+        <div data-paneel="eigen" class="verborgen">
+          <p class="klein" style="margin-top:0">Woorden die niet bij het Gebarencentrum staan (bijvoorbeeld namen of een eigen gebaar). Eén per regel. Je neemt ze op zonder voorbeeld.</p>
+          <textarea id="eigenVeld" placeholder="Jedde&#10;knuffelbeer"></textarea>
+          <div class="rij2"><span id="eigenUitslag" style="font-weight:800"></span><button class="knop klein" id="eigenVoeg" style="flex:none">➕ In de wachtrij</button></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="kaart">
+          <div class="rij2" style="margin-top:0">
+            <h2 style="font-size:22px;flex:1">📋 Wachtrij <span id="rijAantal" class="chip"></span></h2>
+            <button class="knop wit klein" id="rijOpruim" style="flex:none" title="Opgenomen en overgeslagen woorden weghalen">🧹 Opruimen</button>
+            <button class="knop wit klein" id="rijLeeg" style="flex:none">🗑️ Leeg</button>
+          </div>
+          <div class="lijst" id="rijLijst"></div>
+          <div class="rij2"><button class="knop groen" id="start" style="font-size:21px">🎬 Start opnemen</button></div>
+          <div class="uploads" id="uploads1"></div>
+        </div>
+
+        <div class="kaart">
+          <h2 style="font-size:22px;margin-bottom:4px">⚙️ Instellingen</h2>
+          <div class="instelling">
+            <div class="t">Wie mag het zien?<small id="zichtUitleg"></small></div>
+            <div class="keus" id="zicht">
+              <button data-v="iedereen">🌍 Direct voor iedereen</button>
+              <button data-v="wacht">👑 Eerst langs de beheerder</button>
+            </div>
+          </div>
+          <div class="instelling">
+            <div class="t">Opnameduur<small>Stopt vanzelf. Eerder klaar? Druk op spatie.</small></div>
+            <div class="pm"><button data-pm="duur" data-d="-1">−</button><span id="duur"></span><button data-pm="duur" data-d="1">+</button></div>
+          </div>
+          <div class="instelling">
+            <div class="t">Aftellen<small>Tijd om je klaar te zetten na spatie.</small></div>
+            <div class="keus" id="aftel"><button data-v="0">Geen</button><button data-v="2">2 s</button><button data-v="3">3 s</button><button data-v="5">5 s</button></div>
+          </div>
+          <div class="instelling">
+            <div class="t">⚡ Snel door<small>Na ✅ Goed begint het aftellen voor het volgende woord meteen.</small></div>
+            <div class="keus" id="auto"><button data-v="0">Uit</button><button data-v="1">Aan</button></div>
+          </div>
+          <div class="instelling">
+            <div class="t">Niveau voor nieuwe woorden<small>Voor woorden die niet in de app zitten. Tijdens het opnemen per woord aan te passen.</small></div>
+            <div class="keus" id="niveau"><button data-v="Beginner">🐣 Beginner</button><button data-v="Gevorderd">🚀 Gevorderd</button><button data-v="Expert">🏆 Expert</button></div>
+          </div>
+          <div class="instelling">
+            <div class="t">🪞 Camera spiegelen<small>Alleen wat jij ziet; de opname zelf is nooit gespiegeld.</small></div>
+            <div class="keus" id="spiegel"><button data-v="0">Uit</button><button data-v="1">Aan</button></div>
+          </div>
+          <div class="instelling">
+            <div class="t">📷 Camera</div>
+            <select id="camera" style="width:auto;max-width:260px"><option value="">Standaard</option></select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Opnemen -->
+  <section id="opname" class="verborgen">
+    <div class="opkop">
+      <button class="knop wit klein" id="terug">◀ Wachtrij <kbd>Esc</kbd></button>
+      <div class="woord" id="opWoord"></div>
+      <div class="teller">
+        <div id="opTeller"></div>
+        <div style="margin-top:4px"><button class="chip knopje" id="opNiveau" title="Ander niveau"></button> <span class="chip" id="opZicht"></span></div>
+        <div class="uploads" id="uploads2" style="margin-top:4px"></div>
+      </div>
+    </div>
+    <div class="panelen">
+      <div class="paneel" id="voorPaneel">
+        <video id="voorVideo" muted loop playsinline autoplay></video>
+        <div class="eigen verborgen" id="voorEigen"><div class="e">✍️</div><b id="voorEigenWoord"></b><div>Eigen woord, geen voorbeeld</div></div>
+        <span class="label" id="voorLabel">Gebarencentrum</span>
+        <div class="rechtsboven">
+          <button id="variant" class="verborgen" title="Ander gebaar (V)"></button>
+          <button id="slomo" title="Langzaam (T)">🐢</button>
+        </div>
+      </div>
+      <div class="paneel" id="camPaneel">
+        <canvas id="doek" width="640" height="360"></canvas>
+        <video id="terugkijk" class="verborgen" loop playsinline muted></video>
+        <span class="label" id="camLabel">📷 Jij</span>
+        <div class="aftel verborgen" id="aftelGetal"></div>
+        <span class="rec verborgen" id="rec">● OPNAME</span>
+        <div class="balk verborgen" id="balk"><i id="balkI"></i></div>
+      </div>
+    </div>
+    <div class="knoppen" id="knoppen"></div>
+    <div class="hint" id="hint"></div>
+  </section>
+</div>
+
+<script>
+'use strict';
+const SB = 'https://fixrvcxdpatjbambcpnw.supabase.co';
+const SLEUTEL = 'sb_publishable_M8qmD0OkgfZ0DxCtUrZIdg_i2fZ4wkr';
+const BRON = 'https://ow.gebarencentrum.nl';
+// Eigen wachtwoord (alleen SHA-256 van "signbattle-opnemen:" + wachtwoord). Nieuw wachtwoord = ook OPEN ophogen.
+const WACHTWOORDEN = ['485b3048285a1c78310615d000cad4c7541d9830d1784abf6142211b05b83aef'];
+const OPEN = 'signbattle-opnemen-open1';
+const OPSLAG = { sessie: 'signbattle-opnemen-sessie', rij: 'signbattle-opnemen-rij', inst: 'signbattle-opnemen-inst' };
+const NIVEAUS = ['Beginner', 'Gevorderd', 'Expert'];
+const NIVEAU_EMOJI = { Beginner: '🐣', Gevorderd: '🚀', Expert: '🏆' };
+
+const $ = (id) => document.getElementById(id);
+const toon = (id) => ['slot', 'login', 'wachtrij', 'opname'].forEach((s) => $(s).classList.toggle('verborgen', s !== id));
+const lees = (k, std) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? std; } catch (e) { return std; } };
+const bewaar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const film = (g, f) => `${BRON}/api/media/film/${f}?gloss=${g}`;
+
+let data = null;              // {app, themas, alles}
+let zoekbaar = null;          // [{woord, n, g, f, niveau}]
+let sessie = lees(OPSLAG.sessie, null);
+let beheerder = false;
+let opgenomen = new Set();    // norm(woord) met een video (niet afgewezen)
+let rij = lees(OPSLAG.rij, { items: [], pos: 0 });
+let inst = Object.assign({ zicht: 'wacht', duur: 4, aftel: 3, auto: false, niveau: 'Beginner', spiegel: true, camera: '' }, lees(OPSLAG.inst, {}));
+// Na herladen: wat bezig was of mislukte, gewoon opnieuw opnemen (de opname zelf is weg).
+rij.items.forEach((it) => { if (it.status === 'bezig' || it.status === 'fout') it.status = 'open'; });
+const bewaarRij = () => bewaar(OPSLAG.rij, { items: rij.items.map(({ blob, ...r }) => r), pos: rij.pos });
+
+// ---------------------------------------------------------------- 1. wachtwoord
+async function hash(t) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+$('slotForm').onsubmit = async (e) => {
+  e.preventDefault();
+  if (WACHTWOORDEN.includes(await hash('signbattle-opnemen:' + $('slotWw').value.trim()))) {
+    bewaar(OPEN, 1); verder();
+  } else { $('slotFout').textContent = 'Dat is niet het goede wachtwoord.'; }
+};
+
+// ---------------------------------------------------------------- 2. inloggen (Supabase, e-mailcode)
+async function auth(pad, body) {
+  const r = await fetch(SB + pad, { method: 'POST', headers: { apikey: SLEUTEL, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const t = await r.text();
+  if (!r.ok) { let m = t; try { m = JSON.parse(t).msg || JSON.parse(t).error_description || t; } catch (e) {} throw new Error(m); }
+  return t ? JSON.parse(t) : null;
+}
+function zetSessie(s) {
+  sessie = { access_token: s.access_token, refresh_token: s.refresh_token,
+    expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600), user: { id: s.user.id, email: s.user.email } };
+  bewaar(OPSLAG.sessie, sessie);
+}
+let ververst = null;
+async function token() {
+  if (!sessie) throw new Error('Niet ingelogd');
+  if (sessie.expires_at * 1000 - Date.now() < 120000) {
+    ververst ??= auth('/auth/v1/token?grant_type=refresh_token', { refresh_token: sessie.refresh_token })
+      .then(zetSessie).finally(() => { ververst = null; });
+    await ververst;
+  }
+  return sessie.access_token;
+}
+async function api(methode, pad, body, type = 'application/json', extra = {}) {
+  const r = await fetch(SB + pad, { method: methode, body,
+    headers: { apikey: SLEUTEL, Authorization: 'Bearer ' + await token(), 'Content-Type': type, ...extra } });
+  const t = await r.text();
+  if (!r.ok) throw new Error(`${r.status}: ${t.slice(0, 200)}`);
+  return t ? JSON.parse(t) : null;
+}
+let mailVerstuurd = false;
+$('loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const mail = $('loginMail').value.trim();
+  $('loginFout').textContent = '';
+  $('loginKnop').disabled = true;
+  try {
+    if (!mailVerstuurd) {
+      await auth('/auth/v1/otp', { email: mail, create_user: true });
+      mailVerstuurd = true;
+      $('loginCode').classList.remove('verborgen'); $('loginCode').focus();
+      $('loginKnop').textContent = 'Inloggen ✓';
+    } else {
+      zetSessie(await auth('/auth/v1/verify', { email: mail, token: $('loginCode').value.trim(), type: 'email' }));
+      verder();
+    }
+  } catch (err) { $('loginFout').textContent = 'Dat lukte niet: ' + err.message; }
+  $('loginKnop').disabled = false;
+};
+$('uitloggen').onclick = () => {
+  if (!confirm('Uitloggen?')) return;
+  localStorage.removeItem(OPSLAG.sessie); sessie = null; mailVerstuurd = false;
+  $('loginCode').classList.add('verborgen'); $('loginCode').value = ''; $('loginKnop').textContent = 'Stuur code ✉️';
+  verder();
+};
+
+// ---------------------------------------------------------------- start
+async function verder() {
+  if (!lees(OPEN, 0)) { toon('slot'); $('slotWw').focus(); return; }
+  if (!sessie) { toon('login'); $('loginMail').focus(); return; }
+  toon('wachtrij');
+  $('wie').textContent = '👤 ' + sessie.user.email;
+  try {
+    beheerder = !!(await api('POST', '/rest/v1/rpc/is_beheerder', '{}'));
+    const v = await api('GET', '/rest/v1/videos?select=woord,status');
+    opgenomen = new Set(v.filter((x) => x.status !== 'afgewezen').map((x) => norm(x.woord)));
+  } catch (err) {
+    if (/401|JWT|refresh/i.test(err.message)) { localStorage.removeItem(OPSLAG.sessie); sessie = null; return verder(); }
+    $('wie').textContent += ' · ⚠️ ' + err.message;
+  }
+  if (!beheerder && inst.zicht === 'iedereen') inst.zicht = 'wacht';
+  if (!data) {
+    data = await (await fetch('data.json')).json();
+    zoekbaar = data.app.map((a) => ({ woord: a[0], g: a[1], f: a[2], niveau: a[3] }))
+      .concat(data.alles.map((a) => ({ woord: a[0], g: a[1], f: a[2], niveau: null })));
+    zoekbaar.forEach((z) => { z.n = norm(z.woord); });
+    vulThemas();
+  }
+  tekenInstellingen(); tekenApp(); tekenRij();
+}
+
+// ---------------------------------------------------------------- 3. wachtrij maken
+document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('aan', x === b));
+  document.querySelectorAll('[data-paneel]').forEach((p) => p.classList.toggle('verborgen', p.dataset.paneel !== b.dataset.tab));
+  if (b.dataset.tab === 'zoek') $('zoekVeld').focus();
+});
+
+function sleutel(it) { return it.v.length ? 'g' + it.v[0][1] : 'e' + norm(it.woord); }
+function voegToe(items) {
+  const al = new Set(rij.items.filter((i) => i.status === 'open' || i.status === 'over').map(sleutel));
+  let n = 0;
+  for (const it of items) {
+    if (al.has(sleutel(it))) continue;
+    al.add(sleutel(it)); rij.items.push(Object.assign({ vi: 0, status: 'open' }, it)); n++;
+  }
+  bewaarRij(); tekenRij();
+  return n;
+}
+
+function vulThemas() {
+  const niv = $('appNiveau').value;
+  $('appThema').innerHTML = '<option value="">Alle woorden' + (niv ? ' van ' + niv : '') + '</option>' +
+    data.themas.map((t, i) => (!niv || t.niveau === niv) ? `<option value="${i}">${esc(t.naam)} (${t.w.length})</option>` : '').join('');
+}
+function appKeuze() {
+  const niv = $('appNiveau').value, th = $('appThema').value;
+  let idx = th !== '' ? data.themas[+th].w : data.app.map((_, i) => i).filter((i) => !niv || data.app[i][3] === niv)
+    .sort((a, b) => data.app[a][0].localeCompare(data.app[b][0], 'nl'));
+  if ($('appNieuw').checked) idx = idx.filter((i) => !opgenomen.has(norm(data.app[i][0])));
+  return idx.map((i) => { const a = data.app[i]; return { woord: a[0], v: [[a[1], a[2]]], niveau: a[3] }; });
+}
+function tekenApp() {
+  const k = appKeuze();
+  $('appAantal').textContent = k.length + ' woorden';
+  $('appLijst').innerHTML = k.slice(0, 300).map((it) =>
+    `<div class="item"><span class="w">${esc(it.woord)}</span>${opgenomen.has(norm(it.woord)) ? '<span class="chip groen">✓ opgenomen</span>' : ''}<span class="chip">${NIVEAU_EMOJI[it.niveau]}</span></div>`).join('') +
+    (k.length > 300 ? `<div class="item klein">… en nog ${k.length - 300}</div>` : '');
+}
+$('appNiveau').onchange = () => { vulThemas(); tekenApp(); };
+$('appThema').onchange = tekenApp;
+$('appNieuw').onchange = tekenApp;
+$('appVoeg').onclick = () => { const n = voegToe(appKeuze()); $('appAantal').textContent = `✅ ${n} in de wachtrij gezet`; };
+
+// zoeken
+let zoekUitslag = [];
+$('zoekVeld').oninput = () => {
+  const q = norm($('zoekVeld').value);
+  if (q.length < 2) { $('zoekLijst').innerHTML = ''; return; }
+  const begin = [], erin = [];
+  for (const z of zoekbaar) { if (z.n.startsWith(q)) begin.push(z); else if (z.n.includes(q)) erin.push(z); }
+  begin.sort((a, b) => a.n.length - b.n.length || a.n.localeCompare(b.n));
+  zoekUitslag = begin.concat(erin).slice(0, 80);
+  $('zoekLijst').innerHTML = zoekUitslag.map((z, i) =>
+    `<div class="item klikbaar" data-i="${i}"><span class="w">${esc(z.woord)}</span>` +
+    (opgenomen.has(z.n) ? '<span class="chip groen">✓</span>' : '') +
+    (z.niveau ? `<span class="chip zon" title="Zit in het spel">🎮 ${NIVEAU_EMOJI[z.niveau]}</span>` : '') +
+    `<button data-voeg="${i}" title="In de wachtrij">➕</button></div>`).join('') || '<div class="item klein">Niets gevonden. Bij ✍️ Eigen woorden kun je het zelf toevoegen.</div>';
+};
+$('zoekLijst').onclick = (e) => {
+  const v = e.target.closest('[data-voeg]');
+  if (v) {
+    const z = zoekUitslag[+v.dataset.voeg];
+    const n = voegToe([{ woord: z.woord, v: [[z.g, z.f]], niveau: z.niveau || inst.niveau }]);
+    v.textContent = n ? '✅' : '✔️'; v.title = n ? 'Toegevoegd' : 'Stond er al in';
+    return;
+  }
+  const r = e.target.closest('[data-i]');
+  if (!r) return;
+  const z = zoekUitslag[+r.dataset.i];
+  $('zoekVideo').src = film(z.g, z.f); $('zoekVideo').classList.remove('verborgen');
+  document.querySelectorAll('#zoekLijst .item').forEach((x) => x.classList.toggle('nu', x === r));
+};
+
+// lijst plakken / eigen woorden
+const regels = (t) => [...new Set(t.split(/[\n;]+/).map((s) => s.trim()).filter(Boolean))];
+$('plakVoeg').onclick = () => {
+  const items = [];
+  let gev = 0, niet = 0;
+  for (const w of regels($('plakVeld').value)) {
+    const n = norm(w);
+    const treffers = zoekbaar.filter((z) => z.n === n);
+    if (treffers.length) {
+      gev++;
+      items.push({ woord: treffers[0].woord, v: treffers.map((z) => [z.g, z.f]), niveau: (treffers.find((z) => z.niveau) || {}).niveau || inst.niveau });
+    } else { niet++; items.push({ woord: w, v: [], niveau: inst.niveau }); }
+  }
+  const nieuw = voegToe(items);
+  $('plakUitslag').textContent = `🎬 ${gev} met filmpje · ✍️ ${niet} als eigen woord · ${nieuw} nieuw in de wachtrij`;
+  $('plakVeld').value = '';
+};
+$('eigenVoeg').onclick = () => {
+  const n = voegToe(regels($('eigenVeld').value).map((w) => ({ woord: w, v: [], niveau: inst.niveau })));
+  $('eigenUitslag').textContent = `✅ ${n} in de wachtrij gezet`;
+  $('eigenVeld').value = '';
+};
+
+// wachtrij
+const STATUS = { open: '', bezig: '<span class="chip zon">⏳ uploaden</span>', klaar: '<span class="chip groen">✅ opgenomen</span>',
+  over: '<span class="chip">⏭️ overgeslagen</span>', fout: '<span class="chip rood">❌ mislukt</span>' };
+function tekenRij() {
+  const open = rij.items.filter((i) => i.status === 'open').length;
+  $('rijAantal').textContent = `${open} te doen · ${rij.items.length} totaal`;
+  $('rijLijst').innerHTML = rij.items.map((it, i) =>
+    `<div class="item klikbaar${i === rij.pos ? ' nu' : ''}" data-i="${i}" title="Begin bij dit woord"><span class="klein" style="width:28px">${i + 1}</span>` +
+    `<span class="w">${esc(it.woord)} ${it.v.length ? '' : '<span class="chip">✍️ eigen</span>'}${it.v.length > 1 ? `<span class="chip">${it.v.length} gebaren</span>` : ''}</span>` +
+    `${STATUS[it.status]}${it.status === 'fout' && it.blob ? `<button data-opnieuw="${i}" title="Opnieuw uploaden">🔁</button>` : ''}` +
+    `<span class="chip">${NIVEAU_EMOJI[it.niveau]}</span><button data-weg="${i}" title="Weghalen">✖</button></div>`).join('') ||
+    '<div class="item klein">Nog leeg. Voeg links woorden toe.</div>';
+  const volgende = rij.items.findIndex((it, i) => i >= rij.pos && it.status === 'open');
+  $('start').disabled = !open;
+  $('start').textContent = rij.pos > 0 && volgende > 0 ? `▶ Ga verder bij "${rij.items[volgende].woord}"` : '🎬 Start opnemen';
+  tekenUploads();
+}
+$('rijLijst').onclick = (e) => {
+  const w = e.target.closest('[data-weg]'), o = e.target.closest('[data-opnieuw]'), r = e.target.closest('[data-i]');
+  if (w) { const i = +w.dataset.weg; if (rij.items[i].status === 'bezig') return; rij.items.splice(i, 1); if (rij.pos > i) rij.pos--; bewaarRij(); tekenRij(); return; }
+  if (o) { const it = rij.items[+o.dataset.opnieuw]; it.status = 'bezig'; tekenRij(); upload(it); return; }
+  if (r) { rij.pos = +r.dataset.i; if (rij.items[rij.pos].status !== 'bezig') { rij.items[rij.pos].status = 'open'; } bewaarRij(); naarOpname(); }
+};
+$('rijLeeg').onclick = () => {
+  if (!rij.items.length || !confirm('Wachtrij helemaal leegmaken?')) return;
+  rij.items = rij.items.filter((i) => i.status === 'bezig'); rij.pos = 0; bewaarRij(); tekenRij();
+};
+$('rijOpruim').onclick = () => { rij.items = rij.items.filter((i) => i.status === 'open' || i.status === 'bezig' || i.status === 'fout'); rij.pos = 0; bewaarRij(); tekenRij(); };
+$('start').onclick = () => {
+  const i = rij.items.findIndex((it, j) => j >= rij.pos && it.status === 'open');
+  rij.pos = i >= 0 ? i : rij.items.findIndex((it) => it.status === 'open');
+  naarOpname();
+};
+
+// instellingen
+function keus(id, waarde, zet) {
+  document.querySelectorAll(`#${id} button`).forEach((b) => {
+    b.classList.toggle('aan', b.dataset.v === String(waarde));
+    b.onclick = () => { if (b.disabled) return; zet(b.dataset.v); bewaar(OPSLAG.inst, inst); tekenInstellingen(); };
+  });
+}
+function tekenInstellingen() {
+  document.querySelector('#zicht [data-v=iedereen]').disabled = !beheerder;
+  keus('zicht', inst.zicht, (v) => { inst.zicht = v; });
+  $('zichtUitleg').textContent = beheerder
+    ? (inst.zicht === 'iedereen' ? 'Na ✅ Goed staat hij meteen in ieders spel en woordenboek.' : 'Na ✅ Goed komt hij bij 👑 Te beoordelen in de app.')
+    : 'Direct voor iedereen kan alleen een beheerder. Jouw video’s komen bij 👑 Te beoordelen.';
+  $('duur').textContent = inst.duur + ' s';
+  keus('aftel', inst.aftel, (v) => { inst.aftel = +v; });
+  keus('auto', inst.auto ? 1 : 0, (v) => { inst.auto = v === '1'; });
+  keus('niveau', inst.niveau, (v) => { inst.niveau = v; });
+  keus('spiegel', inst.spiegel ? 1 : 0, (v) => { inst.spiegel = v === '1'; });
+}
+document.querySelectorAll('[data-pm]').forEach((b) => b.onclick = () => {
+  inst.duur = Math.max(2, Math.min(10, inst.duur + +b.dataset.d)); bewaar(OPSLAG.inst, inst); tekenInstellingen();
+});
+async function vulCameras() {
+  try {
+    const d = (await navigator.mediaDevices.enumerateDevices()).filter((x) => x.kind === 'videoinput');
+    $('camera').innerHTML = '<option value="">Standaard</option>' + d.map((x, i) => `<option value="${esc(x.deviceId)}">${esc(x.label || 'Camera ' + (i + 1))}</option>`).join('');
+    $('camera').value = d.some((x) => x.deviceId === inst.camera) ? inst.camera : '';
+  } catch (e) {}
+}
+$('camera').onchange = () => { inst.camera = $('camera').value; bewaar(OPSLAG.inst, inst); stopCamera(); };
+
+// ---------------------------------------------------------------- uploaden (achter elkaar, op de achtergrond)
+let uploadKetting = Promise.resolve();
+function tekenUploads() {
+  const bezig = rij.items.filter((i) => i.status === 'bezig').length, fout = rij.items.filter((i) => i.status === 'fout').length;
+  const t = (bezig ? `⏳ ${bezig} aan het uploaden` : '') + (fout ? `${bezig ? ' · ' : ''}❌ ${fout} mislukt (🔁 in de wachtrij)` : '');
+  $('uploads1').textContent = t; $('uploads2').textContent = t;
+}
+function upload(it) {
+  uploadKetting = uploadKetting.then(async () => {
+    const id = crypto.randomUUID();
+    const pad = `${sessie.user.id}/${id}.mp4`;
+    try {
+      await api('POST', `/storage/v1/object/videos/${pad}`, it.blob, 'video/mp4');
+      try {
+        await api('POST', '/rest/v1/videos', JSON.stringify({ id, woord: it.woord, pad, synoniemen: [], omschrijving: null, niveau: it.niveau }),
+          'application/json', { Prefer: 'return=minimal' });
+      } catch (e) { api('DELETE', `/storage/v1/object/videos/${pad}`).catch(() => {}); throw e; }
+      await api('POST', '/rest/v1/rpc/vraag_iedereen', JSON.stringify({ v: id }));
+      if (it.zicht === 'iedereen' && beheerder) await api('POST', '/rest/v1/rpc/beoordeel', JSON.stringify({ v: id, goed: true }));
+      it.status = 'klaar'; delete it.blob; opgenomen.add(norm(it.woord));
+    } catch (e) {
+      it.status = 'fout'; it.fout = e.message; console.error(e);
+    }
+    bewaarRij(); tekenRij(); if (staat !== 'uit') tekenOpname();
+  });
+}
+window.addEventListener('beforeunload', (e) => { if (rij.items.some((i) => i.status === 'bezig')) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---------------------------------------------------------------- 4. opnemen
+let stroom = null, tekenLus = 0, recorder = null, stukjes = [], stopTimer = 0, aftelTimer = 0, opnameUrl = null, opnameBlob = null;
+let staat = 'uit';   // uit | klaar | aftellen | opname | kijken | einde
+const doek = $('doek'), ctx = doek.getContext('2d');
+const cam = document.createElement('video'); cam.muted = true; cam.playsInline = true;
+const MIME = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+
+async function startCamera() {
+  if (stroom) return;
+  stroom = await navigator.mediaDevices.getUserMedia({ audio: false,
+    video: { width: { ideal: 1280 }, height: { ideal: 720 }, ...(inst.camera ? { deviceId: { exact: inst.camera } } : {}) } });
+  cam.srcObject = stroom; await cam.play();
+  vulCameras();
+  const teken = () => {
+    const vw = cam.videoWidth, vh = cam.videoHeight;
+    if (vw && vh) {
+      let sw = vw, sh = vw * 9 / 16;
+      if (sh > vh) { sh = vh; sw = vh * 16 / 9; }
+      ctx.drawImage(cam, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, 640, 360);
+    }
+    tekenLus = requestAnimationFrame(teken);
+  };
+  teken();
+}
+function stopCamera() {
+  cancelAnimationFrame(tekenLus);
+  if (stroom) stroom.getTracks().forEach((t) => t.stop());
+  stroom = null;
+}
+
+async function naarOpname() {
+  if (!MIME) { alert('Deze browser kan geen mp4 opnemen. Gebruik de nieuwste Edge of Chrome.'); return; }
+  toon('opname');
+  staat = 'klaar';
+  try { await startCamera(); } catch (e) {
+    $('hint').innerHTML = '<span class="fout">📷 Geen camera: ' + esc(e.message) + '. Geef de pagina toestemming voor de camera en probeer opnieuw.</span>';
+  }
+  toonWoord();
+}
+function terugNaarRij() {
+  annuleer(); staat = 'uit'; stopCamera(); $('voorVideo').removeAttribute('src'); $('voorVideo').load();
+  toon('wachtrij'); tekenRij(); tekenApp();
+}
+$('terug').onclick = terugNaarRij;
+
+const huidig = () => rij.items[rij.pos];
+function toonWoord() {
+  const it = huidig();
+  if (!it || it.status !== 'open') { const i = rij.items.findIndex((x) => x.status === 'open'); if (i < 0) return einde(); rij.pos = i; }
+  const w = huidig();
+  bewaarRij();
+  $('opWoord').textContent = w.woord;
+  const eigen = !w.v.length;
+  $('voorEigen').classList.toggle('verborgen', !eigen);
+  $('voorVideo').classList.toggle('verborgen', eigen);
+  $('voorEigenWoord').textContent = w.woord;
+  $('slomo').classList.toggle('verborgen', eigen);
+  $('voorLabel').classList.toggle('verborgen', eigen);
+  if (!eigen) {
+    const [g, f] = w.v[w.vi || 0];
+    const src = film(g, f);
+    if ($('voorVideo').getAttribute('src') !== src) { $('voorVideo').src = src; }
+    $('voorVideo').playbackRate = slomo ? 0.5 : 1;
+    $('voorVideo').play().catch(() => {});
+  } else { $('voorVideo').removeAttribute('src'); }
+  $('variant').classList.toggle('verborgen', w.v.length < 2);
+  $('variant').textContent = `🔀 Gebaar ${(w.vi || 0) + 1}/${w.v.length}`;
+  toonCamera();
+  tekenOpname();
+}
+function tekenOpname() {
+  const w = huidig();
+  const klaar = rij.items.filter((i) => i.status === 'klaar' || i.status === 'bezig').length;
+  const open = rij.items.filter((i) => i.status === 'open').length;
+  $('opTeller').textContent = `✅ ${klaar} · nog ${open}${rij.items.some((i) => i.status === 'over') ? ` · ⏭️ ${rij.items.filter((i) => i.status === 'over').length}` : ''}`;
+  if (w) $('opNiveau').textContent = NIVEAU_EMOJI[w.niveau] + ' ' + w.niveau;
+  $('opZicht').textContent = inst.zicht === 'iedereen' && beheerder ? '🌍 voor iedereen' : '👑 langs de beheerder';
+  $('opNiveau').classList.toggle('verborgen', staat === 'einde');
+  const K = {
+    klaar: [['rood', 'opnemen', '⏺ Opnemen', 'Spatie'], ['wit', 'overslaan', '⏭ Overslaan', 'S'], ['wit', 'vorige', '◀ Vorige', '←']],
+    aftellen: [['wit', 'annuleer', '✖ Stop', 'Esc']],
+    opname: [['rood', 'stop', '⏹ Klaar', 'Spatie'], ['wit', 'annuleer', '✖ Weggooien', 'Esc']],
+    kijken: [['groen', 'goed', '✅ Goed', 'Enter'], ['rood', 'opnieuw', '🔁 Opnieuw', 'R'], ['wit', 'overslaan', '⏭ Overslaan', 'S']],
+    einde: [['inkt', 'herhaal', '⏭ Overgeslagen nog een keer', 'O'], ['wit', 'rij', '◀ Naar de wachtrij', 'Esc']],
+  }[staat] || [];
+  if (staat === 'einde' && !rij.items.some((i) => i.status === 'over')) K.shift();
+  $('knoppen').innerHTML = K.map(([kl, act, t, k]) => `<button class="knop ${kl}" data-act="${act}">${t}<kbd>${k}</kbd></button>`).join('');
+  $('hint').textContent = {
+    klaar: 'Bekijk het voorbeeld, zet je klaar en druk op spatie.',
+    aftellen: 'Zet je klaar…',
+    opname: 'Gebaren maar! Stopt vanzelf na ' + inst.duur + ' s.',
+    kijken: 'Is hij goed? Enter = uploaden en door, R = nog een keer.',
+    einde: '',
+  }[staat] ?? '';
+}
+$('knoppen').onclick = (e) => { const b = e.target.closest('[data-act]'); if (b) doe(b.dataset.act); };
+$('opNiveau').onclick = () => {
+  const w = huidig(); if (!w || staat === 'einde') return;
+  w.niveau = NIVEAUS[(NIVEAUS.indexOf(w.niveau) + 1) % 3]; bewaarRij(); tekenOpname();
+};
+let slomo = false;
+$('slomo').onclick = () => { slomo = !slomo; $('slomo').classList.toggle('aan', slomo); $('voorVideo').playbackRate = slomo ? 0.5 : 1; };
+$('variant').onclick = () => { const w = huidig(); if (!w || w.v.length < 2) return; w.vi = ((w.vi || 0) + 1) % w.v.length; toonWoord(); };
+
+function toonCamera() {
+  $('terugkijk').pause(); $('terugkijk').classList.add('verborgen');
+  doek.classList.remove('verborgen'); doek.classList.toggle('spiegel', inst.spiegel);
+  $('camLabel').textContent = '📷 Jij' + (inst.spiegel ? ' (gespiegeld)' : '');
+  ['aftelGetal', 'rec', 'balk'].forEach((id) => $(id).classList.add('verborgen'));
+}
+
+// piepjes (zelf gemaakt met Web Audio)
+let audio = null;
+function piep(hz, ms = 120) {
+  try {
+    audio ??= new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = hz; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(0.18, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + ms / 1000);
+    o.start(); o.stop(audio.currentTime + ms / 1000);
+  } catch (e) {}
+}
+
+function opnemen() {
+  if (!stroom) return;
+  annuleer();
+  toonCamera();
+  let n = inst.aftel;
+  if (!n) return begin();
+  staat = 'aftellen'; tekenOpname();
+  const stap = () => {
+    if (n === 0) return begin();
+    $('aftelGetal').textContent = n; $('aftelGetal').classList.remove('verborgen', 'pof'); void $('aftelGetal').offsetWidth; $('aftelGetal').classList.add('pof');
+    piep(660); n--;
+    aftelTimer = setTimeout(stap, 1000);
+  };
+  stap();
+}
+function begin() {
+  $('aftelGetal').classList.add('verborgen');
+  piep(990, 220);
+  stukjes = [];
+  recorder = new MediaRecorder(doek.captureStream(30), { mimeType: MIME, videoBitsPerSecond: 700000 });
+  recorder.ondataavailable = (e) => { if (e.data.size) stukjes.push(e.data); };
+  recorder.onstop = () => {
+    if (staat !== 'opname') return;   // weggegooid
+    opnameBlob = new Blob(stukjes, { type: 'video/mp4' });
+    if (opnameUrl) URL.revokeObjectURL(opnameUrl);
+    opnameUrl = URL.createObjectURL(opnameBlob);
+    staat = 'kijken';
+    doek.classList.add('verborgen');
+    ['rec', 'balk'].forEach((id) => $(id).classList.add('verborgen'));
+    const tk = $('terugkijk'); tk.src = opnameUrl; tk.classList.remove('verborgen'); tk.play().catch(() => {});
+    $('camLabel').textContent = '🎬 Jouw opname (zo ziet iedereen hem)';
+    tekenOpname();
+  };
+  recorder.start(250);
+  staat = 'opname'; tekenOpname();
+  $('rec').classList.remove('verborgen'); $('balk').classList.remove('verborgen');
+  const i = $('balkI'); i.style.transition = 'none'; i.style.transform = 'scaleX(1)'; void i.offsetWidth;
+  i.style.transition = `transform ${inst.duur}s linear`; i.style.transform = 'scaleX(0)';
+  stopTimer = setTimeout(stop, inst.duur * 1000);
+}
+function stop() {
+  clearTimeout(stopTimer);
+  if (recorder && recorder.state !== 'inactive') { piep(440, 160); recorder.stop(); }
+}
+function annuleer() {
+  clearTimeout(aftelTimer); clearTimeout(stopTimer);
+  const was = staat; staat = 'klaar';
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  recorder = null;
+  if (was === 'aftellen' || was === 'opname' || was === 'kijken') { toonCamera(); tekenOpname(); }
+}
+function goed() {
+  const w = huidig();
+  w.blob = opnameBlob; w.zicht = inst.zicht === 'iedereen' && beheerder ? 'iedereen' : 'wacht'; w.status = 'bezig';
+  opnameBlob = null; piep(1320, 90);
+  upload(w); bewaarRij();
+  volgende(inst.auto);
+}
+function volgende(meteen) {
+  annuleer();
+  const i = rij.items.findIndex((x, j) => j > rij.pos && x.status === 'open');
+  rij.pos = i >= 0 ? i : rij.items.findIndex((x) => x.status === 'open');
+  if (rij.pos < 0) { rij.pos = 0; return einde(); }
+  toonWoord();
+  if (meteen) opnemen();
+}
+function einde() {
+  annuleer(); staat = 'einde';
+  $('opWoord').textContent = '🎉 Klaar!';
+  $('voorVideo').removeAttribute('src'); $('voorVideo').classList.add('verborgen');
+  $('voorEigen').classList.remove('verborgen'); $('voorEigenWoord').textContent = 'Alles uit de wachtrij gedaan';
+  $('variant').classList.add('verborgen'); $('slomo').classList.add('verborgen'); $('voorLabel').classList.add('verborgen');
+  tekenOpname();
+}
+function doe(act) {
+  const w = huidig();
+  switch (act) {
+    case 'opnemen': if (staat === 'klaar') opnemen(); break;
+    case 'stop': if (staat === 'opname') stop(); break;
+    case 'annuleer': annuleer(); break;
+    case 'goed': if (staat === 'kijken') goed(); break;
+    case 'opnieuw': if (staat === 'kijken') opnemen(); break;
+    case 'overslaan': if ((staat === 'klaar' || staat === 'kijken') && w) { w.status = 'over'; bewaarRij(); volgende(false); } break;
+    case 'vorige': if (staat === 'klaar') {
+      for (let j = rij.pos - 1; j >= 0; j--) if (rij.items[j].status !== 'bezig') {
+        if (rij.items[j].status === 'klaar' && !confirm(`"${rij.items[j].woord}" is al opgenomen. Nog een keer opnemen? (Dan komt er een tweede video bij.)`)) return;
+        rij.items[j].status = 'open'; rij.pos = j; toonWoord(); return;
+      }
+    } break;
+    case 'herhaal': rij.items.forEach((i) => { if (i.status === 'over') i.status = 'open'; }); rij.pos = 0; staat = 'klaar'; toonWoord(); break;
+    case 'rij': terugNaarRij(); break;
+  }
+}
+document.addEventListener('keydown', (e) => {
+  if ($('opname').classList.contains('verborgen') || e.target.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  const act = {
+    ' ': { klaar: 'opnemen', opname: 'stop' }[staat],
+    enter: staat === 'kijken' ? 'goed' : undefined,
+    r: { kijken: 'opnieuw', klaar: 'opnemen' }[staat],
+    backspace: staat === 'kijken' ? 'opnieuw' : undefined,
+    s: 'overslaan', arrowright: 'overslaan', arrowleft: 'vorige',
+    o: staat === 'einde' ? 'herhaal' : undefined,
+    escape: staat === 'aftellen' || staat === 'opname' ? 'annuleer' : 'rij',
+  }[k];
+  if (k === 'v') { $('variant').click(); return; }
+  if (k === 't') { $('slomo').click(); return; }
+  if (act) { e.preventDefault(); doe(act); }
+});
+
+verder();
+</script>
+</body>
+</html>
