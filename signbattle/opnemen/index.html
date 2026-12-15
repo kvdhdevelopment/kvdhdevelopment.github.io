@@ -229,6 +229,14 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
             <div class="keus" id="niveau"><button data-v="Beginner">🐣 Beginner</button><button data-v="Gevorderd">🚀 Gevorderd</button><button data-v="Expert">🏆 Expert</button></div>
           </div>
           <div class="instelling">
+            <div class="t">🖼️ Achtergrond<small id="achtergrondUitleg"></small></div>
+            <div class="keus" id="achtergrond"><button data-v="uit">Uit</button><button data-v="blur">🌫️ Blur</button><button data-v="sb">🎨 Sign Battle</button><button data-v="effen">⬜ Effen</button></div>
+          </div>
+          <div class="instelling" id="effenRij">
+            <div class="t">Kleur voor effen</div>
+            <div class="keus" id="effenKleur"></div>
+          </div>
+          <div class="instelling">
             <div class="t">🪞 Camera spiegelen<small>Alleen wat jij ziet; de opname zelf is nooit gespiegeld.</small></div>
             <div class="keus" id="spiegel"><button data-v="0">Uit</button><button data-v="1">Aan</button></div>
           </div>
@@ -266,6 +274,7 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
         <canvas id="doek" width="640" height="360"></canvas>
         <video id="terugkijk" class="verborgen" loop playsinline muted></video>
         <span class="label" id="camLabel">📷 Jij</span>
+        <div class="rechtsboven"><button id="achtergrondKnop" title="Achtergrond (B)"></button></div>
         <div class="aftel verborgen" id="aftelGetal"></div>
         <span class="rec verborgen" id="rec">● OPNAME</span>
         <div class="balk verborgen" id="balk"><i id="balkI"></i></div>
@@ -303,7 +312,7 @@ let beheerder = false;
 let opgenomen = new Set();    // norm(woord) met een video (niet afgewezen)
 let rij = lees(OPSLAG.rij, { items: [], pos: 0 });
 let groepen = [];             // [{id, naam, leden}] (alleen voor beheerders)
-let inst = Object.assign({ groepen: [], zicht: 'wacht', duur: 4, aftel: 3, auto: false, niveau: 'Beginner', spiegel: true, camera: '' }, lees(OPSLAG.inst, {}));
+let inst = Object.assign({ achtergrond: 'uit', effen: '#FFFFFF', groepen: [], zicht: 'wacht', duur: 4, aftel: 3, auto: false, niveau: 'Beginner', spiegel: true, camera: '' }, lees(OPSLAG.inst, {}));
 // Na herladen: wat bezig was of mislukte, gewoon opnieuw opnemen (de opname zelf is weg).
 rij.items.forEach((it) => { if (it.status === 'bezig' || it.status === 'fout') it.status = 'open'; });
 const bewaarRij = () => bewaar(OPSLAG.rij, { items: rij.items.map(({ blob, ...r }) => r), pos: rij.pos });
@@ -559,6 +568,15 @@ function tekenInstellingen() {
   keus('aftel', inst.aftel, (v) => { inst.aftel = +v; });
   keus('auto', inst.auto ? 1 : 0, (v) => { inst.auto = v === '1'; });
   keus('niveau', inst.niveau, (v) => { inst.niveau = v; });
+  keus('achtergrond', inst.achtergrond, (v) => { inst.achtergrond = v; if (v !== 'uit') laadSegmenter(); });
+  $('effenRij').classList.toggle('verborgen', inst.achtergrond !== 'effen');
+  $('effenKleur').innerHTML = EFFEN.map(([k, n]) => `<button data-v="${k}" title="${n}"><span style="display:inline-block;width:16px;height:16px;border-radius:5px;border:2px solid var(--inkt);background:${k};vertical-align:-3px"></span> ${n}</button>`).join('');
+  keus('effenKleur', inst.effen, (v) => { inst.effen = v; });
+  $('achtergrondUitleg').textContent = seg.fout ? '⚠️ ' + seg.fout
+    : inst.achtergrond === 'uit' ? 'Je echte achtergrond. Blur, Sign Battle of effen vervangt hem (eerste keer ± 15 MB laden).'
+    : seg.bezig ? '⏳ Achtergrond-herkenning laden…'
+    : 'Let op je vingers: bij snelle bewegingen kan een vingertop wegvallen. Kijk het na bij het terugkijken.';
+  if ($('achtergrondKnop')) $('achtergrondKnop').textContent = '🖼️ ' + ACHTERGROND_NAAM[inst.achtergrond];
   keus('spiegel', inst.spiegel ? 1 : 0, (v) => { inst.spiegel = v === '1'; });
 }
 document.querySelectorAll('[data-pm]').forEach((b) => b.onclick = () => {
@@ -609,18 +627,86 @@ const doek = $('doek'), ctx = doek.getContext('2d');
 const cam = document.createElement('video'); cam.muted = true; cam.playsInline = true;
 const MIME = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
 
+// ---- achtergrond vervangen (MediaPipe selfie-segmentatie, draait helemaal in de browser; eigenaar 2026-12-15)
+const EFFEN = [['#FFFFFF', 'Wit'], ['#FFF4E0', 'Crème'], ['#E9E9EF', 'Grijs'], ['#DCEBFF', 'Lichtblauw']];
+const ACHTERGROND_NAAM = { uit: 'Achtergrond uit', blur: 'Blur', sb: 'Sign Battle', effen: 'Effen' };
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+const seg = { model: null, bezig: false, fout: null };
+async function laadSegmenter() {
+  if (seg.model || seg.bezig) return;
+  seg.bezig = true; seg.fout = null; tekenInstellingen();
+  try {
+    const { FilesetResolver, ImageSegmenter } = await import(MP + '/vision_bundle.mjs');
+    const fs = await FilesetResolver.forVisionTasks(MP + '/wasm');
+    const maak = (delegate) => ImageSegmenter.createFromOptions(fs, { baseOptions: { modelAssetPath: MODEL, delegate },
+      runningMode: 'VIDEO', outputCategoryMask: false, outputConfidenceMasks: true });
+    seg.model = await maak('GPU').catch(() => maak('CPU'));
+  } catch (e) { seg.fout = 'Achtergrond-herkenning lukte niet (' + e.message + '). De achtergrond blijft zoals hij is.'; console.error(e); }
+  seg.bezig = false; tekenInstellingen();
+}
+const maakDoek = () => { const c = document.createElement('canvas'); c.width = 640; c.height = 360; return c; };
+const bronDoek = maakDoek(), bronCtx = bronDoek.getContext('2d', { willReadFrequently: false });
+const persoonDoek = maakDoek(), persoonCtx = persoonDoek.getContext('2d');
+const maskDoek = maakDoek(), maskCtx = maskDoek.getContext('2d');
+const maskData = maskCtx.createImageData(640, 360);
+let sbAchtergrond = null;
+function signBattleAchtergrond() {   // rustig: crème met zachte vlekken en kleine stipjes, licht zodat handen afsteken
+  if (sbAchtergrond) return sbAchtergrond;
+  const c = maakDoek(), x = c.getContext('2d');
+  x.fillStyle = '#FFF4E0'; x.fillRect(0, 0, 640, 360);
+  for (const [cx, cy, r, kl] of [[40, 40, 260, 'rgba(255,210,63,.20)'], [620, 330, 280, 'rgba(46,196,182,.14)'], [600, 30, 170, 'rgba(255,93,162,.10)']]) {
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, kl); g.addColorStop(1, 'rgba(255,244,224,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 640, 360);
+  }
+  x.fillStyle = 'rgba(255,93,162,.13)';
+  for (let yy = 12; yy < 360; yy += 28) for (let xx = (yy / 28) % 2 ? 26 : 12; xx < 640; xx += 28) { x.beginPath(); x.arc(xx, yy, 1.6, 0, 7); x.fill(); }
+  return (sbAchtergrond = c);
+}
+function vervangAchtergrond() {
+  let r;
+  try { r = seg.model.segmentForVideo(bronDoek, performance.now()); } catch (e) { return false; }
+  const m = r.confidenceMasks && r.confidenceMasks[0];
+  if (!m) { r.close && r.close(); return false; }
+  const f = m.getAsFloat32Array(), d = maskData.data;
+  // Ruim nemen: twijfel = persoon (liever een randje achtergrond dan een halve vinger).
+  for (let i = 0, j = 3; i < f.length; i++, j += 4) { const a = (f[i] - 0.12) / 0.3; d[j] = a <= 0 ? 0 : a >= 1 ? 255 : a * 255; }
+  r.close && r.close();
+  maskCtx.putImageData(maskData, 0, 0);
+  persoonCtx.globalCompositeOperation = 'copy'; persoonCtx.drawImage(bronDoek, 0, 0);
+  persoonCtx.globalCompositeOperation = 'destination-in'; persoonCtx.filter = 'blur(1.5px)'; persoonCtx.drawImage(maskDoek, 0, 0); persoonCtx.filter = 'none';
+  if (inst.achtergrond === 'blur') { ctx.filter = 'blur(14px)'; ctx.drawImage(bronDoek, -20, -20, 680, 400); ctx.filter = 'none'; }
+  else if (inst.achtergrond === 'sb') ctx.drawImage(signBattleAchtergrond(), 0, 0);
+  else { ctx.fillStyle = inst.effen; ctx.fillRect(0, 0, 640, 360); }
+  ctx.drawImage(persoonDoek, 0, 0);
+  return true;
+}
+$('achtergrondKnop').onclick = () => {
+  const v = ['uit', 'blur', 'sb', 'effen'];
+  inst.achtergrond = v[(v.indexOf(inst.achtergrond) + 1) % v.length]; bewaar(OPSLAG.inst, inst);
+  if (inst.achtergrond !== 'uit') laadSegmenter();
+  tekenInstellingen();
+};
+
 async function startCamera() {
   if (stroom) return;
-  stroom = await navigator.mediaDevices.getUserMedia({ audio: false,
-    video: { width: { ideal: 1280 }, height: { ideal: 720 }, ...(inst.camera ? { deviceId: { exact: inst.camera } } : {}) } });
-  cam.srcObject = stroom; await cam.play();
+  const test = new URLSearchParams(location.search).get('testvideo');   // alleen om te testen zonder camera
+  if (test) { cam.src = test; cam.loop = true; stroom = { getTracks: () => [] }; }
+  else {
+    stroom = await navigator.mediaDevices.getUserMedia({ audio: false,
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, ...(inst.camera ? { deviceId: { exact: inst.camera } } : {}) } });
+    cam.srcObject = stroom;
+  }
+  await cam.play();
   vulCameras();
+  if (inst.achtergrond !== 'uit') laadSegmenter();
   const teken = () => {
     const vw = cam.videoWidth, vh = cam.videoHeight;
     if (vw && vh) {
       let sw = vw, sh = vw * 9 / 16;
       if (sh > vh) { sh = vh; sw = vh * 16 / 9; }
-      ctx.drawImage(cam, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, 640, 360);
+      bronCtx.drawImage(cam, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, 640, 360);
+      if (inst.achtergrond === 'uit' || !seg.model || !vervangAchtergrond()) ctx.drawImage(bronDoek, 0, 0);
     }
     tekenLus = requestAnimationFrame(teken);
   };
@@ -834,6 +920,7 @@ document.addEventListener('keydown', (e) => {
   }[k];
   if (k === 'v') { $('variant').click(); return; }
   if (k === 't') { $('slomo').click(); return; }
+  if (k === 'b' && (staat === 'klaar' || staat === 'einde')) { $('achtergrondKnop').click(); return; }
   if (act) { e.preventDefault(); doe(act); }
 });
 
