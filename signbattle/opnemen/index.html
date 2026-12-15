@@ -209,6 +209,10 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
             </div>
           </div>
           <div class="instelling">
+            <div class="t">👥 Ook delen met groep<small id="groepUitleg"></small></div>
+            <div class="keus" id="groepen"></div>
+          </div>
+          <div class="instelling">
             <div class="t">Opnameduur<small>Stopt vanzelf. Eerder klaar? Druk op spatie.</small></div>
             <div class="pm"><button data-pm="duur" data-d="-1">−</button><span id="duur"></span><button data-pm="duur" data-d="1">+</button></div>
           </div>
@@ -298,7 +302,8 @@ let sessie = lees(OPSLAG.sessie, null);
 let beheerder = false;
 let opgenomen = new Set();    // norm(woord) met een video (niet afgewezen)
 let rij = lees(OPSLAG.rij, { items: [], pos: 0 });
-let inst = Object.assign({ zicht: 'wacht', duur: 4, aftel: 3, auto: false, niveau: 'Beginner', spiegel: true, camera: '' }, lees(OPSLAG.inst, {}));
+let groepen = [];             // [{id, naam, leden}] (alleen voor beheerders)
+let inst = Object.assign({ groepen: [], zicht: 'wacht', duur: 4, aftel: 3, auto: false, niveau: 'Beginner', spiegel: true, camera: '' }, lees(OPSLAG.inst, {}));
 // Na herladen: wat bezig was of mislukte, gewoon opnieuw opnemen (de opname zelf is weg).
 rij.items.forEach((it) => { if (it.status === 'bezig' || it.status === 'fout') it.status = 'open'; });
 const bewaarRij = () => bewaar(OPSLAG.rij, { items: rij.items.map(({ blob, ...r }) => r), pos: rij.pos });
@@ -378,6 +383,7 @@ async function verder() {
   $('wie').textContent = '👤 ' + sessie.user.email;
   try {
     beheerder = !!(await api('POST', '/rest/v1/rpc/is_beheerder', '{}'));
+    groepen = beheerder ? ((await api('POST', '/rest/v1/rpc/app_beheer_overzicht', '{}')) || {}).groepen || [] : [];
     const v = await api('GET', '/rest/v1/videos?select=woord,status');
     opgenomen = new Set(v.filter((x) => x.status !== 'afgewezen').map((x) => norm(x.woord)));
   } catch (err) {
@@ -538,6 +544,17 @@ function tekenInstellingen() {
   $('zichtUitleg').textContent = beheerder
     ? (inst.zicht === 'iedereen' ? 'Na ✅ Goed staat hij meteen in ieders spel en woordenboek.' : 'Na ✅ Goed komt hij bij 👑 Te beoordelen in de app.')
     : 'Direct voor iedereen kan alleen een beheerder. Jouw video’s komen bij 👑 Te beoordelen.';
+  inst.groepen = inst.groepen.filter((id) => groepen.some((g) => g.id === id));
+  $('groepen').innerHTML = groepen.map((g) => `<button data-g="${g.id}" class="${inst.groepen.includes(g.id) ? 'aan' : ''}">👥 ${esc(g.naam)}</button>`).join('');
+  document.querySelectorAll('#groepen button').forEach((b) => b.onclick = () => {
+    const id = +b.dataset.g;
+    inst.groepen = inst.groepen.includes(id) ? inst.groepen.filter((x) => x !== id) : inst.groepen.concat(id);
+    bewaar(OPSLAG.inst, inst); tekenInstellingen();
+  });
+  $('groepUitleg').textContent = !beheerder ? 'Delen met een groep kan alleen een beheerder.'
+    : !groepen.length ? 'Nog geen groepen. Maak er een in de app: ⚙️ → 🛠️ Beheer → Groepen.'
+    : inst.groepen.length ? 'De leden zien de video meteen, ook als hij nog langs de beheerder moet. Tik nog eens = uit.'
+    : 'Tik een of meer groepen aan; hun leden zien de video meteen.';
   $('duur').textContent = inst.duur + ' s';
   keus('aftel', inst.aftel, (v) => { inst.aftel = +v; });
   keus('auto', inst.auto ? 1 : 0, (v) => { inst.auto = v === '1'; });
@@ -575,6 +592,7 @@ function upload(it) {
       } catch (e) { api('DELETE', `/storage/v1/object/videos/${pad}`).catch(() => {}); throw e; }
       await api('POST', '/rest/v1/rpc/vraag_iedereen', JSON.stringify({ v: id }));
       if (it.zicht === 'iedereen' && beheerder) await api('POST', '/rest/v1/rpc/beoordeel', JSON.stringify({ v: id, goed: true }));
+      for (const g of it.groepen || []) await api('POST', '/rest/v1/rpc/app_beheer_groep_video', JSON.stringify({ g, v: id, erbij: true }));
       it.status = 'klaar'; delete it.blob; opgenomen.add(norm(it.woord));
     } catch (e) {
       it.status = 'fout'; it.fout = e.message; console.error(e);
@@ -660,7 +678,8 @@ function tekenOpname() {
   const open = rij.items.filter((i) => i.status === 'open').length;
   $('opTeller').textContent = `✅ ${klaar} · nog ${open}${rij.items.some((i) => i.status === 'over') ? ` · ⏭️ ${rij.items.filter((i) => i.status === 'over').length}` : ''}`;
   if (w) $('opNiveau').textContent = NIVEAU_EMOJI[w.niveau] + ' ' + w.niveau;
-  $('opZicht').textContent = inst.zicht === 'iedereen' && beheerder ? '🌍 voor iedereen' : '👑 langs de beheerder';
+  const gn = groepen.filter((g) => inst.groepen.includes(g.id)).map((g) => g.naam);
+  $('opZicht').textContent = (inst.zicht === 'iedereen' && beheerder ? '🌍 voor iedereen' : '👑 langs de beheerder') + (gn.length ? ' · 👥 ' + gn.join(', ') : '');
   $('opNiveau').classList.toggle('verborgen', staat === 'einde');
   const K = {
     klaar: [['rood', 'opnemen', '⏺ Opnemen', 'Spatie'], ['wit', 'overslaan', '⏭ Overslaan', 'S'], ['wit', 'vorige', '◀ Vorige', '←']],
@@ -761,6 +780,7 @@ function annuleer() {
 function goed() {
   const w = huidig();
   w.blob = opnameBlob; w.zicht = inst.zicht === 'iedereen' && beheerder ? 'iedereen' : 'wacht'; w.status = 'bezig';
+  w.groepen = beheerder ? inst.groepen.slice() : [];
   opnameBlob = null; piep(1320, 90);
   upload(w); bewaarRij();
   volgende(inst.auto);
