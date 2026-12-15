@@ -109,7 +109,6 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
 .knoppen{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .hint{text-align:center;margin-top:10px;font-weight:800;min-height:1.4em}
 .spiegel{transform:scaleX(-1)}
-#camLabel{top:auto;bottom:10px}   /* linksboven staat het logo */
 .uploads{font-weight:800;font-size:13px}
 </style>
 </head>
@@ -230,10 +229,6 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
             <div class="keus" id="niveau"><button data-v="Beginner">🐣 Beginner</button><button data-v="Gevorderd">🚀 Gevorderd</button><button data-v="Expert">🏆 Expert</button></div>
           </div>
           <div class="instelling">
-            <div class="t">🏷️ Toon logo<small>Klein Sign Battle-logo linksboven in elke opname. Ook met het knopje op je camerabeeld of L.</small></div>
-            <div class="keus" id="logo"><button data-v="0">Uit</button><button data-v="1">Aan</button></div>
-          </div>
-          <div class="instelling">
             <div class="t">🪞 Camera spiegelen<small>Alleen wat jij ziet; de opname zelf is nooit gespiegeld.</small></div>
             <div class="keus" id="spiegel"><button data-v="0">Uit</button><button data-v="1">Aan</button></div>
           </div>
@@ -271,7 +266,6 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
         <canvas id="camDoek" width="640" height="360"></canvas>
         <video id="terugkijk" class="verborgen" loop playsinline muted></video>
         <span class="label" id="camLabel">📷 Jij</span>
-        <div class="rechtsboven"><button id="logoKnop" title="Logo aan/uit (L)">🏷️ Logo</button></div>
         <div class="aftel verborgen" id="aftelGetal"></div>
         <span class="rec verborgen" id="rec">● OPNAME</span>
         <div class="balk verborgen" id="balk"><i id="balkI"></i></div>
@@ -309,7 +303,7 @@ let beheerder = false;
 let opgenomen = new Set();    // norm(woord) met een video (niet afgewezen)
 let rij = lees(OPSLAG.rij, { items: [], pos: 0 });
 let groepen = [];             // [{id, naam, leden}] (alleen voor beheerders)
-let inst = Object.assign({ logo: true, groepen: [], zicht: 'wacht', duur: 4, aftel: 3, auto: false, niveau: 'Beginner', spiegel: true, camera: '' }, lees(OPSLAG.inst, {}));
+let inst = Object.assign({ groepen: [], zicht: 'wacht', duur: 4, aftel: 3, auto: false, niveau: 'Beginner', spiegel: true, camera: '' }, lees(OPSLAG.inst, {}));
 // Na herladen: wat bezig was of mislukte, gewoon opnieuw opnemen (de opname zelf is weg).
 rij.items.forEach((it) => { if (it.status === 'bezig' || it.status === 'fout') it.status = 'open'; });
 const bewaarRij = () => bewaar(OPSLAG.rij, { items: rij.items.map(({ blob, ...r }) => r), pos: rij.pos });
@@ -565,8 +559,6 @@ function tekenInstellingen() {
   keus('aftel', inst.aftel, (v) => { inst.aftel = +v; });
   keus('auto', inst.auto ? 1 : 0, (v) => { inst.auto = v === '1'; });
   keus('niveau', inst.niveau, (v) => { inst.niveau = v; });
-  keus('logo', inst.logo ? 1 : 0, (v) => { inst.logo = v === '1'; });
-  $('logoKnop').classList.toggle('aan', inst.logo);
   keus('spiegel', inst.spiegel ? 1 : 0, (v) => { inst.spiegel = v === '1'; });
 }
 document.querySelectorAll('[data-pm]').forEach((b) => b.onclick = () => {
@@ -619,21 +611,7 @@ const camDoek = $('camDoek'), zctx = camDoek.getContext('2d');                  
 const cam = document.createElement('video'); cam.muted = true; cam.playsInline = true;
 const MIME = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
 
-// ---- 🏷️ logo rechtsonder (eigenaar 2026-12-15; in plaats van achtergrond vervangen, "dat werkt echt niet")
-const logoIcoon = new Image(); logoIcoon.src = '../speel/icoon-180.png';
-document.fonts && document.fonts.load('700 17px Fredoka').catch(() => {});   // lettertype voor het logo (mag mislukken)
-function tekenLogo(c) {   // linksboven: icoon in de hoek, tekst ernaast naar rechts
-  if (!inst.logo || !logoIcoon.complete || !logoIcoon.naturalWidth) return;
-  const d = 46, x = 12, y = 12;
-  c.font = '700 17px Fredoka, Nunito, sans-serif';
-  const tw = c.measureText('SIGN BATTLE').width, ph = 28, px = x + d / 2, py = y + (d - ph) / 2, pw = d / 2 + 10 + tw + 12;
-  c.fillStyle = 'rgba(255,255,255,.9)';
-  c.beginPath(); c.roundRect ? c.roundRect(px, py, pw, ph, ph / 2) : c.rect(px, py, pw, ph); c.fill();
-  c.fillStyle = '#3D2C8D'; c.textBaseline = 'middle'; c.fillText('SIGN BATTLE', x + d + 10, py + ph / 2 + 1);
-  c.save(); c.beginPath(); c.arc(x + d / 2, y + d / 2, d / 2 - 1, 0, Math.PI * 2); c.clip();   // icoon heeft hoekjes
-  c.drawImage(logoIcoon, x, y, d, d); c.restore();
-}
-$('logoKnop').onclick = () => { inst.logo = !inst.logo; bewaar(OPSLAG.inst, inst); tekenInstellingen(); };
+// Geen logo in de opname zelf: de app tekent het over eigen video's heen (eigenaar 2026-12-15, "dan houden we het schoon").
 
 async function startCamera() {
   if (stroom) return;
@@ -655,7 +633,6 @@ async function startCamera() {
       zctx.setTransform(inst.spiegel ? -1 : 1, 0, 0, 1, inst.spiegel ? 640 : 0, 0);
       zctx.drawImage(doek, 0, 0);
       zctx.setTransform(1, 0, 0, 1, 0, 0);
-      tekenLogo(ctx); tekenLogo(zctx);   // het logo nooit gespiegeld, ook niet in je eigen beeld
     }
     tekenLus = requestAnimationFrame(teken);
   };
@@ -869,7 +846,6 @@ document.addEventListener('keydown', (e) => {
   }[k];
   if (k === 'v') { $('variant').click(); return; }
   if (k === 't') { $('slomo').click(); return; }
-  if (k === 'l' && (staat === 'klaar' || staat === 'einde')) { $('logoKnop').click(); return; }
   if (act) { e.preventDefault(); doe(act); }
 });
 
