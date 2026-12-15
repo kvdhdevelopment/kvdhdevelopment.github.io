@@ -109,6 +109,7 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
 .knoppen{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .hint{text-align:center;margin-top:10px;font-weight:800;min-height:1.4em}
 .spiegel{transform:scaleX(-1)}
+#camLabel{top:auto;bottom:10px}   /* linksboven staat het logo */
 .uploads{font-weight:800;font-size:13px}
 </style>
 </head>
@@ -229,7 +230,7 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
             <div class="keus" id="niveau"><button data-v="Beginner">🐣 Beginner</button><button data-v="Gevorderd">🚀 Gevorderd</button><button data-v="Expert">🏆 Expert</button></div>
           </div>
           <div class="instelling">
-            <div class="t">🏷️ Toon logo<small>Klein Sign Battle-logo rechtsonder in elke opname. Ook met het knopje op je camerabeeld of L.</small></div>
+            <div class="t">🏷️ Toon logo<small>Klein Sign Battle-logo linksboven in elke opname. Ook met het knopje op je camerabeeld of L.</small></div>
             <div class="keus" id="logo"><button data-v="0">Uit</button><button data-v="1">Aan</button></div>
           </div>
           <div class="instelling">
@@ -621,14 +622,14 @@ const MIME = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp
 // ---- 🏷️ logo rechtsonder (eigenaar 2026-12-15; in plaats van achtergrond vervangen, "dat werkt echt niet")
 const logoIcoon = new Image(); logoIcoon.src = '../speel/icoon-180.png';
 document.fonts && document.fonts.load('700 17px Fredoka').catch(() => {});   // lettertype voor het logo (mag mislukken)
-function tekenLogo(c) {
+function tekenLogo(c) {   // linksboven: icoon in de hoek, tekst ernaast naar rechts
   if (!inst.logo || !logoIcoon.complete || !logoIcoon.naturalWidth) return;
-  const d = 46, x = 640 - 12 - d, y = 360 - 12 - d;
+  const d = 46, x = 12, y = 12;
   c.font = '700 17px Fredoka, Nunito, sans-serif';
-  const tw = c.measureText('SIGN BATTLE').width, ph = 28, px = x - tw - 22, py = y + (d - ph) / 2;
+  const tw = c.measureText('SIGN BATTLE').width, ph = 28, px = x + d / 2, py = y + (d - ph) / 2, pw = d / 2 + 10 + tw + 12;
   c.fillStyle = 'rgba(255,255,255,.9)';
-  c.beginPath(); c.roundRect ? c.roundRect(px, py, tw + 22 + d / 2, ph, ph / 2) : c.rect(px, py, tw + 22 + d / 2, ph); c.fill();
-  c.fillStyle = '#3D2C8D'; c.textBaseline = 'middle'; c.fillText('SIGN BATTLE', px + 11, py + ph / 2 + 1);
+  c.beginPath(); c.roundRect ? c.roundRect(px, py, pw, ph, ph / 2) : c.rect(px, py, pw, ph); c.fill();
+  c.fillStyle = '#3D2C8D'; c.textBaseline = 'middle'; c.fillText('SIGN BATTLE', x + d + 10, py + ph / 2 + 1);
   c.save(); c.beginPath(); c.arc(x + d / 2, y + d / 2, d / 2 - 1, 0, Math.PI * 2); c.clip();   // icoon heeft hoekjes
   c.drawImage(logoIcoon, x, y, d, d); c.restore();
 }
