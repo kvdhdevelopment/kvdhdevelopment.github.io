@@ -83,9 +83,9 @@ input.getal{width:110px}
 .iedereen{background:#d5f3f0;border-radius:99px;text-align:center;font-weight:900;padding:8px;margin-bottom:12px}
 .rtegel{background:#fff;border:3px solid var(--inkt);border-radius:24px;box-shadow:0 5px 0 var(--inkt);padding:12px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:5px}
 .rtegel>b{font-size:15px}
-.pm{display:flex;align-items:center;gap:6px}
+.pm{display:flex;align-items:center;gap:4px}
 .pm button{width:38px;height:38px;border-radius:50%;border:2px solid var(--inkt);background:var(--lagune);color:#fff;font:900 22px Nunito,sans-serif;cursor:pointer;padding:0}
-.pm span{font:800 26px Fredoka,Nunito,sans-serif;cursor:pointer;padding:0 4px}
+.pm span{font:800 24px Fredoka,Nunito,sans-serif;cursor:pointer;padding:0 2px;white-space:nowrap}
 .kk{width:100%;border:0;border-radius:99px;padding:7px 4px;white-space:nowrap;font:900 14px Nunito,sans-serif;background:#d5f3f0;color:var(--inkt);cursor:pointer}
 .kk.aan{background:var(--lagune);color:#fff}
 .twee{display:flex;gap:6px;width:100%}
@@ -95,11 +95,15 @@ input.getal{width:110px}
 .radio.aan{background:var(--lagune)}
 .nogeen{display:flex;gap:8px;align-items:center;margin:0 16px 10px;background:#FFE9A6;border-radius:16px;padding:10px 12px;font-size:13px;font-weight:700;color:inherit;text-decoration:none}
 .kortregels{background:#fff;border:2px solid #E8DFF5;border-radius:20px;padding:10px 8px 10px 12px;margin-top:14px}
-.kortrij{display:flex;align-items:center;gap:6px;min-height:46px}.kortrij>b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpm{display:flex;align-items:center}.kpm button{width:32px;height:32px;border-radius:50%;border:0;color:#fff;font:900 18px Nunito,sans-serif;cursor:pointer;padding:0}
+.kortblok{padding:10px 0;border-bottom:1.5px solid #F0EAFB}.kortblok:last-child{border-bottom:0;padding-bottom:2px}
+.kortblok>.zacht{margin-top:4px}
+.typbaar{text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.kortrij{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.kortrij>b{flex:1 0 auto;font-size:15px;white-space:nowrap}
+.kortrij>.kpm,.kortrij>.kwis{margin-left:auto}
+.kpm{display:flex;align-items:center}.kpm button{width:36px;height:36px;border-radius:50%;border:0;color:#fff;font:900 18px Nunito,sans-serif;cursor:pointer;padding:0}
 .kpm span{width:58px;text-align:center;font-weight:900;font-size:17px}
-.kwis{display:flex;flex:none;border:2px solid;border-radius:99px;overflow:hidden}.kwis button{border:0;background:none;font:900 12px Nunito,sans-serif;padding:7px 7px;cursor:pointer;color:var(--inkt);white-space:nowrap}
-.terug{width:24px;flex:none;text-align:center}.terug button{border:0;background:none;font:900 20px Nunito,sans-serif;cursor:pointer;padding:2px}
+.kwis{display:flex;flex:none;border:2px solid;border-radius:99px;overflow:hidden}.kwis button{border:0;background:none;font:900 13px Nunito,sans-serif;padding:9px 9px;cursor:pointer;color:var(--inkt);white-space:nowrap}
+.terug{border:0;background:none;font:900 20px Nunito,sans-serif;cursor:pointer;padding:0 4px;vertical-align:middle}
 /* ---------- beurtscherm ---------- */
 .midden{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:14px;text-align:center}
 .teampil{display:inline-block;color:#fff;font:900 36px Nunito,sans-serif;border:5px solid #fff;border-radius:26px;padding:12px 26px;box-shadow:0 3px 12px rgba(0,0,0,.15)}
@@ -851,18 +855,18 @@ function tekenTeams() {
     inhoud = `<h2 style="font-size:26px;margin:4px 0 10px">Hoe spelen we? 🤔</h2>
       <div class="iedereen">👥 Deze regels gelden voor iedereen.</div>
       <div class="raster">
-        ${tegel('⏱ Tijd', `<div class="pm"><button onclick="${min ? zet('seconden', min) : ''}">−</button><span onclick="tijdTypen()">${o.seconden} s</span><button onclick="${plus ? zet('seconden', plus) : ''}">+</button></div><div class="zacht">per beurt · tik op het getal = zelf typen</div>`,
+        ${tegel('⏱ Tijd', `<div class="pm"><button onclick="${min ? zet('seconden', min) : ''}">−</button><span class="typbaar" onclick="getalTypen('seconden')">${o.seconden} s</span><button onclick="${plus ? zet('seconden', plus) : ''}">+</button></div><div class="zacht">Zo lang duurt een beurt. Tik op het getal om zelf te typen.</div>`,
           anders((t) => (t.seconden != null && t.seconden !== o.seconden ? t.seconden + ' s' : null)))}
-        ${tegel('🔤 Woorden', `<div class="pm"><button onclick="${o.woorden > 1 ? zet('woorden', o.woorden - 1) : ''}">−</button><span>${o.woorden}</span><button onclick="${o.woorden < 10 ? zet('woorden', o.woorden + 1) : ''}">+</button></div><div class="zacht">per beurt (1 t/m 10)</div>`,
+        ${tegel('🔤 Woorden', `<div class="pm"><button onclick="${o.woorden > 1 ? zet('woorden', o.woorden - 1) : ''}">−</button><span class="typbaar" onclick="getalTypen('woorden')">${o.woorden}</span><button onclick="${o.woorden < 10 ? zet('woorden', o.woorden + 1) : ''}">+</button></div><div class="zacht">Zoveel woorden per beurt (1 t/m 10). Tik op het getal om te typen.</div>`,
           anders((t) => (t.woorden != null && t.woorden !== o.woorden ? t.woorden : null)))}
-        ${tegel('🎲 Spelvorm', Object.keys(VORM).map((v) => knop(`${VORM[v][1]} ${VORM[v][0]}`, o.vorm === v, zet('vorm', `'${v}'`))).join(''),
+        ${tegel('🎲 Spelvorm', Object.keys(VORM).map((v) => knop(`${VORM[v][1]} ${VORM[v][0]}`, o.vorm === v, zet('vorm', `'${v}'`))).join('') + `<div class="zacht">${UITLEG.vorm(o.vorm)}</div>`,
           anders((t) => (t.vorm != null && t.vorm !== o.vorm ? VORM[t.vorm][1] : null)))}
         ${tegel('🎬 Filmpje', knop('Tonen', !o.verbergen, zet('verbergen', false)) + knop('🙈 Verbergen', !!o.verbergen, zet('verbergen', true))
-          + `<div class="zacht">${o.verbergen ? 'alleen het woord' : 'het gebaar staat erbij'}</div>`,
+          + `<div class="zacht">${UITLEG.filmpje(!!o.verbergen)}</div>`,
           anders((t) => (t.verberg != null && t.verberg !== !!o.verbergen ? (t.verberg ? '🙈' : 'tonen') : null)))}
-        ${tegel('✅ Alles goed', `<div class="twee">${knop('Uit', !o.allesGoed, zet('allesGoed', false))}${knop('Aan', !!o.allesGoed, zet('allesGoed', true))}</div><div class="zacht">alles geraden? nieuwe woorden</div>`,
+        ${tegel('✅ Alles goed', `<div class="twee">${knop('Uit', !o.allesGoed, zet('allesGoed', false))}${knop('Aan', !!o.allesGoed, zet('allesGoed', true))}</div><div class="zacht">${UITLEG.allesGoed(!!o.allesGoed)}</div>`,
           anders((t) => (t.allesGoed != null && t.allesGoed !== !!o.allesGoed ? (t.allesGoed ? 'aan' : 'uit') : null)))}
-        ${tegel('👄 Liplezen', `<div class="twee">${knop('Mag niet', !o.liplezen, zet('liplezen', false))}${knop('Mag', !!o.liplezen, zet('liplezen', true))}</div><div class="zacht">${o.liplezen ? 'zonder geluid' : 'niet met je mond vormen'}</div>`)}
+        ${tegel('👄 Liplezen', `<div class="twee">${knop('Mag niet', !o.liplezen, zet('liplezen', false))}${knop('Mag', !!o.liplezen, zet('liplezen', true))}</div><div class="zacht">${o.liplezen ? 'Het woord met je mond vormen mag, zonder geluid.' : 'Het woord niet met je mond vormen.'}</div>`)}
       </div>
       <div class="kaart anders" style="display:block;cursor:default"><div class="rij"><div style="font-size:26px">🎯</div><div style="flex:1"><b style="font-size:18px">Eén team anders?</b>
         <div class="zacht" style="opacity:.85">Bv. kinderen meer tijd. Tik op het team; dat wint dan voor dat team.</div></div></div>
@@ -929,10 +933,10 @@ function uitzVel(i) {
  */
 function teamRegels(i, terug) {
   const t = G.teams[i], k = UI[t.kleur];
-  const rij = (titel, eigen, veld, binnen) => `<div class="kortrij"><b>${titel}</b>${binnen}<span class="terug">${eigen ? `<button style="color:${k}" onclick="tz(${i},'${veld}',null,'${terug}')">↺</button>` : ''}</span></div>`;
+  const rij = (titel, eigen, veld, binnen, uitleg) => `<div class="kortblok"><div class="kortrij"><b>${titel}${eigen ? ` <button class="terug" style="color:${k}" title="Zoals iedereen" onclick="tz(${i},'${veld}',null,'${terug}')">↺</button>` : ''}</b>${binnen}</div><div class="zacht">${uitleg}</div></div>`;
   const pm = (waarde, eigen, min, plus, veld) => {
     const c = eigen ? k : '#bfb5dd';
-    return `<span class="kpm"><button style="background:${c}" onclick="${min == null ? '' : `tz(${i},'${veld}',${min},'${terug}')`}">−</button><span style="opacity:${eigen ? 1 : 0.45}">${waarde}</span><button style="background:${c}" onclick="${plus == null ? '' : `tz(${i},'${veld}',${plus},'${terug}')`}">+</button></span>`;
+    return `<span class="kpm"><button style="background:${c}" onclick="${min == null ? '' : `tz(${i},'${veld}',${min},'${terug}')`}">−</button><span class="typbaar" style="opacity:${eigen ? 1 : 0.5}" onclick="getalTypen('${veld}',${i},'${terug}')">${waarde}</span><button style="background:${c}" onclick="${plus == null ? '' : `tz(${i},'${veld}',${plus},'${terug}')`}">+</button></span>`;
   };
   const wissel = (opties, gekozen, eigen, veld) => {
     const c = eigen ? k : '#bfb5dd';
@@ -940,11 +944,13 @@ function teamRegels(i, terug) {
   };
   const sec = secondenVan(t), wd = woordenVan(t);
   return `<div class="kortregels"><b>🎯 Regels voor dit team</b><div class="zacht">Grijs = zoals iedereen. Wat je verandert, geldt alleen voor dit team.</div>
-    ${rij('⏱ Tijd', t.seconden != null, 'seconden', pm(sec + ' s', t.seconden != null, TIJD_STAPPEN.filter((x) => x < sec).pop(), TIJD_STAPPEN.find((x) => x > sec), 'seconden'))}
-    ${rij('🔤 Woorden', t.woorden != null, 'woorden', pm(wd, t.woorden != null, wd > 1 ? wd - 1 : null, wd < 10 ? wd + 1 : null, 'woorden'))}
-    ${rij('🎲 Vorm', t.vorm != null, 'vorm', wissel([['🤟 Maken', "'GEBAAR'"], ['🎭 Omschrijven', "'OMSCHRIJVEN'"]], Object.keys(VORM).indexOf(vormVan(t)), t.vorm != null, 'vorm'))}
-    ${rij('🎬 Filmpje', t.verberg != null, 'verberg', wissel([['Tonen', false], ['🙈', true]], verbergVan(t) ? 1 : 0, t.verberg != null, 'verberg'))}
-    ${rij('✅ Alles goed', t.allesGoed != null, 'allesGoed', wissel([['Uit', false], ['Aan', true]], allesGoedVan(t) ? 1 : 0, t.allesGoed != null, 'allesGoed'))}</div>`;
+    ${rij('⏱ Tijd', t.seconden != null, 'seconden', pm(sec + ' s', t.seconden != null, TIJD_STAPPEN.filter((x) => x < sec).pop(), TIJD_STAPPEN.find((x) => x > sec), 'seconden'),
+      'Zo lang duurt een beurt. Tik op het getal om zelf te typen.')}
+    ${rij('🔤 Woorden', t.woorden != null, 'woorden', pm(wd, t.woorden != null, wd > 1 ? wd - 1 : null, wd < 10 ? wd + 1 : null, 'woorden'),
+      'Zoveel woorden per beurt (1 t/m 10). Tik op het getal om te typen.')}
+    ${rij('🎲 Vorm', t.vorm != null, 'vorm', wissel([['🤟 Maken', "'GEBAAR'"], ['🎭 Omschrijven', "'OMSCHRIJVEN'"]], Object.keys(VORM).indexOf(vormVan(t)), t.vorm != null, 'vorm'), UITLEG.vorm(vormVan(t)))}
+    ${rij('🎬 Filmpje', t.verberg != null, 'verberg', wissel([['Tonen', false], ['🙈 Verbergen', true]], verbergVan(t) ? 1 : 0, t.verberg != null, 'verberg'), UITLEG.filmpje(verbergVan(t)))}
+    ${rij('✅ Alles goed', t.allesGoed != null, 'allesGoed', wissel([['Uit', false], ['Aan', true]], allesGoedVan(t) ? 1 : 0, t.allesGoed != null, 'allesGoed'), UITLEG.allesGoed(allesGoedVan(t)))}</div>`;
 }
 /** Eén regel van een team zetten; gelijk aan de regel voor iedereen = weer "zoals iedereen" (null). */
 function tz(i, veld, v, terug) {
@@ -953,9 +959,20 @@ function tz(i, veld, v, terug) {
   G.teams[i][veld] = v === iedereen ? null : v;
   bewaarTeams(); render(); (terug === 'uitzVel' ? uitzVel : teamVel)(i);
 }
-function tijdTypen() {
-  const g = parseInt(prompt('⏱ Tijd per beurt in seconden (10–300)', G.opties.seconden), 10);
-  if (g >= 10 && g <= 300) { G.opties.seconden = g; bewaarTeams(); render(); }
+const UITLEG = {
+  vorm: (v) => (v === 'GEBAAR' ? 'Bekijk het gebaar en doe het na.' : 'Maak het gebaar níet: leg het woord uit met andere gebaren.'),
+  filmpje: (verbergen) => (verbergen ? 'Je ziet alleen het woord en bedenkt zelf het gebaar.' : 'Je ziet het filmpje van het gebaar.'),
+  allesGoed: (aan) => (aan ? 'Alles geraden en nog tijd? Dan krijg je nieuwe woorden.' : 'Na deze woorden is je beurt klaar, ook als er nog tijd is.'),
+};
+/** Zelf een getal typen: tijd (10-300) of woorden (1-10), voor iedereen of (met [i]) voor één team. */
+function getalTypen(veld, i, terug) {
+  const tijd = veld === 'seconden', [min, max] = tijd ? [10, 300] : [1, 10];
+  const team = i == null ? null : G.teams[i];
+  const nu = team ? (tijd ? secondenVan(team) : woordenVan(team)) : G.opties[veld];
+  const g = parseInt(prompt(`${tijd ? '⏱ Tijd per beurt in seconden' : '🔤 Woorden per beurt'}${team ? ' voor ' + team.naam : ''} (${min}–${max})`, nu), 10);
+  if (!(g >= min && g <= max)) return;
+  if (team) tz(i, veld, g, terug);
+  else { G.opties[veld] = g; bewaarTeams(); render(); }
 }
 function kiesBord(w) {
   G.opties.bord = w; bewaarTeams();
