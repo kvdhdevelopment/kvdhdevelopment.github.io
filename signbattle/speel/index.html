@@ -1121,7 +1121,7 @@ function tekenBord() {
       <div id="bordplek"></div>
       <div class="kaart log" id="log" style="border-width:2px;width:100%;text-align:left">${G.zetten.length ? '' : 'Geen stappen deze beurt.'}</div>
     </div>
-    <button class="knop" id="verder" style="margin-top:12px;background:${G.spelUit ? 'var(--mandarijn)' : UI[volgend.kleur]}" disabled onclick="naBord()">${G.spelUit ? '🏆 Naar de uitslag' : 'Verder: ' + esc(volgend.naam) + ' ➜'}</button>`;
+    <button class="knop" id="verder" style="position:sticky;bottom:10px;margin-top:12px;background:${G.spelUit ? 'var(--mandarijn)' : UI[volgend.kleur]}" disabled onclick="naBord()">${G.spelUit ? '🏆 Naar de uitslag' : 'Verder: ' + esc(volgend.naam) + ' ➜'}</button>`;
   const plek = $('bordplek'); plek.replaceWith(BORDJE.el);
   const log = $('log');
   BORDJE.loop(G.teams, G.plekken, G.zetten, (z) => { log.insertAdjacentHTML('beforeend', logRegel(G.teams, z)); })
@@ -1186,8 +1186,9 @@ function tekenEind() {
       ${over}
       <div class="podium">${[1, 0, 2].filter((g) => g < Math.min(3, groepen.length)).map(trede).join('')}</div>
       <div style="width:100%">${rest}</div>
-      <button class="knop" style="background:var(--zon);color:var(--inkt)" onclick="startSpel()">🔁 Nog een potje!</button>
-      <button class="knop wit klein" onclick="naarStart()">🏠 Start</button>
+      <div style="position:sticky;bottom:10px;width:100%;display:flex;flex-direction:column;gap:10px">
+        <button class="knop" style="background:var(--zon);color:var(--inkt)" onclick="startSpel()">🔁 Nog een potje!</button>
+        <button class="knop wit klein" onclick="naarStart()">🏠 Start</button></div>
     </div>`;
   const n = Math.min(3, groepen.length);
   for (let g = n - 1, k = 0; g >= 0; g--, k++) {
