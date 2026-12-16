@@ -12,7 +12,8 @@
   Eigen wachtwoord (alleen voor de makers), daarna inloggen met je Sign Battle-account (e-mailcode).
   Woordenlijst: data.json, gemaakt met `node scraper/opnemen-data.js <deze map>` in de app-repo.
   Uploaden gaat precies zoals in de app: bestand in bucket 'videos' (<gebruiker>/<id>.mp4), rij in videos,
-  dan vraag_iedereen; kies je "direct voor iedereen" (alleen beheerders) dan ook meteen beoordeel(goed).
+  dan (behalve bij "🔒 privé", de standaard; eigenaar 2026-12-16) vraag_iedereen; kies je "direct voor iedereen"
+  (alleen beheerders) dan ook meteen beoordeel(goed). Groepen (alleen beheerders) kunnen bij elke keuze.
 -->
 <style>
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-700-normal.woff2) format('woff2')}
@@ -204,8 +205,9 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
           <div class="instelling">
             <div class="t">Wie mag het zien?<small id="zichtUitleg"></small></div>
             <div class="keus" id="zicht">
+              <button data-v="prive">🔒 Privé</button>
+              <button data-v="wacht">👑 Voor iedereen, eerst langs de beheerder</button>
               <button data-v="iedereen">🌍 Direct voor iedereen</button>
-              <button data-v="wacht">👑 Eerst langs de beheerder</button>
             </div>
           </div>
           <div class="instelling">
@@ -303,7 +305,8 @@ let beheerder = false;
 let opgenomen = new Set();    // norm(woord) met een video (niet afgewezen)
 let rij = lees(OPSLAG.rij, { items: [], pos: 0 });
 let groepen = [];             // [{id, naam, leden}] (alleen voor beheerders)
-let inst = Object.assign({ groepen: [], zicht: 'wacht', duur: 4, aftel: 3, auto: false, niveau: 'Beginner', spiegel: true, camera: '' }, lees(OPSLAG.inst, {}));
+let inst = Object.assign({ groepen: [], zicht: 'prive', duur: 4, aftel: 3, auto: false, niveau: 'Beginner', spiegel: true, camera: '' }, lees(OPSLAG.inst, {}));
+if (!inst.zichtV) { inst.zicht = 'prive'; inst.zichtV = 1; } // privé is sinds 2026-12-16 de standaard
 // Na herladen: wat bezig was of mislukte, gewoon opnieuw opnemen (de opname zelf is weg).
 rij.items.forEach((it) => { if (it.status === 'bezig' || it.status === 'fout') it.status = 'open'; });
 const bewaarRij = () => bewaar(OPSLAG.rij, { items: rij.items.map(({ blob, ...r }) => r), pos: rij.pos });
@@ -541,9 +544,10 @@ function keus(id, waarde, zet) {
 function tekenInstellingen() {
   document.querySelector('#zicht [data-v=iedereen]').disabled = !beheerder;
   keus('zicht', inst.zicht, (v) => { inst.zicht = v; });
-  $('zichtUitleg').textContent = beheerder
-    ? (inst.zicht === 'iedereen' ? 'Na ✅ Goed staat hij meteen in ieders spel en woordenboek.' : 'Na ✅ Goed komt hij bij 👑 Te beoordelen in de app.')
-    : 'Direct voor iedereen kan alleen een beheerder. Jouw video’s komen bij 👑 Te beoordelen.';
+  $('zichtUitleg').textContent = inst.zicht === 'prive'
+    ? 'Alleen jij ziet hem' + (beheerder ? ', plus de groepen die je hieronder aantikt' : '') + '. Later delen of voor iedereen aanvragen kan in de app (🎥 Mijn video’s).'
+    : inst.zicht === 'iedereen' && beheerder ? 'Na ✅ Goed staat hij meteen in ieders spel en woordenboek.'
+    : 'Na ✅ Goed komt hij bij 👑 Te beoordelen in de app.' + (beheerder ? '' : ' Direct voor iedereen kan alleen een beheerder.');
   inst.groepen = inst.groepen.filter((id) => groepen.some((g) => g.id === id));
   $('groepen').innerHTML = groepen.map((g) => `<button data-g="${g.id}" class="${inst.groepen.includes(g.id) ? 'aan' : ''}">👥 ${esc(g.naam)}</button>`).join('');
   document.querySelectorAll('#groepen button').forEach((b) => b.onclick = () => {
@@ -553,7 +557,7 @@ function tekenInstellingen() {
   });
   $('groepUitleg').textContent = !beheerder ? 'Delen met een groep kan alleen een beheerder.'
     : !groepen.length ? 'Nog geen groepen. Maak er een in de app: ⚙️ → 🛠️ Beheer → Groepen.'
-    : inst.groepen.length ? 'De leden zien de video meteen, ook als hij nog langs de beheerder moet. Tik nog eens = uit.'
+    : inst.groepen.length ? 'De leden zien de video meteen' + (inst.zicht === 'wacht' ? ', ook als hij nog langs de beheerder moet' : '') + '. Tik nog eens = uit.'
     : 'Tik een of meer groepen aan; hun leden zien de video meteen.';
   $('duur').textContent = inst.duur + ' s';
   keus('aftel', inst.aftel, (v) => { inst.aftel = +v; });
@@ -590,7 +594,7 @@ function upload(it) {
         await api('POST', '/rest/v1/videos', JSON.stringify({ id, woord: it.woord, pad, synoniemen: [], omschrijving: null, niveau: it.niveau }),
           'application/json', { Prefer: 'return=minimal' });
       } catch (e) { api('DELETE', `/storage/v1/object/videos/${pad}`).catch(() => {}); throw e; }
-      await api('POST', '/rest/v1/rpc/vraag_iedereen', JSON.stringify({ v: id }));
+      if (it.zicht !== 'prive') await api('POST', '/rest/v1/rpc/vraag_iedereen', JSON.stringify({ v: id }));
       if (it.zicht === 'iedereen' && beheerder) await api('POST', '/rest/v1/rpc/beoordeel', JSON.stringify({ v: id, goed: true }));
       for (const g of it.groepen || []) await api('POST', '/rest/v1/rpc/app_beheer_groep_video', JSON.stringify({ g, v: id, erbij: true }));
       it.status = 'klaar'; delete it.blob; opgenomen.add(norm(it.woord));
@@ -691,7 +695,7 @@ function tekenOpname() {
   $('opTeller').textContent = `✅ ${klaar} · nog ${open}${rij.items.some((i) => i.status === 'over') ? ` · ⏭️ ${rij.items.filter((i) => i.status === 'over').length}` : ''}`;
   if (w) $('opNiveau').textContent = NIVEAU_EMOJI[w.niveau] + ' ' + w.niveau;
   const gn = groepen.filter((g) => inst.groepen.includes(g.id)).map((g) => g.naam);
-  $('opZicht').textContent = (inst.zicht === 'iedereen' && beheerder ? '🌍 voor iedereen' : '👑 langs de beheerder') + (gn.length ? ' · 👥 ' + gn.join(', ') : '');
+  $('opZicht').textContent = (inst.zicht === 'prive' ? '🔒 privé' : inst.zicht === 'iedereen' && beheerder ? '🌍 voor iedereen' : '👑 langs de beheerder') + (gn.length ? ' · 👥 ' + gn.join(', ') : '');
   $('opNiveau').classList.toggle('verborgen', staat === 'einde');
   const K = {
     klaar: [['rood', 'opnemen', '⏺ Opnemen', 'Spatie'], ['wit', 'overslaan', '⏭ Overslaan', 'S'], ['wit', 'vorige', '◀ Vorige', '←']],
@@ -791,7 +795,7 @@ function annuleer() {
 }
 function goed() {
   const w = huidig();
-  w.blob = opnameBlob; w.zicht = inst.zicht === 'iedereen' && beheerder ? 'iedereen' : 'wacht'; w.status = 'bezig';
+  w.blob = opnameBlob; w.zicht = inst.zicht === 'prive' ? 'prive' : inst.zicht === 'iedereen' && beheerder ? 'iedereen' : 'wacht'; w.status = 'bezig';
   w.groepen = beheerder ? inst.groepen.slice() : [];
   opnameBlob = null; piep(1320, 90);
   upload(w); bewaarRij();
