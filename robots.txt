@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://kvdhdevelopment.github.io/sitemap.xml
+Sitemap: https://kvdhdevelopment.github.io/kvdh-extensions/sitemap.xml
