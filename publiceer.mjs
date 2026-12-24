@@ -223,7 +223,7 @@ ${top(lang, overzicht)}
 <a class="uitgelicht" href="${weekPad(lang, nieuw.week)}"><img src="${weekPad(lang, nieuw.week)}zaak.webp" alt="" width="1000"><div><span>${esc(vul(t.week, { n: nieuw.week }))} · ${esc(datum(lang, datumVan(nieuw.week)))}</span><h3>${esc(dn.titel)}</h3><p>${esc(dn.niveau)}</p><p>${esc(dn.intro)}</p><span class="knop knop--rood">${PRINT_ICON}${esc(t.printPdf)}</span></div></a>
 </div></section>
 ${weken.length > 1 ? `<section style="padding-top:0"><div class="wrap"><h2>${esc(t.eerder)}</h2><ul class="lijst">${weken.slice(0, -1).reverse().map(kaart).join('')}</ul></div></section>` : ''}
-${app(lang)}
+${lang === 'en' ? '<section style="padding-top:0"><div class="wrap"><h2>Six more to print</h2><p><a href="/printable-murder-mystery-puzzles/">Free printable murder mystery logic puzzles</a>: one PDF with six cases, from easy to hard, with the solutions.</p></div></section>\n' : ''}${app(lang)}
 </main>
 ${voet(lang)}`;
 }
