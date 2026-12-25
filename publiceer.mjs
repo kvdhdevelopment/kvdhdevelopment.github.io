@@ -199,6 +199,13 @@ ${app(lang)}
 ${voet(lang)}`;
 }
 
+// Link to the page with six printable puzzles, in the languages that have one. Google finds new pages through these links.
+const MEER_PRINTEN = {
+  en: { kop: 'Six more to print', zin: '<a href="/printable-murder-mystery-puzzles/">Free printable murder mystery logic puzzles</a>: one PDF with six cases, from easy to hard, with the solutions.' },
+  nl: { kop: 'Nog zes om te printen', zin: '<a href="/nl/moordpuzzels-printen/">Gratis moordpuzzels om te printen</a>: één pdf met zes zaken, van makkelijk tot moeilijk, met de oplossingen.' },
+  de: { kop: 'Sechs weitere zum Ausdrucken', zin: '<a href="/de/krimiraetsel-zum-ausdrucken/">Kostenlose Krimirätsel zum Ausdrucken</a>: eine PDF mit sechs Fällen, von leicht bis schwer, mit den Lösungen.' },
+};
+
 function overzichtPagina(lang) {
   const t = T[lang];
   const canonical = BASIS.slice(0, -1) + overzicht(lang);
@@ -223,7 +230,7 @@ ${top(lang, overzicht)}
 <a class="uitgelicht" href="${weekPad(lang, nieuw.week)}"><img src="${weekPad(lang, nieuw.week)}zaak.webp" alt="" width="1000"><div><span>${esc(vul(t.week, { n: nieuw.week }))} · ${esc(datum(lang, datumVan(nieuw.week)))}</span><h3>${esc(dn.titel)}</h3><p>${esc(dn.niveau)}</p><p>${esc(dn.intro)}</p><span class="knop knop--rood">${PRINT_ICON}${esc(t.printPdf)}</span></div></a>
 </div></section>
 ${weken.length > 1 ? `<section style="padding-top:0"><div class="wrap"><h2>${esc(t.eerder)}</h2><ul class="lijst">${weken.slice(0, -1).reverse().map(kaart).join('')}</ul></div></section>` : ''}
-${lang === 'en' ? '<section style="padding-top:0"><div class="wrap"><h2>Six more to print</h2><p><a href="/printable-murder-mystery-puzzles/">Free printable murder mystery logic puzzles</a>: one PDF with six cases, from easy to hard, with the solutions.</p></div></section>\n' : ''}${app(lang)}
+${MEER_PRINTEN[lang] ? `<section style="padding-top:0"><div class="wrap"><h2>${MEER_PRINTEN[lang].kop}</h2><p>${MEER_PRINTEN[lang].zin}</p></div></section>\n` : ''}${app(lang)}
 </main>
 ${voet(lang)}`;
 }
