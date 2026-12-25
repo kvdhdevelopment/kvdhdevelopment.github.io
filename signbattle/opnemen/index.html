@@ -13,7 +13,8 @@
   Woordenlijst: data.json, gemaakt met `node scraper/opnemen-data.js <deze map>` in de app-repo.
   Uploaden gaat precies zoals in de app: bestand in bucket 'videos' (<gebruiker>/<id>.mp4), rij in videos,
   dan (behalve bij "🔒 privé", de standaard; eigenaar 2026-12-16) vraag_iedereen; kies je "direct voor iedereen"
-  (alleen beheerders) dan ook meteen beoordeel(goed). Groepen (alleen beheerders) kunnen bij elke keuze.
+  (alleen beheerders) dan ook meteen beoordeel(goed). Groepen kunnen bij elke keuze: je eigen groepen (eigenaar
+  2026-12-25: leden delen zelf met hun groep, via mijn_groepen + video_toegang), een beheerder alle groepen.
 -->
 <style>
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-700-normal.woff2) format('woff2')}
@@ -304,7 +305,7 @@ let sessie = lees(OPSLAG.sessie, null);
 let beheerder = false;
 let opgenomen = new Set();    // norm(woord) met een video (niet afgewezen)
 let rij = lees(OPSLAG.rij, { items: [], pos: 0 });
-let groepen = [];             // [{id, naam, leden}] (alleen voor beheerders)
+let groepen = [];             // [{id, naam, leden}]: groepen waar je lid van bent (beheerder: alle)
 let inst = Object.assign({ groepen: [], zicht: 'prive', duur: 4, aftel: 3, auto: false, niveau: 'Beginner', spiegel: true, camera: '' }, lees(OPSLAG.inst, {}));
 if (!inst.zichtV) { inst.zicht = 'prive'; inst.zichtV = 1; } // privé is sinds 2026-12-16 de standaard
 // Na herladen: wat bezig was of mislukte, gewoon opnieuw opnemen (de opname zelf is weg).
@@ -386,7 +387,9 @@ async function verder() {
   $('wie').textContent = '👤 ' + sessie.user.email;
   try {
     beheerder = !!(await api('POST', '/rest/v1/rpc/is_beheerder', '{}'));
-    groepen = beheerder ? ((await api('POST', '/rest/v1/rpc/app_beheer_overzicht', '{}')) || {}).groepen || [] : [];
+    // Je eigen groepen (mijn_groepen); is de database nog niet bijgewerkt, dan alleen voor beheerders zoals vroeger.
+    groepen = await api('POST', '/rest/v1/rpc/mijn_groepen', '{}').catch(async () =>
+      beheerder ? ((await api('POST', '/rest/v1/rpc/app_beheer_overzicht', '{}')) || {}).groepen || [] : []) || [];
     const v = await api('GET', '/rest/v1/videos?select=woord,status');
     opgenomen = new Set(v.filter((x) => x.status !== 'afgewezen').map((x) => norm(x.woord)));
   } catch (err) {
@@ -545,7 +548,7 @@ function tekenInstellingen() {
   document.querySelector('#zicht [data-v=iedereen]').disabled = !beheerder;
   keus('zicht', inst.zicht, (v) => { inst.zicht = v; });
   $('zichtUitleg').textContent = inst.zicht === 'prive'
-    ? 'Alleen jij ziet hem' + (beheerder ? ', plus de groepen die je hieronder aantikt' : '') + '. Later delen of voor iedereen aanvragen kan in de app (🎥 Mijn video’s).'
+    ? 'Alleen jij ziet hem' + (groepen.length ? ', plus de groepen die je hieronder aantikt' : '') + '. Later delen of voor iedereen aanvragen kan in de app (🎥 Mijn video’s).'
     : inst.zicht === 'iedereen' && beheerder ? 'Na ✅ Goed staat hij meteen in ieders spel en woordenboek.'
     : 'Na ✅ Goed komt hij bij 👑 Te beoordelen in de app.' + (beheerder ? '' : ' Direct voor iedereen kan alleen een beheerder.');
   inst.groepen = inst.groepen.filter((id) => groepen.some((g) => g.id === id));
@@ -555,8 +558,8 @@ function tekenInstellingen() {
     inst.groepen = inst.groepen.includes(id) ? inst.groepen.filter((x) => x !== id) : inst.groepen.concat(id);
     bewaar(OPSLAG.inst, inst); tekenInstellingen();
   });
-  $('groepUitleg').textContent = !beheerder ? 'Delen met een groep kan alleen een beheerder.'
-    : !groepen.length ? 'Nog geen groepen. Maak er een in de app: ⚙️ → 🛠️ Beheer → Groepen.'
+  $('groepUitleg').textContent = !groepen.length ? (beheerder ? 'Nog geen groepen. Maak er een in de app: ⚙️ → 🛠️ Beheer → Groepen.'
+      : 'Je zit nog in geen groep. Een beheerder kan je toevoegen.')
     : inst.groepen.length ? 'De leden zien de video meteen' + (inst.zicht === 'wacht' ? ', ook als hij nog langs de beheerder moet' : '') + '. Tik nog eens = uit.'
     : 'Tik een of meer groepen aan; hun leden zien de video meteen.';
   $('duur').textContent = inst.duur + ' s';
@@ -596,7 +599,10 @@ function upload(it) {
       } catch (e) { api('DELETE', `/storage/v1/object/videos/${pad}`).catch(() => {}); throw e; }
       if (it.zicht !== 'prive') await api('POST', '/rest/v1/rpc/vraag_iedereen', JSON.stringify({ v: id }));
       if (it.zicht === 'iedereen' && beheerder) await api('POST', '/rest/v1/rpc/beoordeel', JSON.stringify({ v: id, goed: true }));
-      for (const g of it.groepen || []) await api('POST', '/rest/v1/rpc/app_beheer_groep_video', JSON.stringify({ g, v: id, erbij: true }));
+      for (const g of it.groepen || []) {
+        if (beheerder) await api('POST', '/rest/v1/rpc/app_beheer_groep_video', JSON.stringify({ g, v: id, erbij: true }));
+        else await api('POST', '/rest/v1/video_toegang', JSON.stringify({ video: id, groep: g }), 'application/json', { Prefer: 'return=minimal' });
+      }
       it.status = 'klaar'; delete it.blob; opgenomen.add(norm(it.woord));
     } catch (e) {
       it.status = 'fout'; it.fout = e.message; console.error(e);
@@ -796,7 +802,7 @@ function annuleer() {
 function goed() {
   const w = huidig();
   w.blob = opnameBlob; w.zicht = inst.zicht === 'prive' ? 'prive' : inst.zicht === 'iedereen' && beheerder ? 'iedereen' : 'wacht'; w.status = 'bezig';
-  w.groepen = beheerder ? inst.groepen.slice() : [];
+  w.groepen = inst.groepen.filter((id) => groepen.some((g) => g.id === id));
   opnameBlob = null; piep(1320, 90);
   upload(w); bewaarRij();
   volgende(inst.auto);
