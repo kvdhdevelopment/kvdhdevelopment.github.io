@@ -11,7 +11,7 @@
    "aanwijzingen": [
     "<strong>A · Alfie</strong> (♂ man)<strong>:</strong> Was <strong>the only</strong> person in the <strong>music room</strong>.",
     "<strong>B · Barry</strong> (♂ man · hat)<strong>:</strong> Was in the <strong>3rd row</strong>.",
-    "<strong>C · Caroline</strong> (♀ woman)<strong>:</strong> Was in the <strong>left half</strong>.",
+    "<strong>C · Caroline</strong> (♀ woman)<strong>:</strong> Was in the <strong>left half</strong>. Left half: columns 1–2. Column 3 belongs to neither half.",
     "<strong>D · Daniel</strong> (♂ man)<strong>:</strong> Was <strong>directly next to</strong> a <strong>cupboard</strong>.",
     "<strong>V · Vera</strong> (♀ woman · glasses)<strong>:</strong> the victim. The murderer is the only suspect in the same room."
    ],
@@ -32,7 +32,7 @@
    "aanwijzingen": [
     "<strong>A · Aiden</strong> (♂ man)<strong>:</strong> Was <strong>de enige</strong> persoon in het <strong>muzieklokaal</strong>.",
     "<strong>B · Boris</strong> (♂ man · hoed)<strong>:</strong> Was in de <strong>3e rij</strong>.",
-    "<strong>C · Carmen</strong> (♀ vrouw)<strong>:</strong> Was in de <strong>linkerhelft</strong>.",
+    "<strong>C · Carmen</strong> (♀ vrouw)<strong>:</strong> Was in de <strong>linkerhelft</strong>. Linkerhelft: kolom 1–2. Kolom 3 hoort bij geen van beide helften.",
     "<strong>D · Daan</strong> (♂ man)<strong>:</strong> Bevond zich <strong>direct naast</strong> een <strong>kast</strong>.",
     "<strong>V · Vera</strong> (♀ vrouw · bril)<strong>:</strong> het slachtoffer. De dader is de enige verdachte in dezelfde ruimte."
    ],
@@ -53,7 +53,7 @@
    "aanwijzingen": [
     "<strong>A · Axel</strong> (♂ Mann)<strong>:</strong> War <strong>die einzige</strong> Person im <strong>Musikraum</strong>.",
     "<strong>B · Björn</strong> (♂ Mann · Hut)<strong>:</strong> War in der <strong>3. Reihe</strong>.",
-    "<strong>C · Charlotte</strong> (♀ Frau)<strong>:</strong> War in der <strong>linken Hälfte</strong>.",
+    "<strong>C · Charlotte</strong> (♀ Frau)<strong>:</strong> War in der <strong>linken Hälfte</strong>. Linke Hälfte: Spalten 1–2. Spalte 3 gehört zu keiner der beiden Hälften.",
     "<strong>D · Daniel</strong> (♂ Mann)<strong>:</strong> Befand sich <strong>direkt neben</strong> einem <strong>Schrank</strong>.",
     "<strong>V · Vera</strong> (♀ Frau · Brille)<strong>:</strong> das Opfer. Der Täter ist die einzige verdächtige Person im selben Raum."
    ],
@@ -74,7 +74,7 @@
    "aanwijzingen": [
     "<strong>A · Adrien</strong> (♂ homme)<strong>:</strong> Était <strong>la seule personne</strong> dans la <strong>salle de musique</strong>.",
     "<strong>B · Bernard</strong> (♂ homme · chapeau)<strong>:</strong> Était dans la <strong>3e rangée</strong>.",
-    "<strong>C · Coralie</strong> (♀ femme)<strong>:</strong> Était dans la <strong>moitié gauche</strong>.",
+    "<strong>C · Coralie</strong> (♀ femme)<strong>:</strong> Était dans la <strong>moitié gauche</strong>. Moitié gauche : colonnes 1 à 2. La colonne 3 n'appartient à aucune des deux moitiés.",
     "<strong>D · Didier</strong> (♂ homme)<strong>:</strong> Se trouvait <strong>juste à côté</strong> d'une <strong>armoire</strong>.",
     "<strong>V · Véronique</strong> (♀ femme · lunettes)<strong>:</strong> la victime. Le coupable est le seul suspect présent dans la même pièce."
    ],
@@ -95,7 +95,7 @@
    "aanwijzingen": [
     "<strong>A · Antonio</strong> (♂ uomo)<strong>:</strong> Era <strong>l'unica persona</strong> nell'<strong>aula di musica</strong>.",
     "<strong>B · Bernardo</strong> (♂ uomo · cappello)<strong>:</strong> Era nella <strong>3ª riga</strong>.",
-    "<strong>C · Costanza</strong> (♀ donna)<strong>:</strong> Era nella <strong>metà sinistra</strong>.",
+    "<strong>C · Costanza</strong> (♀ donna)<strong>:</strong> Era nella <strong>metà sinistra</strong>. Metà sinistra: colonne 1–2. La colonna 3 non fa parte di nessuna delle due metà.",
     "<strong>D · Davide</strong> (♂ uomo)<strong>:</strong> Si trovava <strong>proprio accanto a</strong> un <strong>armadio</strong>.",
     "<strong>V · Vanda</strong> (♀ donna · occhiali)<strong>:</strong> la vittima. Il colpevole è l'unico sospettato nella stessa stanza."
    ],
@@ -116,7 +116,7 @@
    "aanwijzingen": [
     "<strong>A · Adrián</strong> (♂ hombre)<strong>:</strong> Era <strong>la única persona</strong> en el <strong>aula de música</strong>.",
     "<strong>B · Benito</strong> (♂ hombre · sombrero)<strong>:</strong> Se encontraba en la <strong>3.ª fila</strong>.",
-    "<strong>C · Cecilia</strong> (♀ mujer)<strong>:</strong> Se encontraba en la <strong>mitad izquierda</strong>.",
+    "<strong>C · Cecilia</strong> (♀ mujer)<strong>:</strong> Se encontraba en la <strong>mitad izquierda</strong>. Mitad izquierda: columnas 1–2. La columna 3 no pertenece a ninguna de las dos mitades.",
     "<strong>D · Daniel</strong> (♂ hombre)<strong>:</strong> Se encontraba <strong>justo al lado de</strong> un <strong>armario</strong>.",
     "<strong>V · Verónica</strong> (♀ mujer · gafas)<strong>:</strong> la víctima. El culpable es el único sospechoso que está en la misma estancia."
    ],
@@ -137,7 +137,7 @@
    "aanwijzingen": [
     "<strong>A · André</strong> (♂ homem)<strong>:</strong> Era <strong>a única pessoa</strong> na <strong>sala de música</strong>.",
     "<strong>B · Bento</strong> (♂ homem · chapéu)<strong>:</strong> Estava na <strong>3.ª linha</strong>.",
-    "<strong>C · Cecília</strong> (♀ mulher)<strong>:</strong> Estava na <strong>metade esquerda</strong>.",
+    "<strong>C · Cecília</strong> (♀ mulher)<strong>:</strong> Estava na <strong>metade esquerda</strong>. Metade esquerda: colunas 1–2. A coluna 3 não pertence a nenhuma das metades.",
     "<strong>D · Diogo</strong> (♂ homem)<strong>:</strong> Encontrava-se <strong>mesmo ao lado de</strong> um <strong>armário</strong>.",
     "<strong>V · Vera</strong> (♀ mulher · óculos)<strong>:</strong> a vítima. O culpado é o único suspeito na mesma divisão."
    ],
@@ -158,7 +158,7 @@
    "aanwijzingen": [
     "<strong>A · Arthur</strong> (♂ homem)<strong>:</strong> Era <strong>a única pessoa</strong> na <strong>sala de música</strong>.",
     "<strong>B · Breno</strong> (♂ homem · chapéu)<strong>:</strong> Encontrava-se na <strong>3ª linha</strong>.",
-    "<strong>C · Cíntia</strong> (♀ mulher)<strong>:</strong> Encontrava-se na <strong>metade esquerda</strong>.",
+    "<strong>C · Cíntia</strong> (♀ mulher)<strong>:</strong> Encontrava-se na <strong>metade esquerda</strong>. Metade esquerda: colunas 1–2. A coluna 3 não pertence a nenhuma das metades.",
     "<strong>D · Diego</strong> (♂ homem)<strong>:</strong> Estava <strong>bem ao lado de</strong> um <strong>armário</strong>.",
     "<strong>V · Vera</strong> (♀ mulher · óculos)<strong>:</strong> a vítima. O culpado é o único suspeito no mesmo cômodo."
    ],
@@ -179,7 +179,7 @@
    "aanwijzingen": [
     "<strong>A · Antoni</strong> (♂ mężczyzna)<strong>:</strong> Był <strong>jedyną osobą</strong> w <strong>sali muzycznej</strong>.",
     "<strong>B · Borys</strong> (♂ mężczyzna · kapelusz)<strong>:</strong> Znajdował się w <strong>3. rzędzie</strong>.",
-    "<strong>C · Celia</strong> (♀ kobieta)<strong>:</strong> Znajdowała się w <strong>lewej połowie</strong> planszy.",
+    "<strong>C · Celia</strong> (♀ kobieta)<strong>:</strong> Znajdowała się w <strong>lewej połowie</strong> planszy. Lewa połowa: kolumny 1–2. Kolumna 3 nie należy do żadnej z połówek.",
     "<strong>D · Dawid</strong> (♂ mężczyzna)<strong>:</strong> Był <strong>bezpośrednio obok</strong> <strong>szafy</strong>.",
     "<strong>V · Vera</strong> (♀ kobieta · okulary)<strong>:</strong> ofiara. Sprawca to jedyny podejrzany w tym samym pomieszczeniu."
    ],

@@ -12,7 +12,7 @@
     "<strong>A · Aaron</strong> (♂ man)<strong>:</strong> Was <strong>in a column further left than</strong> <strong>Edwin</strong>.",
     "<strong>B · Barbara</strong> (♀ woman · glasses)<strong>:</strong> Was in the <strong>2nd column</strong>. Was <strong>exactly</strong> four <strong>rows</strong> <strong>below</strong> <strong>Aaron</strong>.",
     "<strong>C · Caroline</strong> (♀ woman)<strong>:</strong> Was in the <strong>6th row</strong>.",
-    "<strong>D · Dexter</strong> (♂ man)<strong>:</strong> Was <strong>exactly</strong> three <strong>columns</strong> <strong>to the right of</strong> <strong>Aaron</strong>. Was in the <strong>top half</strong>.",
+    "<strong>D · Dexter</strong> (♂ man)<strong>:</strong> Was <strong>exactly</strong> three <strong>columns</strong> <strong>to the right of</strong> <strong>Aaron</strong>. Was in the <strong>top half</strong>. Top half: rows 1–3. Row 4 belongs to neither half.",
     "<strong>E · Edwin</strong> (♂ man)<strong>:</strong> There was <strong>also</strong> <strong>a woman</strong> in <strong>their room</strong>. Was in the <strong>leftmost column</strong> <strong>of the room</strong>.",
     "<strong>F · Fiona</strong> (♀ woman · glasses · hat)<strong>:</strong> Was <strong>the only</strong> person in the room.",
     "<strong>V · Valerie</strong> (♀ woman)<strong>:</strong> the victim. The murderer is the only suspect in the same room."
@@ -40,7 +40,7 @@
     "<strong>A · Ahmed</strong> (♂ man)<strong>:</strong> Bevond zich <strong>links van</strong> <strong>Edwin</strong>.",
     "<strong>B · Bella</strong> (♀ vrouw · bril)<strong>:</strong> Bevond zich in de <strong>2e kolom</strong>. Was <strong>precies</strong> vier <strong>rijen</strong> <strong>onder</strong> <strong>Ahmed</strong>.",
     "<strong>C · Carmen</strong> (♀ vrouw)<strong>:</strong> Was in de <strong>6e rij</strong>.",
-    "<strong>D · Dex</strong> (♂ man)<strong>:</strong> Bevond zich <strong>precies</strong> drie <strong>kolommen</strong> <strong>rechts van</strong> <strong>Ahmed</strong>. Bevond zich in de <strong>bovenste helft</strong>.",
+    "<strong>D · Dex</strong> (♂ man)<strong>:</strong> Bevond zich <strong>precies</strong> drie <strong>kolommen</strong> <strong>rechts van</strong> <strong>Ahmed</strong>. Bevond zich in de <strong>bovenste helft</strong>. Bovenste helft: rij 1–3. Rij 4 hoort bij geen van beide helften.",
     "<strong>E · Edwin</strong> (♂ man)<strong>:</strong> Er was <strong>nog een</strong> vrouw in de ruimte. Was in de <strong>linkerkolom</strong> van de ruimte.",
     "<strong>F · Fenna</strong> (♀ vrouw · bril · hoed)<strong>:</strong> Was <strong>de enige</strong> persoon in de ruimte.",
     "<strong>V · Valerie</strong> (♀ vrouw)<strong>:</strong> het slachtoffer. De dader is de enige verdachte in dezelfde ruimte."
@@ -68,7 +68,7 @@
     "<strong>A · Arne</strong> (♂ Mann)<strong>:</strong> Befand sich in einer <strong>Spalte</strong> <strong>weiter links als</strong> <strong>Egon</strong>.",
     "<strong>B · Barbara</strong> (♀ Frau · Brille)<strong>:</strong> Befand sich in der <strong>2. Spalte</strong>. War <strong>genau</strong> vier <strong>Reihen</strong> <strong>unter</strong> <strong>Arne</strong>.",
     "<strong>C · Charlotte</strong> (♀ Frau)<strong>:</strong> War in der <strong>6. Reihe</strong>.",
-    "<strong>D · Dominik</strong> (♂ Mann)<strong>:</strong> Befand sich <strong>genau</strong> drei <strong>Spalten</strong> <strong>rechts von</strong> <strong>Arne</strong>. Befand sich in der <strong>oberen Hälfte</strong>.",
+    "<strong>D · Dominik</strong> (♂ Mann)<strong>:</strong> Befand sich <strong>genau</strong> drei <strong>Spalten</strong> <strong>rechts von</strong> <strong>Arne</strong>. Befand sich in der <strong>oberen Hälfte</strong>. Obere Hälfte: Reihen 1–3. Reihe 4 gehört zu keiner der beiden Hälften.",
     "<strong>E · Egon</strong> (♂ Mann)<strong>:</strong> In seinem Raum war <strong>außerdem</strong> <strong>eine Frau</strong>. War in der <strong>Spalte ganz links</strong> <strong>im Raum</strong>.",
     "<strong>F · Franziska</strong> (♀ Frau · Brille · Hut)<strong>:</strong> War <strong>die einzige</strong> Person <strong>im Raum</strong>.",
     "<strong>V · Veronika</strong> (♀ Frau)<strong>:</strong> das Opfer. Der Täter ist die einzige verdächtige Person im selben Raum."
@@ -96,7 +96,7 @@
     "<strong>A · Arnaud</strong> (♂ homme)<strong>:</strong> Était dans une <strong>colonne</strong> <strong>plus à gauche que</strong> celle d'<strong>Édouard</strong>.",
     "<strong>B · Barbara</strong> (♀ femme · lunettes)<strong>:</strong> Se trouvait dans la <strong>2e colonne</strong>. Était <strong>exactement</strong> quatre <strong>rangées</strong> <strong>en dessous</strong> d'<strong>Arnaud</strong>.",
     "<strong>C · Coralie</strong> (♀ femme)<strong>:</strong> Était dans la <strong>6e rangée</strong>.",
-    "<strong>D · Dorian</strong> (♂ homme)<strong>:</strong> Se trouvait <strong>exactement</strong> trois <strong>colonnes</strong> <strong>à droite</strong> d'<strong>Arnaud</strong>. Se trouvait dans la <strong>moitié supérieure</strong>.",
+    "<strong>D · Dorian</strong> (♂ homme)<strong>:</strong> Se trouvait <strong>exactement</strong> trois <strong>colonnes</strong> <strong>à droite</strong> d'<strong>Arnaud</strong>. Se trouvait dans la <strong>moitié supérieure</strong>. Moitié supérieure : rangées 1 à 3. La rangée 4 n'appartient à aucune des deux moitiés.",
     "<strong>E · Édouard</strong> (♂ homme)<strong>:</strong> Il y avait <strong>aussi</strong> <strong>une femme</strong> dans <strong>sa pièce</strong>. Était dans la <strong>colonne</strong> <strong>la plus à gauche</strong> <strong>de sa pièce</strong>.",
     "<strong>F · Florence</strong> (♀ femme · lunettes · chapeau)<strong>:</strong> Était <strong>la seule personne</strong> dans <strong>sa pièce</strong>.",
     "<strong>V · Valérie</strong> (♀ femme)<strong>:</strong> la victime. Le coupable est le seul suspect présent dans la même pièce."
@@ -124,7 +124,7 @@
     "<strong>A · Arturo</strong> (♂ uomo)<strong>:</strong> Si trovava <strong>in una colonna più a sinistra di</strong> <strong>Ettore</strong>.",
     "<strong>B · Brigida</strong> (♀ donna · occhiali)<strong>:</strong> Si trovava nella <strong>2ª colonna</strong>. Era <strong>esattamente</strong> quattro <strong>righe</strong> <strong>più in basso di</strong> <strong>Arturo</strong>.",
     "<strong>C · Costanza</strong> (♀ donna)<strong>:</strong> Era nella <strong>6ª riga</strong>.",
-    "<strong>D · Donato</strong> (♂ uomo)<strong>:</strong> Si trovava <strong>esattamente</strong> tre <strong>colonne</strong> <strong>più a destra di</strong> <strong>Arturo</strong>. Si trovava nella <strong>metà superiore</strong>.",
+    "<strong>D · Donato</strong> (♂ uomo)<strong>:</strong> Si trovava <strong>esattamente</strong> tre <strong>colonne</strong> <strong>più a destra di</strong> <strong>Arturo</strong>. Si trovava nella <strong>metà superiore</strong>. Metà superiore: righe 1–3. La riga 4 non fa parte di nessuna delle due metà.",
     "<strong>E · Ettore</strong> (♂ uomo)<strong>:</strong> Nella <strong>sua stanza</strong> c'era <strong>anche</strong> <strong>una donna</strong>. Era nella <strong>colonna più a sinistra</strong> <strong>della stanza</strong>.",
     "<strong>F · Francesca</strong> (♀ donna · occhiali · cappello)<strong>:</strong> Era <strong>l'unica persona</strong> nella <strong>sua stanza</strong>.",
     "<strong>V · Valeria</strong> (♀ donna)<strong>:</strong> la vittima. Il colpevole è l'unico sospettato nella stessa stanza."
@@ -152,7 +152,7 @@
     "<strong>A · Álvaro</strong> (♂ hombre)<strong>:</strong> Se encontraba <strong>en una columna más a la izquierda que la de</strong> <strong>Emilio</strong>.",
     "<strong>B · Berta</strong> (♀ mujer · gafas)<strong>:</strong> Estaba en la <strong>2.ª columna</strong>. Se encontraba <strong>exactamente</strong> cuatro <strong>filas</strong> <strong>por debajo de</strong> <strong>Álvaro</strong>.",
     "<strong>C · Cecilia</strong> (♀ mujer)<strong>:</strong> Se encontraba en la <strong>6.ª fila</strong>.",
-    "<strong>D · Dionisio</strong> (♂ hombre)<strong>:</strong> Estaba <strong>exactamente</strong> tres <strong>columnas</strong> <strong>a la derecha de</strong> <strong>Álvaro</strong>. Estaba en la <strong>mitad superior</strong>.",
+    "<strong>D · Dionisio</strong> (♂ hombre)<strong>:</strong> Estaba <strong>exactamente</strong> tres <strong>columnas</strong> <strong>a la derecha de</strong> <strong>Álvaro</strong>. Estaba en la <strong>mitad superior</strong>. Mitad superior: filas 1–3. La fila 4 no pertenece a ninguna de las dos mitades.",
     "<strong>E · Emilio</strong> (♂ hombre)<strong>:</strong> En <strong>su estancia</strong> <strong>también</strong> había <strong>una mujer</strong>. Se encontraba en la <strong>columna más a la izquierda</strong> <strong>de su estancia</strong>.",
     "<strong>F · Fátima</strong> (♀ mujer · gafas · sombrero)<strong>:</strong> Era <strong>la única persona</strong> en <strong>su estancia</strong>.",
     "<strong>V · Victoria</strong> (♀ mujer)<strong>:</strong> la víctima. El culpable es el único sospechoso que está en la misma estancia."
@@ -180,7 +180,7 @@
     "<strong>A · Artur</strong> (♂ homem)<strong>:</strong> Encontrava-se <strong>numa coluna mais à esquerda do que</strong> <strong>Elias</strong>.",
     "<strong>B · Berta</strong> (♀ mulher · óculos)<strong>:</strong> Encontrava-se na <strong>2.ª coluna</strong>. Estava <strong>exatamente</strong> quatro <strong>linhas</strong> <strong>abaixo de</strong> <strong>Artur</strong>.",
     "<strong>C · Cecília</strong> (♀ mulher)<strong>:</strong> Estava na <strong>6.ª linha</strong>.",
-    "<strong>D · Dinis</strong> (♂ homem)<strong>:</strong> Encontrava-se <strong>exatamente</strong> três <strong>colunas</strong> <strong>à direita de</strong> <strong>Artur</strong>. Encontrava-se na <strong>metade superior</strong>.",
+    "<strong>D · Dinis</strong> (♂ homem)<strong>:</strong> Encontrava-se <strong>exatamente</strong> três <strong>colunas</strong> <strong>à direita de</strong> <strong>Artur</strong>. Encontrava-se na <strong>metade superior</strong>. Metade superior: linhas 1–3. A linha 4 não pertence a nenhuma das metades.",
     "<strong>E · Elias</strong> (♂ homem)<strong>:</strong> Na <strong>sua divisão</strong> havia <strong>também</strong> <strong>uma mulher</strong>. Estava na <strong>coluna mais à esquerda</strong> <strong>da divisão</strong>.",
     "<strong>F · Filipa</strong> (♀ mulher · óculos · chapéu)<strong>:</strong> Era <strong>a única pessoa</strong> na divisão.",
     "<strong>V · Vanessa</strong> (♀ mulher)<strong>:</strong> a vítima. O culpado é o único suspeito na mesma divisão."
@@ -208,7 +208,7 @@
     "<strong>A · Augusto</strong> (♂ homem)<strong>:</strong> Estava <strong>numa coluna mais à esquerda que</strong> a de <strong>Edson</strong>.",
     "<strong>B · Brenda</strong> (♀ mulher · óculos)<strong>:</strong> Estava na <strong>2ª coluna</strong>. Encontrava-se <strong>exatamente</strong> quatro <strong>linhas</strong> <strong>abaixo de</strong> <strong>Augusto</strong>.",
     "<strong>C · Cíntia</strong> (♀ mulher)<strong>:</strong> Encontrava-se na <strong>6ª linha</strong>.",
-    "<strong>D · Danilo</strong> (♂ homem)<strong>:</strong> Estava <strong>exatamente</strong> três <strong>colunas</strong> <strong>à direita de</strong> <strong>Augusto</strong>. Estava na <strong>metade superior</strong>.",
+    "<strong>D · Danilo</strong> (♂ homem)<strong>:</strong> Estava <strong>exatamente</strong> três <strong>colunas</strong> <strong>à direita de</strong> <strong>Augusto</strong>. Estava na <strong>metade superior</strong>. Metade superior: linhas 1–3. A linha 4 não pertence a nenhuma das metades.",
     "<strong>E · Edson</strong> (♂ homem)<strong>:</strong> <strong>Além dele</strong>, havia <strong>uma mulher</strong> <strong>no mesmo cômodo</strong>. Encontrava-se na <strong>coluna mais à esquerda</strong> <strong>do cômodo</strong>.",
     "<strong>F · Fernanda</strong> (♀ mulher · óculos · chapéu)<strong>:</strong> Era <strong>a única pessoa</strong> no cômodo.",
     "<strong>V · Valéria</strong> (♀ mulher)<strong>:</strong> a vítima. O culpado é o único suspeito no mesmo cômodo."
@@ -236,7 +236,7 @@
     "<strong>A · Andrzej</strong> (♂ mężczyzna)<strong>:</strong> Był w <strong>kolumnie</strong> <strong>bardziej na lewo niż</strong> <strong>Eugeniusz</strong>.",
     "<strong>B · Berenika</strong> (♀ kobieta · okulary)<strong>:</strong> Była w <strong>2. kolumnie</strong>. Znajdowała się <strong>dokładnie</strong> cztery <strong>rzędy</strong> <strong>niżej niż</strong> <strong>Andrzej</strong>.",
     "<strong>C · Celia</strong> (♀ kobieta)<strong>:</strong> Znajdowała się w <strong>6. rzędzie</strong>.",
-    "<strong>D · Dorian</strong> (♂ mężczyzna)<strong>:</strong> Był <strong>dokładnie</strong> trzy <strong>kolumny</strong> <strong>na prawo od</strong> <strong>Andrzeja</strong>. Był w <strong>górnej połowie</strong> planszy.",
+    "<strong>D · Dorian</strong> (♂ mężczyzna)<strong>:</strong> Był <strong>dokładnie</strong> trzy <strong>kolumny</strong> <strong>na prawo od</strong> <strong>Andrzeja</strong>. Był w <strong>górnej połowie</strong> planszy. Górna połowa: rzędy 1–3. Rząd 4 nie należy do żadnej z połówek.",
     "<strong>E · Eugeniusz</strong> (♂ mężczyzna)<strong>:</strong> W pomieszczeniu, w którym był, przebywała <strong>też</strong> <strong>jakaś kobieta</strong>. Znajdował się w <strong>skrajnej lewej kolumnie</strong> <strong>swojego pomieszczenia</strong>.",
     "<strong>F · Felicja</strong> (♀ kobieta · okulary · kapelusz)<strong>:</strong> Była <strong>jedyną osobą</strong> w swoim pomieszczeniu.",
     "<strong>V · Valeria</strong> (♀ kobieta)<strong>:</strong> ofiara. Sprawca to jedyny podejrzany w tym samym pomieszczeniu."

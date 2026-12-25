@@ -14,7 +14,7 @@
     "<strong>C · Caroline</strong> (♀ woman)<strong>:</strong> Was <strong>next to</strong> a <strong>plant</strong>.",
     "<strong>D · David</strong> (♂ man)<strong>:</strong> <strong>Someone else</strong> in <strong>their room</strong> wore <strong>glasses</strong>. Was <strong>in a column further right than</strong> <strong>Beth</strong>.",
     "<strong>E · Elliot</strong> (♂ man · glasses)<strong>:</strong> Was in the <strong>4th column</strong>.",
-    "<strong>F · Freya</strong> (♀ woman · hat)<strong>:</strong> There was <strong>also</strong> <strong>a woman</strong> in <strong>their room</strong>. Was in the <strong>top half</strong>.",
+    "<strong>F · Freya</strong> (♀ woman · hat)<strong>:</strong> There was <strong>also</strong> <strong>a woman</strong> in <strong>their room</strong>. Was in the <strong>top half</strong>. Top half: rows 1–3. Row 4 belongs to neither half.",
     "<strong>V · Velma</strong> (♀ woman · hat)<strong>:</strong> the victim. The murderer is the only suspect in the same room."
    ],
    "regels": "one person per row and per column · \"next to\" = directly above/below/left/right, in the same room · nobody can be on blocked objects (⊘) · the victim has no clue · attributes (♂ man, ♀ woman, glasses, hat) follow each name; when counting \"in total\", the person themselves and the victim are included.",
@@ -40,7 +40,7 @@
     "<strong>C · Carmen</strong> (♀ vrouw)<strong>:</strong> Bevond zich <strong>naast</strong> een <strong>plant</strong>.",
     "<strong>D · David</strong> (♂ man)<strong>:</strong> <strong>Iemand anders</strong> in de ruimte droeg <strong>een bril</strong>. Bevond zich <strong>rechts van</strong> <strong>Bianca</strong>.",
     "<strong>E · Elias</strong> (♂ man · bril)<strong>:</strong> Bevond zich in de <strong>4e kolom</strong>.",
-    "<strong>F · Farah</strong> (♀ vrouw · hoed)<strong>:</strong> Er was <strong>nog een</strong> vrouw in de ruimte. Was in de <strong>bovenste helft</strong>.",
+    "<strong>F · Farah</strong> (♀ vrouw · hoed)<strong>:</strong> Er was <strong>nog een</strong> vrouw in de ruimte. Was in de <strong>bovenste helft</strong>. Bovenste helft: rij 1–3. Rij 4 hoort bij geen van beide helften.",
     "<strong>V · Vanja</strong> (♀ vrouw · hoed)<strong>:</strong> het slachtoffer. De dader is de enige verdachte in dezelfde ruimte."
    ],
    "regels": "één persoon per rij en per kolom · \"naast\" = direct boven/onder/links/rechts, in dezelfde ruimte · op geblokkeerde objecten (⊘) kan niemand staan · het slachtoffer heeft geen aanwijzing · kenmerken (♂ man, ♀ vrouw, bril, hoed) staan achter elke naam; bij tellingen \"in totaal\" tellen de persoon zelf en het slachtoffer mee.",
@@ -66,7 +66,7 @@
     "<strong>C · Charlotte</strong> (♀ Frau)<strong>:</strong> Befand sich <strong>neben</strong> einer <strong>Pflanze</strong>.",
     "<strong>D · David</strong> (♂ Mann)<strong>:</strong> <strong>Eine andere Person</strong> in seinem Raum trug <strong>eine Brille</strong>. Befand sich in einer <strong>Spalte</strong> <strong>weiter rechts als</strong> <strong>Bettina</strong>.",
     "<strong>E · Elias</strong> (♂ Mann · Brille)<strong>:</strong> Befand sich in der <strong>4. Spalte</strong>.",
-    "<strong>F · Frieda</strong> (♀ Frau · Hut)<strong>:</strong> In ihrem Raum war <strong>außerdem</strong> <strong>eine Frau</strong>. War in der <strong>oberen Hälfte</strong>.",
+    "<strong>F · Frieda</strong> (♀ Frau · Hut)<strong>:</strong> In ihrem Raum war <strong>außerdem</strong> <strong>eine Frau</strong>. War in der <strong>oberen Hälfte</strong>. Obere Hälfte: Reihen 1–3. Reihe 4 gehört zu keiner der beiden Hälften.",
     "<strong>V · Valentina</strong> (♀ Frau · Hut)<strong>:</strong> das Opfer. Der Täter ist die einzige verdächtige Person im selben Raum."
    ],
    "regels": "eine Person pro Reihe und pro Spalte · \"neben\" = direkt darüber/darunter/links/rechts, im selben Raum · auf blockierten Objekten (⊘) kann niemand stehen · das Opfer hat keinen Hinweis · Merkmale (♂ Mann, ♀ Frau, Brille, Hut) stehen hinter jedem Namen; bei Zählungen mit \"insgesamt\" zählen die Person selbst und das Opfer mit.",
@@ -92,7 +92,7 @@
     "<strong>C · Coralie</strong> (♀ femme)<strong>:</strong> Se trouvait <strong>à côté</strong> d'une <strong>plante</strong>.",
     "<strong>D · Daniel</strong> (♂ homme)<strong>:</strong> <strong>Quelqu'un d'autre</strong> dans <strong>sa pièce</strong> portait <strong>des lunettes</strong>. Était dans une <strong>colonne</strong> <strong>plus à droite que</strong> celle de <strong>Béatrice</strong>.",
     "<strong>E · Éric</strong> (♂ homme · lunettes)<strong>:</strong> Se trouvait dans la <strong>4e colonne</strong>.",
-    "<strong>F · Fanny</strong> (♀ femme · chapeau)<strong>:</strong> Il y avait <strong>aussi</strong> <strong>une femme</strong> dans <strong>sa pièce</strong>. Était dans la <strong>moitié supérieure</strong>.",
+    "<strong>F · Fanny</strong> (♀ femme · chapeau)<strong>:</strong> Il y avait <strong>aussi</strong> <strong>une femme</strong> dans <strong>sa pièce</strong>. Était dans la <strong>moitié supérieure</strong>. Moitié supérieure : rangées 1 à 3. La rangée 4 n'appartient à aucune des deux moitiés.",
     "<strong>V · Valentine</strong> (♀ femme · chapeau)<strong>:</strong> la victime. Le coupable est le seul suspect présent dans la même pièce."
    ],
    "regels": "une personne par rangée et par colonne · \"à côté de\" = directement au-dessus, en dessous, à gauche ou à droite, dans la même pièce · personne ne peut se trouver sur un objet bloqué (⊘) · la victime n'a pas d'indice · les caractéristiques (♂ homme, ♀ femme, lunettes, chapeau) suivent chaque nom ; dans les décomptes \"au total\", la personne elle-même et la victime comptent aussi.",
@@ -118,7 +118,7 @@
     "<strong>C · Costanza</strong> (♀ donna)<strong>:</strong> Si trovava <strong>accanto a</strong> una <strong>pianta</strong>.",
     "<strong>D · Dante</strong> (♂ uomo)<strong>:</strong> <strong>Qualcun altro</strong> nella <strong>sua stanza</strong> portava <strong>gli occhiali</strong>. Si trovava <strong>in una colonna più a destra di</strong> <strong>Barbara</strong>.",
     "<strong>E · Edoardo</strong> (♂ uomo · occhiali)<strong>:</strong> Si trovava nella <strong>4ª colonna</strong>.",
-    "<strong>F · Federica</strong> (♀ donna · cappello)<strong>:</strong> Nella <strong>sua stanza</strong> c'era <strong>anche</strong> <strong>una donna</strong>. Era nella <strong>metà superiore</strong>.",
+    "<strong>F · Federica</strong> (♀ donna · cappello)<strong>:</strong> Nella <strong>sua stanza</strong> c'era <strong>anche</strong> <strong>una donna</strong>. Era nella <strong>metà superiore</strong>. Metà superiore: righe 1–3. La riga 4 non fa parte di nessuna delle due metà.",
     "<strong>V · Valentina</strong> (♀ donna · cappello)<strong>:</strong> la vittima. Il colpevole è l'unico sospettato nella stessa stanza."
    ],
    "regels": "una persona per riga e per colonna · \"accanto a\" = direttamente sopra/sotto/a sinistra/a destra, nella stessa stanza · sugli oggetti bloccati (⊘) non può stare nessuno · la vittima non ha indizi · le caratteristiche (♂ uomo, ♀ donna, occhiali, cappello) sono indicate dopo ogni nome; nei conteggi \"in totale\" contano anche la persona stessa e la vittima.",
@@ -144,7 +144,7 @@
     "<strong>C · Cecilia</strong> (♀ mujer)<strong>:</strong> Estaba <strong>junto a</strong> una <strong>planta</strong>.",
     "<strong>D · Damián</strong> (♂ hombre)<strong>:</strong> <strong>Alguien más</strong> en <strong>su estancia</strong> llevaba <strong>gafas</strong>. Se encontraba <strong>en una columna más a la derecha que la de</strong> <strong>Bárbara</strong>.",
     "<strong>E · Esteban</strong> (♂ hombre · gafas)<strong>:</strong> Estaba en la <strong>4.ª columna</strong>.",
-    "<strong>F · Fernanda</strong> (♀ mujer · sombrero)<strong>:</strong> En <strong>su estancia</strong> <strong>también</strong> había <strong>una mujer</strong>. Se encontraba en la <strong>mitad superior</strong>.",
+    "<strong>F · Fernanda</strong> (♀ mujer · sombrero)<strong>:</strong> En <strong>su estancia</strong> <strong>también</strong> había <strong>una mujer</strong>. Se encontraba en la <strong>mitad superior</strong>. Mitad superior: filas 1–3. La fila 4 no pertenece a ninguna de las dos mitades.",
     "<strong>V · Violeta</strong> (♀ mujer · sombrero)<strong>:</strong> la víctima. El culpable es el único sospechoso que está en la misma estancia."
    ],
    "regels": "una persona por fila y por columna · \"junto a\" = justo encima, debajo, a la izquierda o a la derecha, en la misma estancia · nadie puede estar en un objeto bloqueado (⊘) · la víctima no tiene pista · los rasgos (♂ hombre, ♀ mujer, gafas, sombrero) van detrás de cada nombre; al contar \"en total\", cuentan la propia persona y la víctima.",
@@ -170,7 +170,7 @@
     "<strong>C · Cecília</strong> (♀ mulher)<strong>:</strong> Encontrava-se <strong>ao lado de</strong> uma <strong>planta</strong>.",
     "<strong>D · Domingos</strong> (♂ homem)<strong>:</strong> <strong>Outra pessoa</strong> na <strong>sua divisão</strong> usava <strong>óculos</strong>. Encontrava-se <strong>numa coluna mais à direita do que</strong> <strong>Bárbara</strong>.",
     "<strong>E · Ernesto</strong> (♂ homem · óculos)<strong>:</strong> Encontrava-se na <strong>4.ª coluna</strong>.",
-    "<strong>F · Fernanda</strong> (♀ mulher · chapéu)<strong>:</strong> Na <strong>sua divisão</strong> havia <strong>também</strong> <strong>uma mulher</strong>. Estava na <strong>metade superior</strong>.",
+    "<strong>F · Fernanda</strong> (♀ mulher · chapéu)<strong>:</strong> Na <strong>sua divisão</strong> havia <strong>também</strong> <strong>uma mulher</strong>. Estava na <strong>metade superior</strong>. Metade superior: linhas 1–3. A linha 4 não pertence a nenhuma das metades.",
     "<strong>V · Vanda</strong> (♀ mulher · chapéu)<strong>:</strong> a vítima. O culpado é o único suspeito na mesma divisão."
    ],
    "regels": "uma pessoa por linha e por coluna · \"ao lado de\" = imediatamente acima/abaixo/à esquerda/à direita, na mesma divisão · ninguém pode estar em objetos bloqueados (⊘) · a vítima não tem pista · as características (♂ homem, ♀ mulher, óculos, chapéu) vêm a seguir a cada nome; nas contagens \"no total\" contam a própria pessoa e a vítima.",
@@ -196,7 +196,7 @@
     "<strong>C · Cíntia</strong> (♀ mulher)<strong>:</strong> Estava <strong>ao lado de</strong> uma <strong>planta</strong>.",
     "<strong>D · Diogo</strong> (♂ homem)<strong>:</strong> <strong>Outra pessoa</strong> no <strong>cômodo dele</strong> usava <strong>óculos</strong>. Estava <strong>numa coluna mais à direita que</strong> a de <strong>Bruna</strong>.",
     "<strong>E · Emanuel</strong> (♂ homem · óculos)<strong>:</strong> Estava na <strong>4ª coluna</strong>.",
-    "<strong>F · Flávia</strong> (♀ mulher · chapéu)<strong>:</strong> <strong>Além dela</strong>, havia <strong>uma mulher</strong> <strong>no mesmo cômodo</strong>. Encontrava-se na <strong>metade superior</strong>.",
+    "<strong>F · Flávia</strong> (♀ mulher · chapéu)<strong>:</strong> <strong>Além dela</strong>, havia <strong>uma mulher</strong> <strong>no mesmo cômodo</strong>. Encontrava-se na <strong>metade superior</strong>. Metade superior: linhas 1–3. A linha 4 não pertence a nenhuma das metades.",
     "<strong>V · Valquíria</strong> (♀ mulher · chapéu)<strong>:</strong> a vítima. O culpado é o único suspeito no mesmo cômodo."
    ],
    "regels": "uma pessoa por linha e por coluna · \"ao lado de\" = imediatamente acima/abaixo/à esquerda/à direita, no mesmo cômodo · ninguém pode ficar em objetos bloqueados (⊘) · a vítima não tem pista · as características (♂ homem, ♀ mulher, óculos, chapéu) vêm depois de cada nome; nas contagens \"ao todo\", a própria pessoa e a vítima também contam.",
@@ -222,7 +222,7 @@
     "<strong>C · Celia</strong> (♀ kobieta)<strong>:</strong> Była <strong>obok</strong> <strong>rośliny</strong>.",
     "<strong>D · Dariusz</strong> (♂ mężczyzna)<strong>:</strong> Dzielił pomieszczenie z <strong>co najmniej</strong> jedną <strong>osobą w okularach</strong>. Był w <strong>kolumnie</strong> <strong>bardziej na prawo niż</strong> <strong>Beata</strong>.",
     "<strong>E · Edward</strong> (♂ mężczyzna · okulary)<strong>:</strong> Był w <strong>4. kolumnie</strong>.",
-    "<strong>F · Faustyna</strong> (♀ kobieta · kapelusz)<strong>:</strong> W pomieszczeniu, w którym była, przebywała <strong>też</strong> jakaś <strong>inna</strong> <strong>kobieta</strong>. Znajdowała się w <strong>górnej połowie</strong> planszy.",
+    "<strong>F · Faustyna</strong> (♀ kobieta · kapelusz)<strong>:</strong> W pomieszczeniu, w którym była, przebywała <strong>też</strong> jakaś <strong>inna</strong> <strong>kobieta</strong>. Znajdowała się w <strong>górnej połowie</strong> planszy. Górna połowa: rzędy 1–3. Rząd 4 nie należy do żadnej z połówek.",
     "<strong>V · Vanda</strong> (♀ kobieta · kapelusz)<strong>:</strong> ofiara. Sprawca to jedyny podejrzany w tym samym pomieszczeniu."
    ],
    "regels": "jedna osoba na rząd i na kolumnę · \"obok\" = bezpośrednio wyżej/niżej/na lewo/na prawo, w tym samym pomieszczeniu · na zablokowanych obiektach (⊘) nikt nie może być · ofiara nie ma wskazówki · cechy (♂ mężczyzna, ♀ kobieta, okulary, kapelusz) są podane przy każdym imieniu; przy liczeniu \"łącznie\" liczy się także sama osoba i ofiara.",

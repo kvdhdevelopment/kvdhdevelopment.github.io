@@ -9,11 +9,11 @@
    "niveau": "Level 3 · Inspector ★★★☆☆",
    "intro": "Silence isn't always golden. Sometimes it's just hiding something.",
    "aanwijzingen": [
-    "<strong>A · Amelia</strong> (♀ woman · hat)<strong>:</strong> Was in the <strong>bottom half</strong>.",
+    "<strong>A · Amelia</strong> (♀ woman · hat)<strong>:</strong> Was in the <strong>bottom half</strong>. Bottom half: rows 5–7. Row 4 belongs to neither half.",
     "<strong>B · Becky</strong> (♀ woman · hat)<strong>:</strong> Was <strong>alone</strong> in the <strong>keepers' room</strong>.",
     "<strong>C · Charles</strong> (♂ man)<strong>:</strong> Was <strong>in a column further left than</strong> <strong>Faye</strong>. Was <strong>no</strong>t at the <strong>petting farm</strong>.",
     "<strong>D · Dorothy</strong> (♀ woman)<strong>:</strong> Was in the <strong>4th column</strong>.",
-    "<strong>E · Emma</strong> (♀ woman)<strong>:</strong> Was <strong>the only</strong> person in the <strong>aquarium</strong>. Was in the <strong>right half</strong>.",
+    "<strong>E · Emma</strong> (♀ woman)<strong>:</strong> Was <strong>the only</strong> person in the <strong>aquarium</strong>. Was in the <strong>right half</strong>. Right half: columns 5–7. Column 4 belongs to neither half.",
     "<strong>F · Faye</strong> (♀ woman)<strong>:</strong> Was in the <strong>6th row</strong>.",
     "<strong>V · Vivienne</strong> (♀ woman · hat)<strong>:</strong> the victim. The murderer is the only suspect in the same room."
    ],
@@ -34,11 +34,11 @@
    "niveau": "Niveau 3 · Inspecteur ★★★☆☆",
    "intro": "Eén sleutel is zoek, en ineens wil iedereen weten wat hij openmaakt.",
    "aanwijzingen": [
-    "<strong>A · Amira</strong> (♀ vrouw · hoed)<strong>:</strong> Bevond zich in de <strong>onderste helft</strong>.",
+    "<strong>A · Amira</strong> (♀ vrouw · hoed)<strong>:</strong> Bevond zich in de <strong>onderste helft</strong>. Onderste helft: rij 5–7. Rij 4 hoort bij geen van beide helften.",
     "<strong>B · Brenda</strong> (♀ vrouw · hoed)<strong>:</strong> Was <strong>alleen</strong> in de <strong>verzorgersruimte</strong>.",
     "<strong>C · Chris</strong> (♂ man)<strong>:</strong> Bevond zich <strong>links van</strong> <strong>Femke</strong>. Bevond zich <strong>niet op</strong> de <strong>kinderboerderij</strong>.",
     "<strong>D · Dewi</strong> (♀ vrouw)<strong>:</strong> Bevond zich in de <strong>4e kolom</strong>.",
-    "<strong>E · Emma</strong> (♀ vrouw)<strong>:</strong> Was <strong>de enige</strong> persoon in het <strong>aquarium</strong>. Bevond zich in de <strong>rechterhelft</strong>.",
+    "<strong>E · Emma</strong> (♀ vrouw)<strong>:</strong> Was <strong>de enige</strong> persoon in het <strong>aquarium</strong>. Bevond zich in de <strong>rechterhelft</strong>. Rechterhelft: kolom 5–7. Kolom 4 hoort bij geen van beide helften.",
     "<strong>F · Femke</strong> (♀ vrouw)<strong>:</strong> Bevond zich in de <strong>6e rij</strong>.",
     "<strong>V · Vivian</strong> (♀ vrouw · hoed)<strong>:</strong> het slachtoffer. De dader is de enige verdachte in dezelfde ruimte."
    ],
@@ -59,11 +59,11 @@
    "niveau": "Stufe 3 · Inspektor ★★★☆☆",
    "intro": "Reden ist Silber, Schweigen ist Gold. Hier ist Schweigen vor allem verdächtig.",
    "aanwijzingen": [
-    "<strong>A · Anja</strong> (♀ Frau · Hut)<strong>:</strong> Befand sich in der <strong>unteren Hälfte</strong>.",
+    "<strong>A · Anja</strong> (♀ Frau · Hut)<strong>:</strong> Befand sich in der <strong>unteren Hälfte</strong>. Untere Hälfte: Reihen 5–7. Reihe 4 gehört zu keiner der beiden Hälften.",
     "<strong>B · Brigitte</strong> (♀ Frau · Hut)<strong>:</strong> War <strong>allein</strong> im <strong>Pflegerraum</strong>.",
     "<strong>C · Carsten</strong> (♂ Mann)<strong>:</strong> Befand sich in einer <strong>Spalte</strong> <strong>weiter links als</strong> <strong>Fatma</strong>. Befand sich <strong>nicht im</strong> <strong>Streichelzoo</strong>.",
     "<strong>D · Doris</strong> (♀ Frau)<strong>:</strong> Befand sich in der <strong>4. Spalte</strong>.",
-    "<strong>E · Elke</strong> (♀ Frau)<strong>:</strong> War <strong>die einzige</strong> Person im <strong>Aquarium</strong>. Befand sich in der <strong>rechten Hälfte</strong>.",
+    "<strong>E · Elke</strong> (♀ Frau)<strong>:</strong> War <strong>die einzige</strong> Person im <strong>Aquarium</strong>. Befand sich in der <strong>rechten Hälfte</strong>. Rechte Hälfte: Spalten 5–7. Spalte 4 gehört zu keiner der beiden Hälften.",
     "<strong>F · Fatma</strong> (♀ Frau)<strong>:</strong> Befand sich in der <strong>6. Reihe</strong>.",
     "<strong>V · Valerie</strong> (♀ Frau · Hut)<strong>:</strong> das Opfer. Der Täter ist die einzige verdächtige Person im selben Raum."
    ],
@@ -84,11 +84,11 @@
    "niveau": "Niveau 3 · Inspecteur ★★★☆☆",
    "intro": "Qui ne dit mot consent ? Pas toujours. Parfois, on cache simplement quelque chose.",
    "aanwijzingen": [
-    "<strong>A · Alice</strong> (♀ femme · chapeau)<strong>:</strong> Se trouvait dans la <strong>moitié inférieure</strong>.",
+    "<strong>A · Alice</strong> (♀ femme · chapeau)<strong>:</strong> Se trouvait dans la <strong>moitié inférieure</strong>. Moitié inférieure : rangées 5 à 7. La rangée 4 n'appartient à aucune des deux moitiés.",
     "<strong>B · Babette</strong> (♀ femme · chapeau)<strong>:</strong> Était <strong>seule</strong> dans le <strong>local des soigneurs</strong>.",
     "<strong>C · Cédric</strong> (♂ homme)<strong>:</strong> Était dans une <strong>colonne</strong> <strong>plus à gauche que</strong> celle de <strong>Fabienne</strong>. Ne se trouvait pas à la <strong>ferme pédagogique</strong>.",
     "<strong>D · Delphine</strong> (♀ femme)<strong>:</strong> Se trouvait dans la <strong>4e colonne</strong>.",
-    "<strong>E · Éloïse</strong> (♀ femme)<strong>:</strong> Était <strong>la seule personne</strong> dans l'<strong>aquarium</strong>. Se trouvait dans la <strong>moitié droite</strong>.",
+    "<strong>E · Éloïse</strong> (♀ femme)<strong>:</strong> Était <strong>la seule personne</strong> dans l'<strong>aquarium</strong>. Se trouvait dans la <strong>moitié droite</strong>. Moitié droite : colonnes 5 à 7. La colonne 4 n'appartient à aucune des deux moitiés.",
     "<strong>F · Fabienne</strong> (♀ femme)<strong>:</strong> Se trouvait dans la <strong>6e rangée</strong>.",
     "<strong>V · Vanessa</strong> (♀ femme · chapeau)<strong>:</strong> la victime. Le coupable est le seul suspect présent dans la même pièce."
    ],
@@ -109,11 +109,11 @@
    "niveau": "Livello 3 · Ispettore ★★★☆☆",
    "intro": "Chi tace acconsente? Non sempre. A volte nasconde qualcosa.",
    "aanwijzingen": [
-    "<strong>A · Alessia</strong> (♀ donna · cappello)<strong>:</strong> Si trovava nella <strong>metà inferiore</strong>.",
+    "<strong>A · Alessia</strong> (♀ donna · cappello)<strong>:</strong> Si trovava nella <strong>metà inferiore</strong>. Metà inferiore: righe 5–7. La riga 4 non fa parte di nessuna delle due metà.",
     "<strong>B · Berenice</strong> (♀ donna · cappello)<strong>:</strong> Era <strong>da sola</strong> nella <strong>stanza dei guardiani</strong>.",
     "<strong>C · Claudio</strong> (♂ uomo)<strong>:</strong> Si trovava <strong>in una colonna più a sinistra di</strong> <strong>Flavia</strong>. <strong>Non si trovava</strong> alla <strong>fattoria didattica</strong>.",
     "<strong>D · Daniela</strong> (♀ donna)<strong>:</strong> Si trovava nella <strong>4ª colonna</strong>.",
-    "<strong>E · Eleonora</strong> (♀ donna)<strong>:</strong> Era <strong>l'unica persona</strong> nell'<strong>acquario</strong>. Si trovava nella <strong>metà destra</strong>.",
+    "<strong>E · Eleonora</strong> (♀ donna)<strong>:</strong> Era <strong>l'unica persona</strong> nell'<strong>acquario</strong>. Si trovava nella <strong>metà destra</strong>. Metà destra: colonne 5–7. La colonna 4 non fa parte di nessuna delle due metà.",
     "<strong>F · Flavia</strong> (♀ donna)<strong>:</strong> Si trovava nella <strong>6ª riga</strong>.",
     "<strong>V · Viviana</strong> (♀ donna · cappello)<strong>:</strong> la vittima. Il colpevole è l'unico sospettato nella stessa stanza."
    ],
@@ -134,11 +134,11 @@
    "niveau": "Nivel 3 · Inspector ★★★☆☆",
    "intro": "Quien calla, otorga. O esconde algo.",
    "aanwijzingen": [
-    "<strong>A · Alicia</strong> (♀ mujer · sombrero)<strong>:</strong> Estaba en la <strong>mitad inferior</strong>.",
+    "<strong>A · Alicia</strong> (♀ mujer · sombrero)<strong>:</strong> Estaba en la <strong>mitad inferior</strong>. Mitad inferior: filas 5–7. La fila 4 no pertenece a ninguna de las dos mitades.",
     "<strong>B · Bibiana</strong> (♀ mujer · sombrero)<strong>:</strong> Estaba <strong>sola</strong> en la <strong>sala de cuidadores</strong>.",
     "<strong>C · César</strong> (♂ hombre)<strong>:</strong> Se encontraba <strong>en una columna más a la izquierda que la de</strong> <strong>Felisa</strong>. <strong>No se encontraba</strong> en la <strong>granja escuela</strong>.",
     "<strong>D · Diana</strong> (♀ mujer)<strong>:</strong> Estaba en la <strong>4.ª columna</strong>.",
-    "<strong>E · Elisa</strong> (♀ mujer)<strong>:</strong> Era <strong>la única persona</strong> en el <strong>acuario</strong>. Estaba en la <strong>mitad derecha</strong>.",
+    "<strong>E · Elisa</strong> (♀ mujer)<strong>:</strong> Era <strong>la única persona</strong> en el <strong>acuario</strong>. Estaba en la <strong>mitad derecha</strong>. Mitad derecha: columnas 5–7. La columna 4 no pertenece a ninguna de las dos mitades.",
     "<strong>F · Felisa</strong> (♀ mujer)<strong>:</strong> Estaba en la <strong>6.ª fila</strong>.",
     "<strong>V · Vanesa</strong> (♀ mujer · sombrero)<strong>:</strong> la víctima. El culpable es el único sospechoso que está en la misma estancia."
    ],
@@ -159,11 +159,11 @@
    "niveau": "Nível 3 · Inspetor ★★★☆☆",
    "intro": "Quem cala consente? Nem sempre. Às vezes só está a esconder alguma coisa.",
    "aanwijzingen": [
-    "<strong>A · Alice</strong> (♀ mulher · chapéu)<strong>:</strong> Encontrava-se na <strong>metade inferior</strong>.",
+    "<strong>A · Alice</strong> (♀ mulher · chapéu)<strong>:</strong> Encontrava-se na <strong>metade inferior</strong>. Metade inferior: linhas 5–7. A linha 4 não pertence a nenhuma das metades.",
     "<strong>B · Brígida</strong> (♀ mulher · chapéu)<strong>:</strong> Estava <strong>sozinha</strong> na <strong>sala dos tratadores</strong>.",
     "<strong>C · Cristiano</strong> (♂ homem)<strong>:</strong> Encontrava-se <strong>numa coluna mais à esquerda do que</strong> <strong>Flávia</strong>. <strong>Não se encontrava</strong> na <strong>quinta pedagógica</strong>.",
     "<strong>D · Diana</strong> (♀ mulher)<strong>:</strong> Encontrava-se na <strong>4.ª coluna</strong>.",
-    "<strong>E · Eunice</strong> (♀ mulher)<strong>:</strong> Era <strong>a única pessoa</strong> no <strong>aquário</strong>. Encontrava-se na <strong>metade direita</strong>.",
+    "<strong>E · Eunice</strong> (♀ mulher)<strong>:</strong> Era <strong>a única pessoa</strong> no <strong>aquário</strong>. Encontrava-se na <strong>metade direita</strong>. Metade direita: colunas 5–7. A coluna 4 não pertence a nenhuma das metades.",
     "<strong>F · Flávia</strong> (♀ mulher)<strong>:</strong> Encontrava-se na <strong>6.ª linha</strong>.",
     "<strong>V · Valéria</strong> (♀ mulher · chapéu)<strong>:</strong> a vítima. O culpado é o único suspeito na mesma divisão."
    ],
@@ -184,11 +184,11 @@
    "niveau": "Nível 3 · Inspetor ★★★☆☆",
    "intro": "Quem cala nem sempre consente. Às vezes só está escondendo alguma coisa.",
    "aanwijzingen": [
-    "<strong>A · Amanda</strong> (♀ mulher · chapéu)<strong>:</strong> Estava na <strong>metade inferior</strong>.",
+    "<strong>A · Amanda</strong> (♀ mulher · chapéu)<strong>:</strong> Estava na <strong>metade inferior</strong>. Metade inferior: linhas 5–7. A linha 4 não pertence a nenhuma das metades.",
     "<strong>B · Betânia</strong> (♀ mulher · chapéu)<strong>:</strong> Estava <strong>sozinha</strong> na <strong>sala dos tratadores</strong>.",
     "<strong>C · Caio</strong> (♂ homem)<strong>:</strong> Estava <strong>numa coluna mais à esquerda que</strong> a de <strong>Fabíola</strong>. <strong>Não se encontrava</strong> na <strong>fazendinha</strong>.",
     "<strong>D · Daiane</strong> (♀ mulher)<strong>:</strong> Estava na <strong>4ª coluna</strong>.",
-    "<strong>E · Ester</strong> (♀ mulher)<strong>:</strong> Era <strong>a única pessoa</strong> no <strong>aquário</strong>. Estava na <strong>metade direita</strong>.",
+    "<strong>E · Ester</strong> (♀ mulher)<strong>:</strong> Era <strong>a única pessoa</strong> no <strong>aquário</strong>. Estava na <strong>metade direita</strong>. Metade direita: colunas 5–7. A coluna 4 não pertence a nenhuma das metades.",
     "<strong>F · Fabíola</strong> (♀ mulher)<strong>:</strong> Estava na <strong>6ª linha</strong>.",
     "<strong>V · Viviane</strong> (♀ mulher · chapéu)<strong>:</strong> a vítima. O culpado é o único suspeito no mesmo cômodo."
    ],
@@ -209,11 +209,11 @@
    "niveau": "Poziom 3 · Inspektor ★★★☆☆",
    "intro": "Mowa jest srebrem, a milczenie złotem. Chyba że ktoś po prostu coś ukrywa.",
    "aanwijzingen": [
-    "<strong>A · Agata</strong> (♀ kobieta · kapelusz)<strong>:</strong> Była w <strong>dolnej połowie</strong> planszy.",
+    "<strong>A · Agata</strong> (♀ kobieta · kapelusz)<strong>:</strong> Była w <strong>dolnej połowie</strong> planszy. Dolna połowa: rzędy 5–7. Rząd 4 nie należy do żadnej z połówek.",
     "<strong>B · Bogna</strong> (♀ kobieta · kapelusz)<strong>:</strong> <strong>Była sama</strong> w <strong>pokoju opiekunów</strong>.",
     "<strong>C · Cyprian</strong> (♂ mężczyzna)<strong>:</strong> Był w <strong>kolumnie</strong> <strong>bardziej na lewo niż</strong> <strong>Flora</strong>. Nie znajdował się w <strong>zagrodzie dla dzieci</strong>.",
     "<strong>D · Dorota</strong> (♀ kobieta)<strong>:</strong> Była w <strong>4. kolumnie</strong>.",
-    "<strong>E · Edyta</strong> (♀ kobieta)<strong>:</strong> Była <strong>jedyną osobą</strong> w <strong>akwarium</strong>. Była w <strong>prawej połowie</strong> planszy.",
+    "<strong>E · Edyta</strong> (♀ kobieta)<strong>:</strong> Była <strong>jedyną osobą</strong> w <strong>akwarium</strong>. Była w <strong>prawej połowie</strong> planszy. Prawa połowa: kolumny 5–7. Kolumna 4 nie należy do żadnej z połówek.",
     "<strong>F · Flora</strong> (♀ kobieta)<strong>:</strong> Była w <strong>6. rzędzie</strong>.",
     "<strong>V · Vanessa</strong> (♀ kobieta · kapelusz)<strong>:</strong> ofiara. Sprawca to jedyny podejrzany w tym samym pomieszczeniu."
    ],
