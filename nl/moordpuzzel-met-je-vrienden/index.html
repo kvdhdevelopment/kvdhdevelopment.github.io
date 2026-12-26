@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Moordpuzzel met de namen van je vrienden (gratis) – Cluedoku</title>
+<meta name="description" content="Vul vijf voornamen in en krijg een logische puzzel met die mensen als verdachten. Gratis, om te printen of te delen. Zonder account, en de namen blijven in je browser.">
+<link rel="canonical" href="https://kvdhdevelopment.github.io/nl/moordpuzzel-met-je-vrienden/">
+<link rel="alternate" hreflang="en" href="https://kvdhdevelopment.github.io/murder-mystery-puzzle-with-your-friends/">
+<link rel="alternate" hreflang="nl" href="https://kvdhdevelopment.github.io/nl/moordpuzzel-met-je-vrienden/">
+<link rel="alternate" hreflang="x-default" href="https://kvdhdevelopment.github.io/murder-mystery-puzzle-with-your-friends/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Moordpuzzel met de namen van je vrienden (gratis) – Cluedoku">
+<meta property="og:description" content="Vul vijf voornamen in en krijg een logische puzzel met die mensen als verdachten. Gratis, om te printen of te delen. Zonder account, en de namen blijven in je browser.">
+<meta property="og:url" content="https://kvdhdevelopment.github.io/nl/moordpuzzel-met-je-vrienden/">
+<meta property="og:image" content="https://kvdhdevelopment.github.io/img/cluedoku-1024x500.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b2140">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<style>@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(/fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(/fonts/nunito-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(/fonts/nunito-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(/fonts/nunito-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF}
+:root{--inkt:#2b2140;--paars:#3d2f5c;--rood:#ff6f61;--geel:#ffd84d;--papier:#fbf8f3;--zacht:#5d5478}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;font-weight:600;color:var(--inkt);background:var(--papier);line-height:1.5}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.held{background:linear-gradient(160deg,var(--paars),#2b2140);color:#fff;position:relative;overflow:hidden}
+.held::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:32px 32px}
+.held .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding-top:28px;padding-bottom:56px}
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px}
+.merk{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:Fredoka;font-weight:700;font-size:28px;letter-spacing:1px}
+.merk img{width:44px;height:44px;border-radius:11px}
+.talen{font-size:14px}
+.talen select{font:inherit;font-weight:700;background:#ffffff18;color:#fff;border:2px solid #ffffff40;border-radius:999px;padding:6px 12px}
+.talen option{color:var(--inkt)}
+h1{font-family:Fredoka;font-weight:700;font-size:clamp(34px,5vw,54px);line-height:1.08;margin:18px 0 16px}
+.lead{font-size:19px;color:#e9e4f5;margin:0 0 26px;max-width:36em}
+.knoppen{display:flex;flex-wrap:wrap;gap:14px}
+.knop{display:inline-flex;align-items:center;gap:10px;font-family:Fredoka;font-weight:700;font-size:20px;text-decoration:none;border:3px solid var(--inkt);border-radius:16px;padding:12px 22px;box-shadow:5px 5px 0 #00000066}
+.knop--rood{background:var(--rood);color:#fff}
+.knop--wit{background:#fff;color:var(--inkt)}
+.knop svg{width:22px;height:22px}
+.telefoon{justify-self:center;width:min(300px,80vw);border:6px solid #1f1830;border-radius:30px;overflow:hidden;box-shadow:10px 10px 0 #00000066;transform:rotate(2deg)}
+.telefoon img{display:block;width:100%;height:auto}
+section{padding:56px 0}
+h2{font-family:Fredoka;font-weight:700;font-size:32px;margin:0 0 22px}
+.regels{display:grid;grid-template-columns:1fr 280px;gap:36px;align-items:center}
+.regels ol{margin:0;padding:0;list-style:none;counter-reset:r;display:grid;gap:14px}
+.regels li{counter-increment:r;background:#fff;border:3px solid var(--inkt);border-radius:16px;padding:14px 18px 14px 64px;position:relative;font-size:18px;box-shadow:4px 4px 0 #2b214033}
+.regels li::before{content:counter(r);position:absolute;left:16px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--rood);color:#fff;font-family:Fredoka;display:grid;place-items:center;font-size:19px}
+.bord{width:100%;height:auto;border:5px solid #fff;border-radius:18px;box-shadow:8px 8px 0 #2b214055;transform:rotate(-3deg);background:#fff}
+.schermen{display:flex;gap:18px;overflow-x:auto;padding:6px 4px 18px;scroll-snap-type:x mandatory}
+.schermen img{flex:none;width:220px;height:auto;border-radius:18px;scroll-snap-align:start;box-shadow:5px 5px 0 #2b214044}
+.wat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.wat li{background:#fff;border:3px solid var(--inkt);border-radius:16px;padding:14px 18px;font-size:17px}
+.wat li::before{content:"★ ";color:var(--rood)}
+.printen{background:#fff4d6;border-top:3px solid var(--inkt);border-bottom:3px solid var(--inkt)}
+.printen p{font-size:18px;max-width:40em}
+.week{background:#fff;border-top:3px solid var(--inkt)}
+.week p{font-size:18px;max-width:40em}
+footer{padding:28px 0 40px;color:var(--zacht);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+@media (max-width:760px){.held .wrap{grid-template-columns:1fr;gap:28px;padding-bottom:40px}.regels{grid-template-columns:1fr}.bord{max-width:280px;justify-self:center}.knop{font-size:18px}}
+.tekst p,.tekst li{font-size:18px;max-width:42em}
+.tekst h2{margin-top:44px}
+.tekst h2:first-child{margin-top:0}
+.twee{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:36px;align-items:start}
+.blad{margin:0;background:#fff;border:3px solid var(--inkt);border-radius:16px;padding:12px;box-shadow:5px 5px 0 #2b214033}
+.blad img{display:block;width:100%;height:auto}
+.blad figcaption{font-size:14px;margin-top:8px;color:var(--zacht)}
+.pdf{border-collapse:collapse;width:100%;max-width:34em;font-size:17px;background:#fff;border:3px solid var(--inkt)}
+.pdf th,.pdf td{text-align:left;padding:8px 14px;border-bottom:1px solid #2b214033}
+.pdf th{font-weight:800}
+@media (max-width:760px){.twee{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+section{padding:40px 0}
+input,button{font:inherit;color:inherit}
+.velden{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 10px}
+.velden label{font-size:15px}
+.velden input{display:block;width:100%;margin-top:4px;padding:10px 12px;font-size:18px;border:3px solid var(--inkt);border-radius:12px;background:#fff}
+.velden input::placeholder{color:#8b84a0}
+.klein{font-size:15px;color:var(--zacht);margin:0 0 22px}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{font-family:Fredoka;font-weight:700;font-size:22px;padding:0;margin-bottom:10px}
+.zaken{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.zaken label{display:flex;gap:10px;align-items:center;min-height:52px;background:#fff;border:3px solid var(--inkt);border-radius:12px;padding:8px 12px;cursor:pointer;line-height:1.25}
+.zaken input{width:20px;height:20px;flex:none;accent-color:var(--rood)}
+.zaken small{display:block;color:var(--zacht)}
+.zaken label:has(input:checked){background:#fff4d6}
+button.knop{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #1f6fb2;outline-offset:2px}
+.melding{min-height:1.5em;margin:12px 0 0;font-weight:800}
+#puzzel{background:#fff;border-top:3px solid var(--inkt);scroll-margin-top:0}
+.speel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:start}
+.bordje{position:relative;border:3px solid var(--inkt);border-radius:14px;overflow:hidden;background:#fff}
+.bordje img{display:block;width:100%;height:auto}
+.rooster{position:absolute;left:5.6213%;top:5.6213%;width:88.7574%;height:88.7574%;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr)}
+.vak{border:0;background:none;padding:0;min-width:0;min-height:0;display:grid;place-items:center;position:relative}
+button.vak{cursor:pointer}
+button.vak:hover{background:#ffd84d55}
+.merkje{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--inkt);color:#fff;font:700 14px/1 Fredoka,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.mA{background:#c0392b}.mB{background:#1f6fb2}.mC{background:#2e7d32}.mD{background:#8e44ad}.mE{background:#a34d00}.mV{background:#2b2140}
+.kruis{color:#c0392b;font-weight:800;font-size:22px;line-height:1}
+#kiezer{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.kies{display:flex;align-items:center;gap:8px;min-height:48px;background:#fff;border:3px solid #2b214033;border-radius:999px;padding:4px 14px 4px 6px;cursor:pointer;font-size:16px}
+.kies .kruis{width:34px;text-align:center}
+.kies[aria-pressed=true]{border-color:var(--inkt);background:#fff4d6}
+#kaarten{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#kaarten li{display:flex;gap:12px;align-items:flex-start;background:var(--papier);border:3px solid var(--inkt);border-radius:14px;padding:10px 12px}
+#kaarten p{margin:4px 0 0;font-size:17px;max-width:none;overflow-wrap:anywhere}
+.speel h3{font-family:Fredoka;font-weight:700;font-size:22px;margin:0 0 10px}
+.speel h3:not(:first-child){margin-top:24px}
+.regeltjes{margin:0;padding-left:22px;font-size:16px}
+.acties{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.acties .knop{font-size:17px;padding:9px 16px;box-shadow:3px 3px 0 #00000044}
+.let{background:#fff4d6;border:3px solid var(--inkt);border-radius:14px;padding:10px 14px;margin:0 0 18px;max-width:46em}
+#oplossing{display:none}
+#oplossing.open{display:block}
+#oplossing .bordje{max-width:460px}
+#stappen li{margin-bottom:12px}
+#stappen span{display:block;font-size:16px}
+@media (max-width:760px){.speel{grid-template-columns:minmax(0,1fr)}.merkje{width:32px;height:32px;font-size:13px}}
+@media print{@page{size:A4;margin:12mm}body{background:#fff}header,footer,#invul,#uitleg,#kiezer,.acties,.melding,.geenprint,#bord .merkje,#bord .kruis{display:none!important}section{padding:0}#puzzel{border:0}.wrap{max-width:none;padding:0}
+.speel{display:block}.bordje{width:125mm;margin:0 auto 3mm;border-width:2px}.speel h2{font-size:22px;margin:0 0 4px}#intro{margin:0 0 8px;font-size:14px}#kaarten{gap:2mm;grid-template-columns:1fr 1fr}#kaarten li{padding:1.5mm 2.5mm;gap:2.5mm;border-width:1px;break-inside:avoid}#kaarten p{font-size:13.5px;margin-top:4px;line-height:1.35}.speel h3{font-size:16px;margin:3mm 0 1.5mm!important}.regeltjes{font-size:12px;line-height:1.35}.printvoet{display:block!important;font-size:12px;margin-top:3mm}
+#oplossing{display:block;break-before:page}#oplossing .bordje{margin:0}}
+.printvoet{display:none}</style>
+</head>
+<body>
+<header class="held">
+<div class="wrap top"><a class="merk" href="/nl/"><img src="/img/icoon-192.png" alt="" width="44" height="44">CLUEDOKU</a></div>
+<div class="wrap" style="display:block;padding-bottom:40px">
+<h1>Moordpuzzel met de namen van je vrienden</h1>
+<p class="lead" style="margin:0">Vul vijf voornamen in. Je krijgt een logische puzzel waarin die vijf de verdachten zijn, en precies één van hen heeft het gedaan. Los hem hier op, print hem of stuur hem door.</p>
+</div>
+</header>
+<main>
+<section id="invul"><div class="wrap">
+<noscript><p class="let">Deze pagina heeft JavaScript nodig, omdat de puzzel in je eigen browser wordt gemaakt.</p></noscript>
+<form id="formulier" autocomplete="off">
+<h2>Wie zijn de verdachten?</h2>
+<div class="velden">
+<label>Naam 1<input class="naam" type="text" maxlength="15" placeholder="Anna" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
+<label>Naam 2<input class="naam" type="text" maxlength="15" placeholder="Bram" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
+<label>Naam 3<input class="naam" type="text" maxlength="15" placeholder="Carla" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
+<label>Naam 4<input class="naam" type="text" maxlength="15" placeholder="Daan" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
+<label>Naam 5<input class="naam" type="text" maxlength="15" placeholder="Emma" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
+</div>
+<p class="klein">Alleen voornamen, hooguit 15 letters per naam. Het slachtoffer heeft een verzonnen naam.</p>
+<fieldset><legend>Welke zaak?</legend>
+<div class="zaken">
+<label><input type="radio" name="zaak" value="0" checked><span>Het landhuis: het laatste diner<small>★★☆☆☆ makkelijker</small></span></label>
+<label><input type="radio" name="zaak" value="1"><span>De camping: de bonte avond<small>★★☆☆☆ makkelijker</small></span></label>
+<label><input type="radio" name="zaak" value="2"><span>Het hotel: schaduw op de trap<small>★★☆☆☆ makkelijker</small></span></label>
+<label><input type="radio" name="zaak" value="3"><span>Het cruiseschip: de dekstoel<small>★★★☆☆ lastiger</small></span></label>
+<label><input type="radio" name="zaak" value="4"><span>De camping: de vergeten haringen<small>★★★☆☆ lastiger</small></span></label>
+<label><input type="radio" name="zaak" value="5"><span>Het restaurant: het afscheidsdiner<small>★★★☆☆ lastiger</small></span></label>
+</div></fieldset>
+<button class="knop knop--rood" type="submit">Maak de puzzel</button>
+<p class="melding" id="fout" role="alert"></p>
+</form>
+</div></section>
+<section id="puzzel" hidden><div class="wrap">
+<p class="let geenprint" id="gedeeld" hidden>Iemand heeft deze namen voor je ingevuld. Het is een spel: de puzzel bepaalt wie het deed, niet de afzender.</p>
+<div class="speel">
+<div>
+<h2 style="margin-bottom:6px"><span id="titel"></span> <span id="niveau" style="font-size:18px;white-space:nowrap"></span></h2>
+<p id="intro"></p>
+<div class="bordje" id="bord"></div>
+<p class="klein geenprint" style="margin:12px 0 0">Kies een persoon en tik op het vakje waar die was.</p>
+<div id="kiezer"></div>
+<p class="geenprint" id="nu" style="margin:12px 0 0;min-height:3em"></p>
+<p class="melding" id="uitslag" role="status"></p>
+<div class="acties"><button class="knop knop--rood" type="button" id="controleer">Controleer</button><button class="knop knop--wit" type="button" id="toonopl">Toon de oplossing</button></div>
+</div>
+<div>
+<h3>De aanwijzingen</h3>
+<ul id="kaarten"></ul>
+<h3>De regels</h3>
+<ul class="regeltjes"><li>In elke rij en elke kolom is precies één persoon.</li><li>Elke aanwijzing is waar.</li><li>De dader is de enige verdachte in dezelfde ruimte als het slachtoffer.</li><li>&quot;Naast&quot; is direct boven, onder, links of rechts, in dezelfde ruimte. &quot;Onder&quot; en &quot;boven&quot; betekenen een lagere of hogere rij, in elke kolom.</li><li>Op een vakje met ⊘ kan niemand zijn. Een stoel, bank, bed of tapijt mag wel.</li></ul>
+<p class="printvoet">Cluedoku · kvdhdevelopment.github.io</p>
+<div class="acties"><button class="knop knop--wit" type="button" id="print">Printen</button><button class="knop knop--wit" type="button" id="deel">Delen</button><button class="knop knop--wit" type="button" id="ander">Andere zaak</button><button class="knop knop--wit" type="button" id="namen">Andere namen</button></div>
+<p class="klein geenprint" style="margin:12px 0 0">Iedereen met deze link ziet deze namen. Printen kan ook zonder delen.</p>
+<p class="melding" id="deelmelding" role="status" style="overflow-wrap:anywhere"></p>
+</div>
+</div>
+<div id="oplossing" style="padding-top:28px">
+<h2>Oplossing</h2>
+<div class="bordje" id="oplbord"></div>
+<p id="dader" style="font-size:18px"></p>
+<div class="geenprint"><h3>Stap voor stap</h3><ol id="stappen"></ol></div>
+</div>
+</div></section>
+<section id="uitleg"><div class="wrap tekst">
+<h2>Wat gebeurt er met de namen?</h2>
+<p>Niets. De puzzel wordt in je eigen browser gemaakt. De namen gaan niet naar ons, dus we bewaren ze ook niet. Deel je de puzzel, dan staan ze in de link, achter het #-teken. Dat deel stuurt een browser niet naar de website.</p>
+<h2>Meer puzzels</h2>
+<p>Er zijn ook <a href="/nl/moordpuzzels-printen/">zes gratis puzzels om te printen</a> en elke maandag een <a href="/nl/weekpuzzel/">nieuwe gratis weekpuzzel</a>. In de <a href="https://play.google.com/store/apps/details?id=com.vdhd.cluedoku&amp;hl=nl&amp;referrer=utm_source%3Dnames-page%26utm_medium%3Dnl" rel="noopener">app Cluedoku voor Android</a> staan meer dan 800 zaken, offline te spelen. De eerste vijf zijn gratis, daarna elke dag één. Andere zaken open je met een advertentie of een aankoop.</p>
+<p style="font-size:15px;color:var(--zacht)"><em>Deze puzzels zijn gemaakt door onze eigen software, die controleert dat elke puzzel precies één oplossing heeft. Daarna loste een AI elke puzzel op met alleen de aanwijzingen, als tweede controle. Deze pagina is geschreven door een AI.</em></p>
+</div></section>
+</main>
+<footer><div class="wrap"><span>© Cluedoku · <a href="/nl/">Cluedoku</a> · <a href="/privacy.html">Privacy</a> · <a href="mailto:kvdhdevelopment@gmail.com">Contact</a></span></div></footer>
+<script type="application/json" id="data">{"t":{"bordAlt":"Plattegrond van {titel}: zes rijen en zes kolommen","vak":"Rij {r}, kolom {k}","leeg":"leeg","kruis":"niemand","slachtoffer":"het slachtoffer. Geen aanwijzing.","dader":"{x} heeft het gedaan: de enige verdachte bij {V}, {waar}.","vijf":"Vul alle vijf de namen in (alleen letters).","verschillend":"Gebruik vijf verschillende namen.","nogniet":"Zet eerst alle zes de mensen neer, ook het slachtoffer.","goed":"Zaak gesloten. {x} heeft het gedaan!","fout":"Nog niet goed: minstens één persoon staat verkeerd.","deeltekst":"Een moordpuzzel met onze namen. Wie heeft het gedaan?","gekopieerd":"Link gekopieerd."},"zaken":[{"titel":"Het landhuis: het laatste diner","niveau":"★★☆☆☆","intro":"Het laatste diner was voortreffelijk. Voor {V} was het ook echt het laatste.","bord":"/namen/nl-1.webp","dicht":[3,5,8,17,23,25,31,32,35],"v":["Vito","Victor","Vincent","Vince","Valentijn","Vladimir"],"kaart":{"A":"In de ruimte stond een kast.","B":"Was alleen in de eetkamer.","C":"Was in de onderste rij.","D":"Was in de bovenste rij van de ruimte.","E":"Bevond zich aan een raam."},"plek":{"A":7,"B":29,"C":30,"D":14,"E":4,"V":21},"dader":"E","waar":"in de wijnkelder","stappen":[{"titel":"{C} staat op rij 6, kolom 1","redenen":["Aanwijzing van {C}: \"Was in de onderste rij.\"","Aanwijzing van {B}: \"Was alleen in de eetkamer.\"","Door \"{B} was alleen in de eetkamer.\" kan {C} niet in de eetkamer staan.","Daarmee blijft voor {C} alleen rij 6, kolom 1 over."]},{"titel":"{E} staat op rij 1, kolom 5","redenen":["Aanwijzing van {E}: \"Bevond zich aan een raam.\"","{C} staat op rij 6, kolom 1, dus rij 6 en kolom 1 vallen af voor {E}.","Daarmee blijft voor {E} alleen rij 1, kolom 5 over."]},{"titel":"{A} staat op rij 2, kolom 2","redenen":["Aanwijzing van {A}: \"In de ruimte stond een kast.\"","Aanwijzing van {B}: \"Was alleen in de eetkamer.\"","Door \"{B} was alleen in de eetkamer.\" kan {A} niet in de eetkamer staan.","Daarmee blijft voor {A} alleen rij 2, kolom 2 over."]},{"titel":"{D} staat op rij 3, kolom 3","redenen":["Aanwijzing van {D}: \"Was in de bovenste rij van de ruimte.\"","Aanwijzing van {B}: \"Was alleen in de eetkamer.\"","Door \"{B} was alleen in de eetkamer.\" kan {D} niet in de eetkamer staan.","Daarmee blijft voor {D} alleen rij 3, kolom 3 over."]},{"titel":"{V} staat op rij 4, kolom 4","redenen":["Aanwijzing van {B}: \"Was alleen in de eetkamer.\"","Door \"{B} was alleen in de eetkamer.\" kan {V} niet in de eetkamer liggen.","Daarmee blijft voor {V} alleen rij 4, kolom 4 over."]},{"titel":"{B} staat op rij 5, kolom 6","redenen":["Aanwijzing van {B}: \"Was alleen in de eetkamer.\"","{V} staat op rij 4, kolom 4, dus rij 4 en kolom 4 vallen af voor {B}.","Daarmee blijft voor {B} alleen rij 5, kolom 6 over."]},{"titel":"{E} is de dader","redenen":["{V} ligt in de wijnkelder (rij 4, kolom 4).","{E} is de enige verdachte in de wijnkelder, dus de dader."]}]},{"titel":"De camping: de bonte avond","niveau":"★★☆☆☆","intro":"Op de bonte avond doet iedereen een act. Sommigen spelen hun rol wel erg overtuigend.","bord":"/namen/nl-2.webp","dicht":[24,30,32],"v":["Vanessa","Vera","Valerie","Veerle","Vivian","Vesna"],"kaart":{"A":"Was alleen in het sanitairgebouw.","B":"Was in de 5e rij.","C":"Bevond zich op een stoel.","D":"Bevond zich in de 5e kolom.","E":"Was in de 3e rij."},"plek":{"A":33,"B":25,"C":5,"D":10,"E":14,"V":18},"dader":"B","waar":"op de parkeerplaats","stappen":[{"titel":"{B} staat op rij 5, kolom 2","redenen":["Aanwijzing van {B}: \"Was in de 5e rij.\"","Aanwijzing van {A}: \"Was alleen in het sanitairgebouw.\"","Door \"{A} was alleen in het sanitairgebouw.\" kan {B} niet in het sanitairgebouw staan.","Daarmee blijft voor {B} alleen rij 5, kolom 2 over."]},{"titel":"{C} staat op rij 1, kolom 6","redenen":["Aanwijzing van {C}: \"Bevond zich op een stoel.\"","Aanwijzing van {A}: \"Was alleen in het sanitairgebouw.\"","Aanwijzing van {D}: \"Bevond zich in de 5e kolom.\"","Aanwijzing van {E}: \"Was in de 3e rij.\"","Door \"{A} was alleen in het sanitairgebouw.\" kan {C} niet in het sanitairgebouw staan.","Door \"{A} was alleen in het sanitairgebouw.\" kan {D} niet in het sanitairgebouw staan.","{D} staat zeker in kolom 5.","{E} staat zeker in rij 3, dus {C} kan daar niet staan.","Daarmee blijft voor {C} alleen rij 1, kolom 6 over."]},{"titel":"{D} staat op rij 2, kolom 5","redenen":["Aanwijzing van {D}: \"Bevond zich in de 5e kolom.\"","Aanwijzing van {A}: \"Was alleen in het sanitairgebouw.\"","Aanwijzing van {E}: \"Was in de 3e rij.\"","Door \"{A} was alleen in het sanitairgebouw.\" kan {D} niet in het sanitairgebouw staan.","{D} staat zeker in kolom 5.","{E} staat zeker in rij 3, dus {D} kan daar niet staan.","Daarmee blijft voor {D} alleen rij 2, kolom 5 over."]},{"titel":"{V} staat op rij 4, kolom 1","redenen":["Aanwijzing van {A}: \"Was alleen in het sanitairgebouw.\"","Aanwijzing van {E}: \"Was in de 3e rij.\"","Door \"{A} was alleen in het sanitairgebouw.\" kan {V} niet in het sanitairgebouw liggen.","{E} staat zeker in rij 3, dus {V} kan daar niet staan.","Daarmee blijft voor {V} alleen rij 4, kolom 1 over."]},{"titel":"{A} staat op rij 6, kolom 4","redenen":["Aanwijzing van {A}: \"Was alleen in het sanitairgebouw.\"","{V} staat op rij 4, kolom 1, dus rij 4 en kolom 1 vallen af voor {A}.","Daarmee blijft voor {A} alleen rij 6, kolom 4 over."]},{"titel":"{E} staat op rij 3, kolom 3","redenen":["Aanwijzing van {E}: \"Was in de 3e rij.\"","{V} staat op rij 4, kolom 1, dus rij 4 en kolom 1 vallen af voor {E}.","Daarmee blijft voor {E} alleen rij 3, kolom 3 over."]},{"titel":"{B} is de dader","redenen":["{V} ligt op de parkeerplaats (rij 4, kolom 1).","{B} is de enige verdachte op de parkeerplaats, dus de dader."]}]},{"titel":"Het hotel: schaduw op de trap","niveau":"★★☆☆☆","intro":"Een schaduw op de trap kan van iedereen zijn. Daar gaat het nou net om.","bord":"/namen/nl-3.webp","dicht":[2,9,18,23,28,29,31,35],"v":["Vera","Valerie","Veerle","Vivian","Vesna","Vanessa"],"kaart":{"A":"Was in de onderste rij.","B":"Bevond zich aan een raam.","C":"Bevond zich in de 3e rij.","D":"Bevond zich in de 3e kolom.","E":"Was de enige persoon in de lift."},"plek":{"A":30,"B":3,"C":17,"D":8,"E":22,"V":25},"dader":"A","waar":"in kamer 102","stappen":[{"titel":"{A} staat op rij 6, kolom 1","redenen":["Aanwijzing van {A}: \"Was in de onderste rij.\"","Aanwijzing van {E}: \"Was de enige persoon in de lift.\"","Door \"{E} was de enige persoon in de lift.\" kan {A} niet in de lift staan.","Daarmee blijft voor {A} alleen rij 6, kolom 1 over."]},{"titel":"{B} staat op rij 1, kolom 4","redenen":["Aanwijzing van {B}: \"Bevond zich aan een raam.\"","{A} staat op rij 6, kolom 1, dus rij 6 en kolom 1 vallen af voor {B}.","Daarmee blijft voor {B} alleen rij 1, kolom 4 over."]},{"titel":"{D} staat op rij 2, kolom 3","redenen":["Aanwijzing van {D}: \"Bevond zich in de 3e kolom.\"","Aanwijzing van {E}: \"Was de enige persoon in de lift.\"","Aanwijzing van {C}: \"Bevond zich in de 3e rij.\"","Door \"{E} was de enige persoon in de lift.\" kan {D} niet in de lift staan.","{C} staat zeker in rij 3, dus {D} kan daar niet staan.","Daarmee blijft voor {D} alleen rij 2, kolom 3 over."]},{"titel":"{E} staat op rij 4, kolom 5","redenen":["Aanwijzing van {E}: \"Was de enige persoon in de lift.\"","{D} staat op rij 2, kolom 3, dus rij 2 en kolom 3 vallen af voor {E}.","Daarmee blijft voor {E} alleen rij 4, kolom 5 over."]},{"titel":"{V} staat op rij 5, kolom 2","redenen":["Aanwijzing van {C}: \"Bevond zich in de 3e rij.\"","{C} staat zeker in rij 3, dus {V} kan daar niet staan.","Daarmee blijft voor {V} alleen rij 5, kolom 2 over."]},{"titel":"{C} staat op rij 3, kolom 6","redenen":["Aanwijzing van {C}: \"Bevond zich in de 3e rij.\"","{V} staat op rij 5, kolom 2, dus rij 5 en kolom 2 vallen af voor {C}.","Daarmee blijft voor {C} alleen rij 3, kolom 6 over."]},{"titel":"{A} is de dader","redenen":["{V} ligt in kamer 102 (rij 5, kolom 2).","{A} is de enige verdachte in kamer 102, dus de dader."]}]},{"titel":"Het cruiseschip: de dekstoel","niveau":"★★★☆☆","intro":"Een dekstoel, een dekentje en een boek. Een heerlijke middag, tot het begon te rommelen.","bord":"/namen/nl-4.webp","dicht":[3,9],"v":["Vince","Victor","Vincent","Vito","Valentijn","Vladimir"],"kaart":{"A":"Bevond zich op een stoel.","B":"Was alleen in de eetzaal. Bevond zich ergens onder {C}.","C":"Was de enige persoon in hut 14.","D":"Bevond zich in de rechterhelft. Bevond zich in de onderste rij.","E":"Was in de bovenste rij. Bevond zich in de rechterkolom van de ruimte."},"plek":{"A":22,"B":14,"C":11,"D":33,"E":1,"V":24},"dader":"D","waar":"in de bar","stappen":[{"titel":"{E} staat op rij 1, kolom 2","redenen":["Aanwijzing van {E}: \"Was in de bovenste rij. Bevond zich in de rechterkolom van de ruimte.\"","Aanwijzing van {C}: \"Was de enige persoon in hut 14.\"","Door \"{C} was de enige persoon in hut 14.\" kan {E} niet in hut 14 staan.","Daarmee blijft voor {E} alleen rij 1, kolom 2 over."]},{"titel":"{A} staat op rij 4, kolom 5","redenen":["Aanwijzing van {A}: \"Bevond zich op een stoel.\"","Aanwijzing van {D}: \"Bevond zich in de rechterhelft. Bevond zich in de onderste rij.\"","{D} staat zeker in rij 6, dus {A} kan daar niet staan.","Daarmee blijft voor {A} alleen rij 4, kolom 5 over."]},{"titel":"{D} staat op rij 6, kolom 4","redenen":["Aanwijzing van {D}: \"Bevond zich in de rechterhelft. Bevond zich in de onderste rij.\"","Aanwijzing van {C}: \"Was de enige persoon in hut 14.\"","{C} staat zeker in kolom 6, dus {D} kan daar niet staan.","Daarmee blijft voor {D} alleen rij 6, kolom 4 over."]},{"titel":"{V} staat op rij 5, kolom 1","redenen":["Aanwijzing van {B}: \"Was alleen in de eetzaal. Bevond zich ergens onder {C}.\"","Aanwijzing van {C}: \"Was de enige persoon in hut 14.\"","Door \"{B} was alleen in de eetzaal.\" kan {V} niet in de eetzaal liggen.","Door \"{C} was de enige persoon in hut 14.\" kan {V} niet in hut 14 liggen.","{B} staat zeker in kolom 3, dus {V} kan daar niet staan.","{C} staat zeker in kolom 6, dus {V} kan daar niet staan.","In rij 5 kan alleen {V} nog staan.","Daarmee blijft voor {V} alleen rij 5, kolom 1 over."]},{"titel":"{B} staat op rij 3, kolom 3","redenen":["Aanwijzing van {B}: \"Was alleen in de eetzaal. Bevond zich ergens onder {C}.\"","Aanwijzing van {C}: \"Was de enige persoon in hut 14.\"","Door \"{B} bevond zich ergens onder {C}.\" kan {B} niet op rij 2, kolom 3 staan.","Daarmee blijft voor {B} alleen rij 3, kolom 3 over."]},{"titel":"{C} staat op rij 2, kolom 6","redenen":["Aanwijzing van {C}: \"Was de enige persoon in hut 14.\"","{E} staat op rij 1, kolom 2, dus rij 1 en kolom 2 vallen af voor {C}.","Daarmee blijft voor {C} alleen rij 2, kolom 6 over."]},{"titel":"{D} is de dader","redenen":["{V} ligt in de bar (rij 5, kolom 1).","{D} is de enige verdachte in de bar, dus de dader."]}]},{"titel":"De camping: de vergeten haringen","niveau":"★★★☆☆","intro":"Zonder haringen waait een tent zo weg. Een alibi zonder bewijs ook.","bord":"/namen/nl-5.webp","dicht":[5,19,27,30],"v":["Victor","Vincent","Vince","Vito","Valentijn","Vladimir"],"kaart":{"A":"Was de enige persoon in het bos.","B":"Was in de 5e kolom.","C":"Bevond zich ergens boven {B}.","D":"Was niet in de 4e rij. Bevond zich direct naast een kist.","E":"Was de enige persoon op de parkeerplaats. Bevond zich boven {A}."},"plek":{"A":32,"B":10,"C":3,"D":13,"E":29,"V":18},"dader":"D","waar":"in tent A","stappen":[{"titel":"{D} staat op rij 3, kolom 2","redenen":["Aanwijzing van {D}: \"Was niet in de 4e rij. Bevond zich direct naast een kist.\"","Aanwijzing van {E}: \"Was de enige persoon op de parkeerplaats. Bevond zich boven {A}.\"","Door \"{E} was de enige persoon op de parkeerplaats.\" kan {D} niet op de parkeerplaats staan.","Daarmee blijft voor {D} alleen rij 3, kolom 2 over."]},{"titel":"{B} staat op rij 2, kolom 5","redenen":["Aanwijzing van {B}: \"Was in de 5e kolom.\"","Aanwijzing van {C}: \"Bevond zich ergens boven {B}.\"","Aanwijzing van {A}: \"Was de enige persoon in het bos.\"","Aanwijzing van {E}: \"Was de enige persoon op de parkeerplaats. Bevond zich boven {A}.\"","Door \"{A} was de enige persoon in het bos.\" kan {C} niet in het bos staan.","Door \"{E} was de enige persoon op de parkeerplaats.\" kan {B} niet op de parkeerplaats staan.","Door \"{E} was de enige persoon op de parkeerplaats.\" kan {C} niet op de parkeerplaats staan.","{B} staat zeker in kolom 5.","Door \"{C} bevond zich ergens boven {B}.\" vallen voor {C} alle plekken af waar dat niet kan.","{C} staat zeker in rij 1, dus {B} kan daar niet staan.","Daarmee blijft voor {B} alleen rij 2, kolom 5 over."]},{"titel":"{C} staat op rij 1, kolom 4","redenen":["Aanwijzing van {C}: \"Bevond zich ergens boven {B}.\"","Aanwijzing van {A}: \"Was de enige persoon in het bos.\"","Aanwijzing van {E}: \"Was de enige persoon op de parkeerplaats. Bevond zich boven {A}.\"","Door \"{A} was de enige persoon in het bos.\" kan {C} niet in het bos staan.","Door \"{E} was de enige persoon op de parkeerplaats.\" kan {C} niet op de parkeerplaats staan.","Door \"{C} bevond zich ergens boven {B}.\" kan {C} niet op rij 4, kolommen 1 en 3 staan.","In kolom 4 kan alleen {C} nog staan.","Daarmee blijft voor {C} alleen rij 1, kolom 4 over."]},{"titel":"{E} staat op rij 5, kolom 6","redenen":["Aanwijzing van {E}: \"Was de enige persoon op de parkeerplaats. Bevond zich boven {A}.\"","Aanwijzing van {A}: \"Was de enige persoon in het bos.\"","Door \"{A} was de enige persoon in het bos.\" kan {V} niet in het bos liggen.","Door \"{E} was de enige persoon op de parkeerplaats.\" kan {V} niet op de parkeerplaats liggen.","{V} staat zeker in rij 4, dus {E} kan daar niet staan.","Door \"{E} bevond zich boven {A}.\" kan {E} niet op rij 6, kolom 6 staan.","Daarmee blijft voor {E} alleen rij 5, kolom 6 over."]},{"titel":"{A} staat op rij 6, kolom 3","redenen":["Aanwijzing van {A}: \"Was de enige persoon in het bos.\"","{E} staat op rij 5, kolom 6, dus rij 5 en kolom 6 vallen af voor {A}.","Daarmee blijft voor {A} alleen rij 6, kolom 3 over."]},{"titel":"{V} staat op rij 4, kolom 1","redenen":["{E} staat op rij 5, kolom 6, dus rij 5 en kolom 6 vallen af voor {V}.","Daarmee blijft voor {V} alleen rij 4, kolom 1 over."]},{"titel":"{D} is de dader","redenen":["{V} ligt in tent A (rij 4, kolom 1).","{D} is de enige verdachte in tent A, dus de dader."]}]},{"titel":"Het restaurant: het afscheidsdiner","niveau":"★★★☆☆","intro":"Een afscheidsdiner voor {V}. Zo definitief was het niet bedoeld.","bord":"/namen/nl-6.webp","dicht":[1,2,3,11,20,27,31],"v":["Vince","Victor","Vincent","Vito","Valentijn","Vladimir"],"kaart":{"A":"Was in de rechterkolom van de ruimte. Was alleen in de spoelkeuken.","B":"Bevond zich onder {D}.","C":"Bevond zich in de rechterkolom. Bevond zich ergens onder {A}.","D":"Bevond zich onder {A}.","E":"Was alleen op het terras."},"plek":{"A":7,"B":24,"C":23,"D":14,"E":33,"V":4},"dader":"C","waar":"in de wijnkelder","stappen":[{"titel":"{V} staat op rij 1, kolom 5","redenen":["Aanwijzing van {A}: \"Was in de rechterkolom van de ruimte. Was alleen in de spoelkeuken.\"","Aanwijzing van {C}: \"Bevond zich in de rechterkolom. Bevond zich ergens onder {A}.\"","Aanwijzing van {E}: \"Was alleen op het terras.\"","Door \"{A} was alleen in de spoelkeuken.\" kan {V} niet in de spoelkeuken liggen.","Door \"{E} was alleen op het terras.\" kan {C} niet op het terras staan.","Door \"{E} was alleen op het terras.\" kan {V} niet op het terras liggen.","{A} staat zeker in kolom 2, dus {V} kan daar niet staan.","{C} staat zeker in kolom 6, dus {V} kan daar niet staan.","In rij 1 kan alleen {V} nog staan.","Daarmee blijft voor {V} alleen rij 1, kolom 5 over."]},{"titel":"{E} staat op rij 6, kolom 4","redenen":["Aanwijzing van {E}: \"Was alleen op het terras.\"","Aanwijzing van {C}: \"Bevond zich in de rechterkolom. Bevond zich ergens onder {A}.\"","Door \"{E} was alleen op het terras.\" kan {C} niet op het terras staan.","{C} staat zeker in kolom 6, dus {E} kan daar niet staan.","Daarmee blijft voor {E} alleen rij 6, kolom 4 over."]},{"titel":"{B} staat op rij 5, kolom 1","redenen":["Aanwijzing van {B}: \"Bevond zich onder {D}.\"","Aanwijzing van {C}: \"Bevond zich in de rechterkolom. Bevond zich ergens onder {A}.\"","Aanwijzing van {D}: \"Bevond zich onder {A}.\"","Aanwijzing van {A}: \"Was in de rechterkolom van de ruimte. Was alleen in de spoelkeuken.\"","Door \"{E} was alleen op het terras.\" kan {C} niet op het terras staan.","Door \"{E} was alleen op het terras.\" kan {D} niet op het terras staan.","{A} staat zeker in kolom 2, dus {B} kan daar niet staan.","{C} staat zeker in kolom 6, dus {B} kan daar niet staan.","Door \"{B} bevond zich onder {D}.\" kan {B} niet op kolom 3, rijen 2, 3 en 5 staan.","Daarmee blijft voor {B} alleen rij 5, kolom 1 over."]},{"titel":"{C} staat op rij 4, kolom 6","redenen":["Aanwijzing van {C}: \"Bevond zich in de rechterkolom. Bevond zich ergens onder {A}.\"","In rij 4 kan alleen {C} nog staan.","Daarmee blijft voor {C} alleen rij 4, kolom 6 over."]},{"titel":"{D} staat op rij 3, kolom 3","redenen":["Aanwijzing van {D}: \"Bevond zich onder {A}.\"","Aanwijzing van {A}: \"Was in de rechterkolom van de ruimte. Was alleen in de spoelkeuken.\"","Door \"{A} was alleen in de spoelkeuken.\" kan {D} niet in de spoelkeuken staan.","Door \"{D} bevond zich onder {A}.\" kan {D} niet op rij 2, kolom 3 staan.","Daarmee blijft voor {D} alleen rij 3, kolom 3 over."]},{"titel":"{A} staat op rij 2, kolom 2","redenen":["Aanwijzing van {A}: \"Was in de rechterkolom van de ruimte. Was alleen in de spoelkeuken.\"","{D} staat op rij 3, kolom 3, dus rij 3 en kolom 3 vallen af voor {A}.","Daarmee blijft voor {A} alleen rij 2, kolom 2 over."]},{"titel":"{C} is de dader","redenen":["{V} ligt in de wijnkelder (rij 1, kolom 5).","{C} is de enige verdachte in de wijnkelder, dus de dader."]}]}]}</script>
+<script src="/namen/namen.js"></script>
+</body>
+</html>
