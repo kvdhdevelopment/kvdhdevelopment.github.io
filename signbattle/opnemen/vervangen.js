@@ -104,8 +104,10 @@ const clipVan = (w) => clips.find((c) => c.film === w.f && c.staat !== 'hd');
 const isKlaar = (w) => stand.get(w.f) === 'klaar';
 const wachtOpBeheer = (w) => !beheerder && !w.versie && ['wacht', 'goed'].includes(mijnStatus.get(norm(w.woord)));
 const teDoen = (w) => !isKlaar(w) && stand.get(w.f) !== 'half' && !clipVan(w) && !over.has(w.f) && !wachtOpBeheer(w);
-/** Eerst wat nu nergens te zien is (oude al uit, nog geen eigen), dan de gewone volgorde. */
-const volgorde = (l = W.filter(inDeel)) => l.filter(teDoen).sort((a, b) => (stand.get(b.f) === 'uit') - (stand.get(a.f) === 'uit'));
+/** 👀 Hoe vaak het filmpje in de app bekeken is (eigenaar 2026-12-26: "zodat we de belangrijkste video's eerst kunnen opnemen"). */
+const bekeken = (w) => weergaven['f' + w.f] || 0;
+/** Eerst wat nu nergens te zien is (oude al uit, nog geen eigen), dan het meest bekeken, dan de gewone volgorde. */
+const volgorde = (l = W.filter(inDeel)) => l.filter(teDoen).sort((a, b) => (stand.get(b.f) === 'uit') - (stand.get(a.f) === 'uit') || bekeken(b) - bekeken(a));
 const duurVan = (w) => Math.max(1.5, Math.min(10, eigenDuur[w.f] ?? (w.duur + inst.tempo)));
 const seconden = (s) => String(s).replace('.', ',') + ' s';
 const tijdVoor = (l) => l.reduce((n, w) => n + w.lengte * (inst.vb || 1) + inst.aftel + duurVan(w) + 1.2, 0);
@@ -194,6 +196,7 @@ function tekenMeldingen() {
     kijk && `<div class="meld zon"><span>👀 <b>${kijk} ${kijk === 1 ? 'opname' : 'opnames'}</b> om na te kijken</span><button class="knop klein" data-m="kijk">Nakijken <kbd>N</kbd></button></div>`,
     weg_.length && `<div class="meld ${fout.length ? 'rood' : ''}"><span>${fout.length ? `❌ <b>${fout.length} nog niet verstuurd.</b> Ze staan veilig op deze laptop en gaan vanzelf opnieuw. <small>${esc(fout[0].fout)}</small>` : `⏳ ${weg_.length} aan het versturen…`}</span>${fout.length ? '<button class="knop klein" data-m="stuur">Nu proberen</button>' : ''}</div>`,
     half && `<div class="meld"><span>🎥 Bij <b>${half} ${half === 1 ? 'woord' : 'woorden'}</b> staat jullie video al voor iedereen, maar het oude filmpje ook nog.</span><button class="knop klein lagune" data-m="half">🙈 Oude uitzetten</button></div>`,
+    !hdMap && window.showDirectoryPicker && W.some(isKlaar) && `<div class="meld zon"><span>💾 Kies één keer een map op deze laptop. Daar komt van elke opname een kopie in hoge kwaliteit; die zijn nodig om de video's later klein én scherp in de app te zetten.</span><button class="knop klein" data-m="map">Kies een map</button></div>`,
     hd && `<div class="meld"><span>💾 <b>${hd}</b> ${hd === 1 ? 'kopie wacht' : 'kopieën wachten'} op de map op deze laptop.</span><button class="knop klein lagune" data-m="hd">Nu bewaren</button></div>`,
     opslag > OPSLAG_MAX * 0.6 && `<div class="meld ${opslag > OPSLAG_MAX * 0.85 ? 'rood' : 'zon'}"><span>📦 De gratis opslag is voor <b>${Math.round(opslag / OPSLAG_MAX * 100)}%</b> vol. De video's moeten verhuizen voordat hij vol is; vraag dat aan Claude.</span></div>`,
     laatsteFout && `<div class="meld rood"><span>⚠️ ${esc(laatsteFout)}</span><button class="knop wit klein" data-m="oke">Oké</button></div>`,
@@ -206,6 +209,7 @@ $('thMeld').onclick = async (e) => {
     case 'kijk': return naarNakijken();
     case 'stuur': clipsIn('uploaden').forEach((c) => { c.fout = ''; }); tekenMeldingen(); return verstuur();
     case 'oke': laatsteFout = ''; return tekenMeldingen();
+    case 'map': await $('iMap').onclick(); return tekenMeldingen();
     case 'hd': await hdToestemming(); await hdInhalen(); return tekenMeldingen();
     case 'half':
       for (const w of W.filter((x) => stand.get(x.f) === 'half')) {
@@ -220,20 +224,21 @@ function woordChip(w) {
   const c = clipVan(w), s = stand.get(w.f);
   const [kl, em] = c ? ['zon', c.staat === 'nakijken' ? '👀' : '⏳'] : s === 'open' && over.has(w.f) ? ['grijs', '⏭'] : s === 'open' && wachtOpBeheer(w) ? ['zon', '👑'] :
     s === 'open' && eigenVan(w).length ? ['', '🎥'] : CHIP[s];
-  return `<button class="wk ${kl}" data-f="${w.f}">${em ? em + ' ' : ''}${esc(w.woord)}</button>`;
+  return `<button class="wk ${kl}" data-f="${w.f}">${em ? em + ' ' : ''}${esc(w.woord)}${bekeken(w) ? `<small title="Zo vaak bekeken in de app">👀 ${nl(bekeken(w))}</small>` : ''}</button>`;
 }
 const nl = (n) => n.toLocaleString('nl');
 const themaStand = (t) => { const k = t.items.filter(isKlaar).length; return { k, n: t.items.length, over: t.items.filter(teDoen).length }; };
-const FILTERS = { doen: (w) => !isKlaar(w), klaar: isKlaar, over: (w) => over.has(w.f) && !isKlaar(w) };
+const FILTERS = { kijk: (w) => bekeken(w) > 0, doen: (w) => !isKlaar(w), klaar: isKlaar, over: (w) => over.has(w.f) && !isKlaar(w) };
 function tekenLijst() {
   const zoek = norm($('thZoek').value);
   keuzes('thFilter', filter, (v) => { filter = v; tekenLijst(); });
   const deel = W.filter(inDeel);
   document.querySelectorAll('#thFilter button').forEach((b) => { const f = FILTERS[b.dataset.v]; b.querySelector('i').textContent = nl(f ? deel.filter(f).length : deel.length); });
-  if (zoek || filter === 'klaar' || filter === 'over') {
+  if (zoek || ['klaar', 'over', 'kijk'].includes(filter)) {
     const l = (zoek ? W : deel).filter((w) => (!FILTERS[filter] || FILTERS[filter](w)) && (!zoek || norm(w.woord).includes(zoek) || w.ook.some((s) => norm(s).includes(zoek))));
+    if (filter === 'kijk') l.sort((a, b) => bekeken(b) - bekeken(a));
     if (zoek) l.sort((a, b) => (norm(b.woord) === zoek) - (norm(a.woord) === zoek) || (norm(b.woord).startsWith(zoek)) - (norm(a.woord).startsWith(zoek)));
-    $('thLijst').innerHTML = `<div class="wks">${l.slice(0, 500).map(woordChip).join('') || '<span class="klein">Niets gevonden.</span>'}</div>` +
+    $('thLijst').innerHTML = `<div class="wks">${l.slice(0, 500).map(woordChip).join('') || `<span class="klein">${filter === 'kijk' && !zoek ? 'Nog niets geteld. Zodra er in de app gebaren bekeken worden, staan ze hier.' : 'Niets gevonden.'}</span>`}</div>` +
       (l.length > 500 ? `<p class="klein">… en nog ${nl(l.length - 500)}</p>` : '');
     return;
   }
@@ -275,7 +280,7 @@ function toonWoordkaart(w) {
   kaartW = w;
   const s = stand.get(w.f), eig = eigenVan(w), v = eig.find((x) => x.iedereen) || eig.find((x) => x.eigen) || eig[0];
   $('wkTitel').textContent = w.woord;
-  $('wkInfo').innerHTML = [G[w.thema].naam, G[w.thema].kop, w.ook.length ? 'Ook wel: ' + w.ook.join(', ') : '', w.oms].filter(Boolean).map((x) => `<span class="chip">${esc(x)}</span>`).join(' ');
+  $('wkInfo').innerHTML = [G[w.thema].naam, G[w.thema].kop, bekeken(w) ? `👀 ${nl(bekeken(w))}× bekeken` : '', w.ook.length ? 'Ook wel: ' + w.ook.join(', ') : '', w.oms].filter(Boolean).map((x) => `<span class="chip">${esc(x)}</span>`).join(' ');
   $('wkOud').src = film(w.g, w.f); $('wkOudTekst').textContent = weg.has(w.f) ? '🙈 Oude filmpje (staat uit)' : 'Oude filmpje';
   $('wkEigenVak').classList.toggle('verborgen', !v);
   if (v) laadEigen(v.pad, $('wkEigen'));

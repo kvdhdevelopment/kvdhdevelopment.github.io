@@ -174,6 +174,7 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
 .wks{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.thema .wks{padding:4px 14px 14px}
 .wk{border:2px solid rgba(61,44,141,.25);background:#fff;border-radius:999px;padding:6px 13px;font-weight:800;font-size:15px;cursor:pointer}
 .wk:hover{border-color:var(--inkt)}
+.wk small{opacity:.65;font-weight:700;margin-left:5px}
 .wk.groen{background:#D6F5E4;border-color:#9FDDBB}.wk.zon{background:#FFF0B3;border-color:#E8CB62}.wk.rood{background:#FCD9DC;border-color:#EFA5AC}.wk.grijs{background:#eee;opacity:.75}
 #srOok{font:700 clamp(16px,1.6vw,24px) Nunito,sans-serif;opacity:.85}
 #srOok:empty{display:none}
@@ -270,7 +271,7 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
     <div id="thMeld"></div>
     <div class="kaart" style="margin-top:16px">
       <div class="zoekrij">
-        <div class="keus" id="thFilter"><button data-v="alles">Alles<i></i></button><button data-v="doen">Nog te doen<i></i></button><button data-v="klaar">✅ Vervangen<i></i></button><button data-v="over">⏭ Overgeslagen<i></i></button></div>
+        <div class="keus" id="thFilter"><button data-v="alles">Alles<i></i></button><button data-v="doen">Nog te doen<i></i></button><button data-v="kijk">👀 Meest bekeken<i></i></button><button data-v="klaar">✅ Vervangen<i></i></button><button data-v="over">⏭ Overgeslagen<i></i></button></div>
         <input type="text" id="thZoek" placeholder="Zoek een woord…" autocomplete="off">
       </div>
       <div id="thLijst" style="margin-top:12px"></div>
@@ -517,6 +518,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const film = (g, f) => `${BRON}/api/media/film/${f}?gloss=${g}`;
 
 let data = null;              // {app, themas, groepen, alles}
+let weergaven = {};           // {"f<filmnummer>": hoe vaak bekeken in de app}
 let verbonden = false;        // is de stand van de server binnen?
 let zoekbaar = null;          // [{woord, n, g, f, niveau}]
 let sessie = lees(OPSLAG.sessie, null);
@@ -640,6 +642,7 @@ async function haalBestaand() {
   // Geen antwoord = fout, niet "niets": anders lijkt alles nog niet vervangen en neem je het dubbel op.
   const [e, f] = await Promise.all([haalAlles('POST', '/rest/v1/rpc/spel_videos'), api('POST', '/rest/v1/rpc/verborgen_films', '{}')]);
   eigenVideos = e || []; weg = new Set((f || []).map(Number));
+  weergaven = await api('POST', '/rest/v1/rpc/weergaven', '{}').catch(() => null) || weergaven;   // supabase/16
   themasKunnen = await api('GET', '/rest/v1/videos?select=themas&limit=1').then(() => true, () => false);
   vulThemaKeus(); tekenThemas();
 }
@@ -1244,6 +1247,6 @@ document.addEventListener('keydown', (e) => {
   if (act) { e.preventDefault(); doe(act); }
 });
 </script>
-<script src="vervangen.js?v=2"></script>
+<script src="vervangen.js?v=3"></script>
 </body>
 </html>
