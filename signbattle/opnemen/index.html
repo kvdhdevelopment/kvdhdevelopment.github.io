@@ -15,6 +15,8 @@
   dan (behalve bij "🔒 privé", de standaard; eigenaar 2026-12-16) vraag_iedereen; kies je "direct voor iedereen"
   (alleen beheerders) dan ook meteen beoordeel(goed). Groepen kunnen bij elke keuze: je eigen groepen (eigenaar
   2026-12-25: leden delen zelf met hun groep, via mijn_groepen + video_toegang), een beheerder alle groepen.
+  Per woord kunnen er "ook wel"-woorden, een omschrijving en thema's bij, net als in de app, en de pagina zegt het als een woord al
+  bestaat; een beheerder kan het oude gebaar dan onzichtbaar maken (eigenaar 2026-12-26; supabase/15-onzichtbaar.sql).
 -->
 <style>
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-700-normal.woff2) format('woff2')}
@@ -112,6 +114,20 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
 .hint{text-align:center;margin-top:10px;font-weight:800;min-height:1.4em}
 .spiegel{transform:scaleX(-1)}
 .uploads{font-weight:800;font-size:13px}
+.bestaat{background:#FFF0B3;border:3px solid #E0B62A;border-radius:18px;padding:10px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.bestaat .r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800}
+.bestaat .r .n{flex:1;min-width:200px}
+.bestaat button{border:2px solid var(--inkt);background:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;cursor:pointer}
+.erbij{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.erbij{grid-template-columns:1fr}}
+.erbij h3{font-size:18px;margin-bottom:6px}
+.erbij textarea{min-height:92px}
+.ookrij{display:flex;gap:8px}.ookrij .knop{flex:none}
+.ooklijst{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ooklijst button{border:0;background:#CFF3EF;border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;cursor:pointer}
+dialog{border:3px solid var(--inkt);border-radius:22px;padding:16px;max-width:min(720px,92vw);color:var(--inkt)}
+dialog::backdrop{background:rgba(61,44,141,.6)}
+dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;display:block;margin:10px 0}
 </style>
 </head>
 <body>
@@ -255,6 +271,7 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
         <div class="uploads" id="uploads2" style="margin-top:4px"></div>
       </div>
     </div>
+    <div class="bestaat verborgen" id="bestaat"></div>
     <div class="panelen">
       <div class="paneel" id="voorPaneel">
         <video id="voorVideo" muted loop playsinline autoplay></video>
@@ -276,8 +293,29 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
     </div>
     <div class="knoppen" id="knoppen"></div>
     <div class="hint" id="hint"></div>
+    <div class="kaart erbij" id="erbij">
+      <div>
+        <h3>Ook wel <span class="klein">(mag, hoeft niet)</span></h3>
+        <div class="ookrij"><input type="text" id="ookVeld" maxlength="40" autocomplete="off" placeholder="Ander woord voor hetzelfde gebaar">
+          <button class="knop groen klein" id="ookVoeg" type="button">➕</button></div>
+        <div class="ooklijst" id="ookLijst"></div>
+      </div>
+      <div>
+        <h3>Omschrijving <span class="klein">(mag, hoeft niet)</span></h3>
+        <textarea id="omsVeld" maxlength="500" placeholder="Hoe maak je het gebaar?"></textarea>
+      </div>
+      <div id="themaDeel" class="verborgen">
+        <h3>Thema <span class="klein">(mag, hoeft niet; blijft staan voor de volgende woorden)</span></h3>
+        <div class="ookrij"><input type="text" id="thVeld" list="thLijstApp" maxlength="40" autocomplete="off" placeholder="Kies of bedenk een thema">
+          <button class="knop groen klein" id="thVoeg" type="button">➕</button></div>
+        <datalist id="thLijstApp"></datalist>
+        <div class="ooklijst" id="thLijst"></div>
+      </div>
+    </div>
   </section>
 </div>
+<dialog id="kijkVenster"><b class="titel" id="kijkTitel" style="font-size:24px"></b><video id="kijkVideo" muted loop playsinline autoplay></video>
+  <div style="text-align:center"><button class="knop" id="kijkDicht">Sluiten</button></div></dialog>
 
 <script>
 'use strict';
@@ -304,6 +342,11 @@ let zoekbaar = null;          // [{woord, n, g, f, niveau}]
 let sessie = lees(OPSLAG.sessie, null);
 let beheerder = false;
 let opgenomen = new Set();    // norm(woord) met een video (niet afgewezen)
+let eigenVideos = [];         // eigen video's die jij in de app ziet (spel_videos): [{id, woord, pad, synoniemen, eigen}]
+let weg = new Set();          // filmpjes van het Gebarencentrum die al onzichtbaar zijn (verborgen_films)
+const MAX_OOK = 10;           // zelfde grenzen als in de app en de database
+const MAX_THEMAS = 5;
+let themasKunnen = false;     // kent de database thema's al (supabase/15)?
 let rij = lees(OPSLAG.rij, { items: [], pos: 0 });
 let groepen = [];             // [{id, naam, leden}]: groepen waar je lid van bent (beheerder: alle)
 let inst = Object.assign({ groepen: [], zicht: 'prive', duur: 4, aftel: 3, auto: false, niveau: 'Beginner', spiegel: true, camera: '' }, lees(OPSLAG.inst, {}));
@@ -392,6 +435,7 @@ async function verder() {
       beheerder ? ((await api('POST', '/rest/v1/rpc/app_beheer_overzicht', '{}')) || {}).groepen || [] : []) || [];
     const v = await api('GET', '/rest/v1/videos?select=woord,status');
     opgenomen = new Set(v.filter((x) => x.status !== 'afgewezen').map((x) => norm(x.woord)));
+    await haalBestaand();
   } catch (err) {
     if (/401|JWT|refresh/i.test(err.message)) { localStorage.removeItem(OPSLAG.sessie); sessie = null; return verder(); }
     $('wie').textContent += ' · ⚠️ ' + err.message;
@@ -402,10 +446,136 @@ async function verder() {
     zoekbaar = data.app.map((a) => ({ woord: a[0], g: a[1], f: a[2], niveau: a[3] }))
       .concat(data.alles.map((a) => ({ woord: a[0], g: a[1], f: a[2], niveau: null })));
     zoekbaar.forEach((z) => { z.n = norm(z.woord); });
-    vulThemas();
+    vulThemas(); vulThemaKeus();
   }
   tekenInstellingen(); tekenApp(); tekenRij();
 }
+
+// ---------------------------------------------------------------- bestaat dit woord al? (eigenaar 2026-12-26)
+async function haalBestaand() {
+  // Nog zonder supabase/15 bestaat verborgen_films niet: dan is er gewoon niets onzichtbaar.
+  const [e, f] = await Promise.all([api('POST', '/rest/v1/rpc/spel_videos', '{}').catch(() => []),
+    api('POST', '/rest/v1/rpc/verborgen_films', '{}').catch(() => [])]);
+  eigenVideos = e || []; weg = new Set((f || []).map(Number));
+  themasKunnen = await api('GET', '/rest/v1/videos?select=themas&limit=1').then(() => true, () => false);
+  vulThemaKeus(); tekenThemas();
+}
+/** Alles met precies dit woord dat nu in de app te zien is: eigen video's (ook als "ook wel") en het Gebarencentrum. */
+function bestaand(woord) {
+  const n = norm(woord);
+  const eigen = eigenVideos.filter((v) => norm(v.woord) === n || (v.synoniemen || []).some((s) => norm(s) === n));
+  const gezien = new Set();
+  const centrum = (zoekbaar || []).filter((z) => z.n === n && !weg.has(z.f) && !gezien.has(z.f) && gezien.add(z.f));
+  return { eigen, centrum };
+}
+let nuBestaand = { eigen: [], centrum: [] };
+function tekenBestaat() {
+  const w = huidig(), vak = $('bestaat');
+  nuBestaand = w && staat !== 'einde' ? bestaand(w.woord) : { eigen: [], centrum: [] };
+  const { eigen, centrum } = nuBestaand;
+  vak.classList.toggle('verborgen', !eigen.length && !centrum.length);
+  if (!eigen.length && !centrum.length) { vak.innerHTML = ''; return; }
+  const rij = (soort, i, naam) => `<div class="r"><span class="n">${naam}</span><button data-kijk="${soort}${i}">▶ Bekijk</button>` +
+    (beheerder ? `<button data-verberg="${soort}${i}">🙈 Oude gebaar weghalen</button>` : '') + '</div>';
+  vak.innerHTML = `<b style="font-size:17px">👀 “${esc(w.woord)}” bestaat al in de app</b>` +
+    eigen.slice(0, 4).map((v, i) => rij('e', i, v.eigen ? '🎥 Jouw eigen video' : '🎥 Eigen video van iemand anders')).join('') +
+    centrum.slice(0, 4).map((z, i) => rij('c', i, '🎬 Gebaar van het Gebarencentrum' + (centrum.length > 1 ? ` (${i + 1})` : ''))).join('') +
+    '<span class="klein">Jouw video komt erbij.</span>';
+}
+$('bestaat').onclick = async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const s = b.dataset.kijk || b.dataset.verberg, i = +s.slice(1), v = s[0] === 'e' ? nuBestaand.eigen[i] : null, z = v ? null : nuBestaand.centrum[i];
+  b.blur();
+  if (b.dataset.kijk) return kijk(v ? v.woord : z.woord, v ? null : film(z.g, z.f), v && v.pad);
+  const naam = v ? v.woord : z.woord;
+  const nogNiet = inst.zicht !== 'iedereen' || !beheerder;
+  if (!confirm(`🙈 Het oude gebaar “${naam}” uit de app halen?\n\nNiemand ziet dit filmpje dan nog. Er wordt niets gewist: terugzetten kan altijd in de app bij 🛠️ Beheer › 🙈 Onzichtbaar.` +
+    (nogNiet ? '\n\nLet op: je nieuwe video staat nu niet op “Direct voor iedereen”. Tot hij voor iedereen is, zien anderen dit woord misschien niet.' : ''))) return;
+  b.disabled = true;
+  try {
+    await api('POST', '/rest/v1/rpc/app_beheer_verberg', JSON.stringify(v ? { video_id: v.id, naam } : { film_id: z.f, gloss_id: z.g, naam }));
+    if (v) eigenVideos = eigenVideos.filter((x) => x.id !== v.id); else weg.add(z.f);
+    tekenBestaat();
+    $('hint').textContent = `🙈 Het oude gebaar “${naam}” is uit de app.`;
+  } catch (err) {
+    b.disabled = false;
+    alert(/^404/.test(err.message) ? 'Dit kan nog niet: de database moet eerst bijgewerkt worden (supabase/15-onzichtbaar.sql).' : 'Dat lukte niet: ' + err.message);
+  }
+};
+let kijkUrl = null;
+/** Oud gebaar bekijken: van het Gebarencentrum rechtstreeks, een eigen video met je eigen inlog. */
+async function kijk(woord, src, pad) {
+  $('kijkTitel').textContent = woord; $('kijkVideo').removeAttribute('src');
+  $('kijkVenster').showModal();
+  try {
+    if (pad) {
+      const r = await fetch(`${SB}/storage/v1/object/authenticated/videos/${pad}`, { headers: { apikey: SLEUTEL, Authorization: 'Bearer ' + await token() } });
+      if (!r.ok) throw new Error(String(r.status));
+      src = kijkUrl = URL.createObjectURL(await r.blob());
+    }
+    $('kijkVideo').src = src; $('kijkVideo').play().catch(() => {});
+  } catch (e) { $('kijkTitel').textContent = 'Deze video kon niet geladen worden.'; }
+}
+$('kijkDicht').onclick = () => $('kijkVenster').close();
+$('kijkVenster').onclose = () => { $('kijkVideo').removeAttribute('src'); $('kijkVideo').load(); if (kijkUrl) URL.revokeObjectURL(kijkUrl); kijkUrl = null; };
+
+// ---------------------------------------------------------------- ook wel + omschrijving, per woord (net als in de app)
+function tekenErbij() {
+  const w = huidig();
+  $('erbij').classList.toggle('verborgen', staat === 'einde' || !w);
+  if (!w) return;
+  $('ookVeld').value = ''; $('omsVeld').value = w.oms || '';
+  tekenOok(); tekenThemas();
+}
+function tekenOok() {
+  const ook = huidig().ook || [];
+  $('ookLijst').innerHTML = ook.map((s, i) => `<button data-ook="${i}" title="Weghalen">${esc(s)} ✖</button>`).join('');
+  $('ookVeld').disabled = $('ookVoeg').disabled = ook.length >= MAX_OOK;
+  $('ookVeld').placeholder = ook.length >= MAX_OOK ? `Maximaal ${MAX_OOK} woorden` : ook.length ? 'Nog een woord' : 'Ander woord voor hetzelfde gebaar';
+}
+function voegOok() {
+  const w = huidig(), s = $('ookVeld').value.trim().slice(0, 40);
+  $('ookVeld').value = '';
+  if (!w || !s) return;
+  w.ook = w.ook || [];
+  if (w.ook.length < MAX_OOK && norm(s) !== norm(w.woord) && !w.ook.some((x) => norm(x) === norm(s))) w.ook.push(s);
+  bewaarRij(); tekenOok();
+}
+$('ookVoeg').onclick = () => { voegOok(); $('ookVeld').focus(); };
+$('ookVeld').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); voegOok(); } else if (e.key === 'Escape') e.target.blur(); };
+$('ookLijst').onclick = (e) => { const b = e.target.closest('[data-ook]'); if (b) { huidig().ook.splice(+b.dataset.ook, 1); bewaarRij(); tekenOok(); } };
+$('omsVeld').oninput = () => { const w = huidig(); if (w) { w.oms = $('omsVeld').value.slice(0, 500); bewaarRij(); } };
+$('omsVeld').onkeydown = (e) => { if (e.key === 'Escape') e.target.blur(); };
+
+// ---------------------------------------------------------------- 🏷️ thema's (eigenaar 2026-12-26), net als in de app
+// Alleen de naam wordt bewaard: "🐶 Dieren 2" → "Dieren". Wat je bij een woord kiest, blijft staan voor de volgende.
+const themaNaam = (s) => s.replace(/^\P{L}+\s/u, '').replace(/\s+\d+$/, '').trim();
+const themasVan = (w) => w.th || inst.themas || [];
+function vulThemaKeus() {
+  const namen = new Map();
+  for (const v of eigenVideos) for (const s of v.themas || []) namen.set(norm(s), s);
+  for (const s of (data ? data.themas : [])) { const n = themaNaam(s.naam); if (!namen.has(norm(n))) namen.set(norm(n), n); }
+  $('thLijstApp').innerHTML = [...namen.values()].map((n) => `<option value="${esc(n)}">`).join('');
+}
+function tekenThemas() {
+  $('themaDeel').classList.toggle('verborgen', !themasKunnen);
+  const w = huidig(); if (!w) return;
+  const l = themasVan(w);
+  $('thLijst').innerHTML = l.map((s, i) => `<button data-th="${i}" title="Weghalen">${esc(s)} ✖</button>`).join('');
+  $('thVeld').value = ''; $('thVeld').disabled = $('thVoeg').disabled = l.length >= MAX_THEMAS;
+  $('thVeld').placeholder = l.length >= MAX_THEMAS ? `Maximaal ${MAX_THEMAS} thema's` : l.length ? 'Nog een thema' : 'Kies of bedenk een thema';
+}
+function zetThemas(l) { const w = huidig(); if (!w) return; w.th = l; inst.themas = l; bewaar(OPSLAG.inst, inst); bewaarRij(); tekenThemas(); }
+function voegThema() {
+  const w = huidig(), s = $('thVeld').value.trim().replace(/\s+/g, ' ').slice(0, 40);
+  $('thVeld').value = '';
+  if (!w || !s) return;
+  const l = themasVan(w);
+  if (l.length < MAX_THEMAS && !l.some((x) => norm(x) === norm(s))) zetThemas([...l, s]);
+}
+$('thVoeg').onclick = () => { voegThema(); $('thVeld').focus(); };
+$('thVeld').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); voegThema(); } else if (e.key === 'Escape') e.target.blur(); };
+$('thLijst').onclick = (e) => { const b = e.target.closest('[data-th]'); if (b) zetThemas(themasVan(huidig()).filter((_, i) => i !== +b.dataset.th)); };
 
 // ---------------------------------------------------------------- 3. wachtrij maken
 document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => {
@@ -498,20 +668,25 @@ $('plakVoeg').onclick = () => {
   $('plakVeld').value = '';
 };
 $('eigenVoeg').onclick = () => {
-  const n = voegToe(regels($('eigenVeld').value).map((w) => ({ woord: w, v: [], niveau: inst.niveau })));
-  $('eigenUitslag').textContent = `✅ ${n} in de wachtrij gezet`;
+  const lijst = regels($('eigenVeld').value), al = lijst.filter(bestaatAl);
+  const n = voegToe(lijst.map((w) => ({ woord: w, v: [], niveau: inst.niveau })));
+  $('eigenUitslag').textContent = `✅ ${n} in de wachtrij gezet` + (al.length ? ` · 👀 ${al.length === 1 ? `“${al[0]}” bestaat al` : al.length + ' bestaan al'}` : '');
   $('eigenVeld').value = '';
 };
 
 // wachtrij
 const STATUS = { open: '', bezig: '<span class="chip zon">⏳ uploaden</span>', klaar: '<span class="chip groen">✅ opgenomen</span>',
   over: '<span class="chip">⏭️ overgeslagen</span>', fout: '<span class="chip rood">❌ mislukt</span>' };
+const bestaatAl = (woord) => { const b = bestaand(woord); return b.eigen.length + b.centrum.length > 0; };
+/** In de wachtrij: een eigen woord dat al bestaat, of een woord waar al een eigen video van is. */
+const alChip = (it) => it.status !== 'open' ? '' : !it.v.length ? (bestaatAl(it.woord) ? '<span class="chip zon">👀 bestaat al</span>' : '')
+  : bestaand(it.woord).eigen.length ? '<span class="chip zon">👀 al een eigen video</span>' : '';
 function tekenRij() {
   const open = rij.items.filter((i) => i.status === 'open').length;
   $('rijAantal').textContent = `${open} te doen · ${rij.items.length} totaal`;
   $('rijLijst').innerHTML = rij.items.map((it, i) =>
     `<div class="item klikbaar${i === rij.pos ? ' nu' : ''}" data-i="${i}" title="Begin bij dit woord"><span class="klein" style="width:28px">${i + 1}</span>` +
-    `<span class="w">${esc(it.woord)} ${it.v.length ? '' : '<span class="chip">✍️ eigen</span>'}${it.v.length > 1 ? `<span class="chip">${it.v.length} gebaren</span>` : ''}</span>` +
+    `<span class="w">${esc(it.woord)} ${it.v.length ? '' : '<span class="chip">✍️ eigen</span>'}${it.v.length > 1 ? `<span class="chip">${it.v.length} gebaren</span>` : ''}</span>` + alChip(it) +
     `${STATUS[it.status]}${it.status === 'fout' && it.blob ? `<button data-opnieuw="${i}" title="Opnieuw uploaden">🔁</button>` : ''}` +
     `<span class="chip">${NIVEAU_EMOJI[it.niveau]}</span><button data-weg="${i}" title="Weghalen">✖</button></div>`).join('') ||
     '<div class="item klein">Nog leeg. Voeg links woorden toe.</div>';
@@ -588,13 +763,14 @@ function tekenUploads() {
   $('uploads1').textContent = t; $('uploads2').textContent = t;
 }
 function upload(it) {
+  it.th = themasKunnen ? [...themasVan(it)] : [];
   uploadKetting = uploadKetting.then(async () => {
     const id = crypto.randomUUID();
     const pad = `${sessie.user.id}/${id}.mp4`;
     try {
       await api('POST', `/storage/v1/object/videos/${pad}`, it.blob, 'video/mp4');
       try {
-        await api('POST', '/rest/v1/videos', JSON.stringify({ id, woord: it.woord, pad, synoniemen: [], omschrijving: null, niveau: it.niveau }),
+        await api('POST', '/rest/v1/videos', JSON.stringify(Object.assign({ id, woord: it.woord, pad, synoniemen: it.ook || [], omschrijving: (it.oms || '').trim() || null, niveau: it.niveau }, it.th.length ? { themas: it.th } : {})),
           'application/json', { Prefer: 'return=minimal' });
       } catch (e) { api('DELETE', `/storage/v1/object/videos/${pad}`).catch(() => {}); throw e; }
       if (it.zicht !== 'prive') await api('POST', '/rest/v1/rpc/vraag_iedereen', JSON.stringify({ v: id }));
@@ -604,6 +780,8 @@ function upload(it) {
         else await api('POST', '/rest/v1/video_toegang', JSON.stringify({ video: id, groep: g }), 'application/json', { Prefer: 'return=minimal' });
       }
       it.status = 'klaar'; delete it.blob; opgenomen.add(norm(it.woord));
+      eigenVideos.push({ id, woord: it.woord, pad, synoniemen: it.ook || [], themas: it.th, eigen: true });
+      vulThemaKeus();
     } catch (e) {
       it.status = 'fout'; it.fout = e.message; console.error(e);
     }
@@ -693,6 +871,7 @@ function toonWoord() {
   $('variant').textContent = `🔀 Gebaar ${(w.vi || 0) + 1}/${w.v.length}`;
   toonCamera();
   tekenOpname();
+  tekenBestaat(); tekenErbij();
 }
 function tekenOpname() {
   const w = huidig();
@@ -801,6 +980,7 @@ function annuleer() {
 }
 function goed() {
   const w = huidig();
+  voegOok(); voegThema(); // nog niet op ➕ getikt? Toch meenemen.
   w.blob = opnameBlob; w.zicht = inst.zicht === 'prive' ? 'prive' : inst.zicht === 'iedereen' && beheerder ? 'iedereen' : 'wacht'; w.status = 'bezig';
   w.groepen = inst.groepen.filter((id) => groepen.some((g) => g.id === id));
   opnameBlob = null; piep(1320, 90);
@@ -821,7 +1001,7 @@ function einde() {
   $('voorVideo').removeAttribute('src'); $('voorVideo').classList.add('verborgen');
   $('voorEigen').classList.remove('verborgen'); $('voorEigenWoord').textContent = 'Alles uit de wachtrij gedaan';
   $('variant').classList.add('verborgen'); $('slomo').classList.add('verborgen'); $('voorLabel').classList.add('verborgen');
-  tekenOpname();
+  tekenOpname(); tekenBestaat(); tekenErbij();
 }
 function doe(act) {
   const w = huidig();
@@ -843,7 +1023,7 @@ function doe(act) {
   }
 }
 document.addEventListener('keydown', (e) => {
-  if ($('opname').classList.contains('verborgen') || e.target.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($('opname').classList.contains('verborgen') || $('kijkVenster').open || e.target.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
   const act = {
     ' ': { klaar: 'opnemen', opname: 'stop' }[staat],

@@ -144,6 +144,12 @@ input.getal{width:110px}
 .cirkel .loep{left:2%}
 .cirkel .slomo{right:2%;background:#fff;border-color:var(--zon)}
 .cirkel .slomo.aan{background:var(--groen)}
+/* 🔍 Tijdens de beurt groter, met de woorden eronder (eigenaar 2026-12-26: geen volledig scherm tijdens een potje) */
+.cirkel.breed{width:100%;max-width:min(100%,66vh);aspect-ratio:3/2}
+.cirkel.breed svg{display:none}
+.cirkel.breed .rond{inset:0;border-radius:24px}
+.cirkel.breed .badge{top:10px;right:10px;width:64px}
+.cirkel.breed .rk{width:52px;bottom:10px}.cirkel.breed .loep{left:10px}.cirkel.breed .slomo{right:10px}
 .woorden{display:grid;grid-template-columns:1fr;gap:10px}
 .woorden.twee{grid-template-columns:1fr 1fr}
 .woord{border:3px solid #8f7fcf;background:#fff;border-radius:99px;padding:12px 14px;font:900 21px Nunito,sans-serif;cursor:pointer;text-align:center;line-height:1.15;min-height:54px}
@@ -226,8 +232,8 @@ let scherm = 'start';
 
 const G = {
   teams: lees('sb-teams', null) || [nieuwTeam(0), nieuwTeam(1)],
-  opties: Object.assign({ seconden: 30, woorden: 5, vorm: 'GEBAAR', bord: 'scherm', allesGoed: false, liplezen: false, verbergen: false }, lees('sb-opties', {})),
-  beurt: 0, punten: [], plekken: [], over: [], iedereen: [], overslaan: [], reeksen: [], zetten: [], zetNr: 0, beurtNr: 0, spelUit: false, bordInSpel: false,
+  opties: Object.assign({ seconden: 30, woorden: 5, vorm: 'GEBAAR', bord: 'scherm', allesGoed: false, liplezen: false, verbergen: false, speciaal: true }, lees('sb-opties', {})),
+  beurt: 0, punten: [], plekken: [], over: [], iedereen: [], overslaan: [], reeksen: [], zetten: [], zetNr: 0, beurtNr: 0, spelUit: false, bordInSpel: false, winnaars: [],
   woorden: [], gekozen: -1, goed: new Set(), toe: {}, tonen: new Set(), beurtEinde: 0, beurtMs: 0,
 };
 let stapels = {};
@@ -276,7 +282,7 @@ function startSpel() {
   G.iedereen = Array(n).fill(false);
   G.overslaan = Array(n).fill(false);
   G.over = Array(n).fill(null);
-  G.zetten = []; G.spelUit = false;
+  G.zetten = []; G.spelUit = false; G.winnaars = [];
   bewaarTeams();
   nieuweWoorden();
   wakker();
@@ -310,29 +316,31 @@ function wijzigBeurtTeam(veld, waarde) {
 const opFinish = (p) => p[0] === 'h' && p[1] === FINISH;
 const gelijk = (a, b) => a[0] === b[0] && a[1] === b[1];
 const stap = (n) => (n === 1 ? 'stap' : 'stappen');
-function volgende(p, isStart) {
+function volgende(p, isStart, speciaal = true) {
+  if (!speciaal) return ['h', Math.min(p[1] + 1, FINISH)];
   if (p[0] === 'h' && p[1] === PLOP && isStart) return ['b', 1];
   if (p[0] === 'h' && p[1] === DUIZELIG && isStart) return ['l', 1];
   if (p[0] === 'b') return p[1] < BORD.buis.length ? ['b', p[1] + 1] : ['h', 31];
   if (p[0] === 'l') return p[1] < BORD.lus.length ? ['l', p[1] + 1] : ['h', 41];
   return ['h', Math.min(p[1] + 1, FINISH)];
 }
-function zet(team, van, stappen) {
+/** [speciaal] = false: alle vakjes zijn gewone vakjes (eigenaar 2026-12-26); alleen de finish telt. */
+function zet(team, van, stappen, speciaal = true) {
   if (stappen <= 0 || opFinish(van)) {
     return { team, van, pad: [], sprong: null, melding: null, over: opFinish(van) && stappen > 0 ? stappen : null, iedereen: false, overslaan: false };
   }
   const pad = [];
   let p = van, rest = stappen, venster = false, over = null;
   while (rest > 0) {
-    p = volgende(p, pad.length === 0);
+    p = volgende(p, pad.length === 0, speciaal);
     pad.push(p);
     rest--;
     if (opFinish(p)) { over = rest; rest = 0; }
-    else if (p[0] === 'h' && p[1] === VENSTER) { venster = rest > 0; rest = 0; }
+    else if (speciaal && p[0] === 'h' && p[1] === VENSTER) { venster = rest > 0; rest = 0; }
   }
   if (over !== null) return { team, van, pad, sprong: null, melding: `🧠 GOT IT! De finish! ${over > 0 ? over + ' ' + stap(over) + ' over.' : 'Precies!'}`, over, iedereen: false };
   let sprong = null, iedereen = false, overslaan = false, melding = null;
-  if (p[0] === 'h') {
+  if (speciaal && p[0] === 'h') {
     switch (p[1]) {
       case 4: sprong = ['h', 7]; melding = '📡 Schotelantenne! Je oorschelp vangt het geluid op: door naar 7.'; break;
       case 18: sprong = ['h', 15]; melding = '🟤 Oorsmeer! Glibber 3 vakjes terug naar 15.'; break;
@@ -373,7 +381,7 @@ function verwerkBeurt(gegeven) {
     const volgorde = [G.beurt, ...G.teams.map((_, i) => i).filter((i) => i !== G.beurt)];
     for (const i of volgorde) {
       if (!(stappen[i] > 0)) continue;
-      const z = zet(i, G.plekken[i], stappen[i]);
+      const z = zet(i, G.plekken[i], stappen[i], G.opties.speciaal !== false);
       G.plekken[i] = naarPlek(z);
       if (z.over !== null) G.over[i] = (G.over[i] || 0) + z.over;
       if (z.iedereen) G.iedereen[i] = true;
@@ -411,15 +419,36 @@ function volgendTeamMet(stappen) {
     naar('klaar');
   }
 }
-/** 📢 Herrie met het bord op tafel: dit team slaat zijn beurt over. */
+/** ⏭ Bord op tafel: dit team slaat zijn beurt over (📢 Herrie, of een eigen regel). */
 function slaOver() {
-  if (!confirm(`📢 ${huidig().naam} slaat over?\nSta je op Herrie (vak 43)? Dan is het volgende team aan de beurt.`)) return;
+  if (!confirm(`${huidig().naam} slaat over? Dan is het volgende team aan de beurt.`)) return;
   G.goed.clear(); G.toe = {};
   volgendTeamMet(G.teams.map(() => 0));
 }
 /** 📋 Zo spelen we (eigenaar 2026-12-13): eerst de regels, dan spelen. */
 function toonRegels() { naar('regels'); }
 function naBord() { naar(G.spelUit ? 'eind' : 'klaar'); }
+/**
+ * 🏁 Bord op tafel (eigenaar 2026-12-26): de app houdt niet bij waar iedereen staat, dus jullie zeggen zelf wanneer het
+ * klaar is en wie er won (meer dan één mag: gelijkspel).
+ */
+function vraagWinnaar() {
+  const l = $('laag');
+  l.className = '';
+  l.innerHTML = `<div class="dialoog" onclick="event.stopPropagation()">
+    <h2 style="font-size:26px">🏆 Wie heeft er gewonnen?</h2>
+    <div class="zacht" style="margin-bottom:12px">Tik op het team. Gelijkspel? Tik er meer aan.</div>
+    ${G.teams.map((t, i) => { const aan = G.winnaars.includes(i); return `<button class="knop klein" style="background:${aan ? UI[t.kleur] : '#fff'};color:${aan ? '#fff' : 'var(--inkt)'};border:3px solid ${UI[t.kleur]};margin-bottom:10px"
+      onclick="G.winnaars=G.winnaars.includes(${i})?G.winnaars.filter(x=>x!==${i}):[...G.winnaars,${i}];vraagWinnaar()">${aan ? '👑 ' : ''}${esc(t.naam)}</button>`; }).join('')}
+    <button class="knop" style="background:var(--mandarijn);margin-top:6px" ${G.winnaars.length ? '' : 'disabled'} onclick="sluitLaag();naarEindstand()">🎉 Naar de uitslag</button>
+    <div style="text-align:center;margin-top:8px"><button class="link" onclick="G.winnaars=[];sluitLaag()">Toch doorspelen</button>
+      <button class="link" onclick="sluitLaag();naarStart()">Stoppen zonder winnaar</button></div></div>`;
+  l.onclick = (e) => { if (e.target === l) { G.winnaars = []; sluitLaag(); } };
+}
+function stopSpel() {
+  if (!G.bordInSpel && SM.rol !== 'speler') { vraagWinnaar(); return; }
+  if (confirm('Spel stoppen?')) naarEindstand();
+}
 function naarEindstand() {
   stopTimer();
   if (SM.rol === 'speler') { stuur('afgebroken', { beurtNr: SM.gespeeld }); pauzeer(); naar('samen'); return; }
@@ -443,7 +472,15 @@ const C = {
 };
 $('opslag').appendChild(CIRKEL);
 C.slomo.onclick = () => { traag = !traag; C.slomo.classList.toggle('aan', traag); films.forEach((v) => { v.playbackRate = traag ? 0.5 : 1; }); };
-C.loep.onclick = () => { if (G.gekozen >= 0 && !afgedekt(G.gekozen)) toonGroot(G.gekozen); };
+let breed = false;
+function zetBreed(aan) {
+  breed = aan; CIRKEL.classList.toggle('breed', aan);
+  C.loep.textContent = aan ? '✖' : '🔍'; C.loep.title = aan ? 'Kleiner' : 'Vergroten';
+}
+C.loep.onclick = () => {
+  if (G.gekozen < 0 || afgedekt(G.gekozen)) return;
+  if (scherm === 'spelen' || breed) { zetBreed(!breed); tekenWoorden(); } else toonGroot(G.gekozen);
+};
 C.dek.onclick = () => { G.tonen.add(G.gekozen); toonFilm(); };
 CIRKEL.querySelector('.rond').onclick = (e) => { if (e.target.tagName === 'VIDEO') C.loep.onclick(); };
 
@@ -539,6 +576,7 @@ function startBeurt() {
   const sec = secondenVan(huidig());
   G.beurtMs = sec * 1000;
   G.beurtEinde = Date.now() + G.beurtMs;
+  zetBreed(false);
   naar('spelen');
   if (G.woorden.length) kiesWoord(0);
   speel('start');
@@ -560,6 +598,7 @@ function tijdOm() {
   speel('eind');
   try { navigator.vibrate?.([300, 120, 300]); } catch (e) {}
   pauzeer();
+  zetBreed(false);
   G.gekozen = -1;
   naar('tijdom');
 }
@@ -701,6 +740,15 @@ function sluitLaag() {
   l.querySelectorAll('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); });
   l.className = 'verborgen'; l.innerHTML = ''; grootBord = null; grootIndex = -1;
   if (scherm === 'klaar') render();
+}
+/** 🙈 Gebaren die een beheerder onzichtbaar maakte (eigenaar 2026-12-26) komen niet meer langs. */
+async function haalVerborgen() {
+  try {
+    const r = await fetch('https://fixrvcxdpatjbambcpnw.supabase.co/rest/v1/rpc/verborgen_films', { method: 'POST',
+      headers: { apikey: SLEUTEL, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout?.(4000) });
+    const weg = r.ok ? new Set(await r.json()) : new Set();
+    if (weg.size) for (const n in WOORDEN) WOORDEN[n] = WOORDEN[n].filter((w) => !weg.has(w[2]));
+  } catch (e) {} // geen antwoord: gewoon alles
 }
 function toonGroot(i) {
   grootIndex = i;
@@ -870,8 +918,8 @@ function tekenTeams() {
           anders((t) => (t.allesGoed != null && t.allesGoed !== !!o.allesGoed ? (t.allesGoed ? 'aan' : 'uit') : null)))}
         ${tegel('👄 Liplezen', `<div class="twee">${knop('Mag niet', !o.liplezen, zet('liplezen', false))}${knop('Mag', !!o.liplezen, zet('liplezen', true))}</div><div class="zacht">${o.liplezen ? 'Het woord met je mond vormen mag, zonder geluid.' : 'Het woord niet met je mond vormen.'}</div>`)}
       </div>
-      <div class="kaart anders" style="display:block;cursor:default"><div class="rij"><div style="font-size:26px">🎯</div><div style="flex:1"><b style="font-size:18px">Eén team anders?</b>
-        <div class="zacht" style="opacity:.85">Bv. kinderen meer tijd. Tik op het team; dat wint dan voor dat team.</div></div></div>
+      <div class="kaart anders" style="display:block;cursor:default"><div class="rij"><div style="font-size:26px">🎯</div><div style="flex:1"><b style="font-size:18px">Andere regels voor één team?</b>
+        <div class="zacht" style="opacity:.85">Bijvoorbeeld meer tijd voor de kinderen. Tik op een team en kies wat er voor hen anders is.</div></div></div>
         <div class="twee" style="margin-top:10px">${G.teams.map((t, j) => `<button class="kk" style="background:#fff;border:2px solid ${UI[t.kleur]}" onclick="uitzVel(${j})"><i class="bolletje" style="background:${UI[t.kleur]}"></i> ${esc(t.naam)}${eigenRegels(t) ? ' 🎯' : ''}</button>`).join('')}</div></div>`;
   } else {
     const o = G.opties;
@@ -881,12 +929,15 @@ function tekenTeams() {
       ? `<div style="font-weight:800;margin-bottom:10px">📺 Jullie spelen samen: het bord staat op het andere scherm.</div>${samenKaart()}
          <button class="knop wit klein" onclick="kiesBord('tafel')">✖ Stop samen spelen</button>`
       : `<div class="kaart" style="padding:4px 0;box-shadow:0 5px 0 var(--inkt);margin-bottom:16px">
-          ${optie('tafel', '🖨️', 'Op tafel', 'Geprint bord met eigen pionnen')}
+          ${optie('tafel', '🖨️', 'Op tafel', 'Geprint bord met eigen pionnen. Jullie houden zelf bij wie waar staat')}
           ${o.bord === 'tafel' ? `<a class="nogeen" href="../bord/" target="_blank" rel="noopener"><span style="flex:1">Nog geen bord? Print het (4× A4 of 2× A3) of laat het drukken (A2).</span><b>Open ↗</b></a>` : ''}
           <div style="height:2px;background:#E8DFF5;margin:0 16px"></div>
-          ${optie('scherm', '📱', 'Op dit scherm', 'Dit scherm houdt het oor bij: pionnen, speciale vakjes en de finish')}</div>
+          ${optie('scherm', '📱', 'Op dit scherm', 'Dit scherm houdt het oor bij: de pionnen lopen vanzelf')}</div>
         <div class="zacht" style="text-align:center;font-weight:800;margin-bottom:10px">Met meer schermen spelen? Een tablet of tv als bord, een eigen telefoon per team, of op afstand.</div>
-        <button class="knop" style="background:var(--lagune)" onclick="kiesBord('ander')">🌐 Samen spelen</button>`);
+        <button class="knop" style="background:var(--lagune)" onclick="kiesBord('ander')">🌐 Samen spelen</button>`) + `
+        <div class="kaart" style="margin-top:14px"><b style="font-size:18px">✨ Speciale vakjes</b>
+          <div class="twee" style="margin-top:8px">${[[true, 'Aan'], [false, 'Uit']].map(([w, t]) => `<button class="kk${(o.speciaal !== false) === w ? ' aan' : ''}" onclick="G.opties.speciaal=${w};bewaarTeams();render()">${t}</button>`).join('')}</div>
+          <div class="zacht" style="margin-top:6px">${o.speciaal !== false ? 'Vakjes met een plaatje doen iets: vooruit, terug, overslaan of iedereen raadt.' : 'Alle vakjes zijn gewone vakjes. Er gebeurt niets bijzonders.'}</div></div>`;
   }
   const volgende = teamStap === 1 ? ['Volgende: regels →', 'teamStap=2;render();window.scrollTo(0,0)'] : teamStap === 2 ? ['Volgende: bord →', 'teamStap=3;render();window.scrollTo(0,0)'] : ['📋 Zo spelen we →', 'toonRegels()'];
   $('app').innerHTML = `
@@ -981,6 +1032,7 @@ function kiesBord(w) {
   if (w === 'ander' && SM.rol !== 'leider') maakKamer();
   if (w !== 'ander' && SM.rol === 'leider') stopSamen();
   render();
+  if (w === 'ander') window.scrollTo(0, 0); // de code meteen in beeld (eigenaar 2026-12-26)
 }
 function samenKaart() {
   const borden = aantal('bord'), telefoons = aantal('speler');
@@ -1007,9 +1059,9 @@ function tekenKlaar() {
   const ieder = iedereenNu();
   $('app').innerHTML = `
     <div class="kop">${`<button class="link" style="font-size:22px" onclick="wisselGeluid()">${geluid.aan ? '🔊' : '🔇'}</button>`}${codeChip()}<span class="ruimte"></span>
-      <button class="link" onclick="if(confirm('Spel stoppen?'))naarEindstand()">${SM.rol === 'speler' ? 'Stoppen' : 'Spel stoppen'}</button></div>
+      <button class="link" onclick="stopSpel()">${SM.rol === 'speler' ? 'Stoppen' : G.bordInSpel ? 'Spel stoppen' : '🏁 Spel klaar'}</button></div>
     <div class="midden">
-      ${G.bordInSpel ? '<div id="bordplek"></div>' : tussenstand()}
+      ${G.bordInSpel ? '<div id="bordplek"></div>' : ''}
       <div>
         <div style="font-weight:800;font-size:22px">Aan de beurt:</div>
         <div class="teampil" style="background:${k};margin:8px 0 14px">${esc(t.naam)}</div><br>
@@ -1021,7 +1073,7 @@ function tekenKlaar() {
         : `<div class="vink kaart" style="border:0;padding:10px 14px" onclick="huidig().verberg=!verbergVan(huidig());bewaarTeams();render()"><div class="doos" style="${verbergVan(t) ? 'background:' + k + ';border-color:' + k : ''}">${verbergVan(t) ? '✓' : ''}</div>
           <div style="text-align:left"><b>🙈 Verberg gebaar</b><div class="zacht">Geen filmpje, alleen het woord: bedenk zelf het gebaar.</div></div></div>`}
       <div style="font-size:19px;font-weight:800">Eén speler pakt de telefoon 📱<br>Raders: niet spieken! 🙈</div>
-      ${!G.bordInSpel && SM.rol !== 'speler' ? '<button class="link" onclick="slaOver()">📢 Herrie? Beurt overslaan</button>' : ''}
+      ${!G.bordInSpel && SM.rol !== 'speler' ? '<button class="link" onclick="slaOver()">⏭ Beurt overslaan</button>' : ''}
     </div>
     <div id="startplek" style="position:sticky;bottom:10px;margin-top:12px"></div>`;
   if (G.bordInSpel) plaatsBordje('bordplek', G.teams, G.plekken, G.beurt);
@@ -1045,15 +1097,11 @@ function tekenStartKnop() {
     ? `<button class="knop klop" style="background:${UI[huidig().kleur]};font-size:32px" onclick="startBeurt()">START ▶</button>`
     : `<div style="text-align:center;font-weight:900;font-size:21px;padding:16px"><span class="zandloper">⏳</span> Gebaren klaarzetten…</div>`;
 }
-function tussenstand() {
-  return `<div class="kaart stand" style="border-width:2px"><b>🏆 Tussenstand</b>${G.teams.map((t, i) =>
-    `<div class="r"><span class="bol" style="background:${PION[t.kleur]};border:1px solid #ccc"></span><span style="flex:1;${i === G.beurt ? 'font-weight:900' : ''}">${esc(t.naam)}${i === G.beurt ? ' 👈' : ''}</span>⭐ ${G.punten[i] || 0}</div>`).join('')}</div>`;
-}
 
 function tekenSpelen() {
   const t = huidig(), k = UI[t.kleur];
   $('app').innerHTML = `
-    <div class="balk" style="background:${k}"><span class="naam">${esc(t.naam)}</span><span class="ster">⭐ ${G.punten[G.beurt] || 0}</span>${geluidKnop()}<button onclick="afbreken()">✖</button></div>
+    <div class="balk" style="background:${k}"><span class="naam">${esc(t.naam)}</span>${G.bordInSpel ? `<span class="ster">⭐ ${G.punten[G.beurt] || 0}</span>` : ''}${geluidKnop()}<button onclick="afbreken()">✖</button></div>
     ${iedereenNu() ? '<div class="melding" style="text-align:center;margin-bottom:6px">🙌 Iedereen raadt mee! Wie het eerst roept, krijgt het woord.</div>' : ''}
     <div id="cirkelplek"></div>
     <div id="woordenlijst"></div>
@@ -1069,7 +1117,7 @@ function tekenWoorden() {
   if (!lijst) return;
   if (scherm === 'tijdom') { tekenTijdOm(); return; }
   const k = UI[huidig().kleur];
-  lijst.className = 'woorden' + (G.woorden.length > 6 ? ' twee' : '');
+  lijst.className = 'woorden' + (G.woorden.length > 6 || breed ? ' twee' : '');
   lijst.innerHTML = G.woorden.map((w, i) =>
     `<button class="woord${i === G.gekozen ? ' aan' : ''}" style="font-size:${woordGrootte(w[0])}px;${i === G.gekozen ? 'background:' + k : ''}" onclick="kiesWoord(${i})">${i === G.gekozen ? '▶ ' : ''}${esc(w[0])}</button>`).join('');
 }
@@ -1083,6 +1131,7 @@ function tekenTijdOmScherm() {
     <div id="reeksen"></div>
     <div id="woordenlijst"></div>
     <div id="telling" style="text-align:center;font-weight:900;font-size:20px;margin:12px 0"></div>
+    ${!G.bordInSpel && SM.rol !== 'speler' ? '<div style="text-align:center;margin-bottom:8px"><button class="link" onclick="vraagWinnaar()">🏁 Iemand gewonnen? Spel klaar</button></div>' : ''}
     <button class="knop" id="opslaan" style="position:sticky;bottom:10px;background:#2F7BEF" onclick="volgendTeam()"></button>`;
   plaatsCirkel('cirkelplek');
   C.badge.classList.add('verborgen');
@@ -1107,9 +1156,10 @@ function tekenTijdOm() {
   }).join('');
   const n = ieder ? Object.keys(G.toe).length : G.goed.size;
   $('telling').textContent = ieder ? (n ? `${n} ${n === 1 ? 'woord' : 'woorden'} verdeeld` : 'Nog niks verdeeld 🤔')
-    : n ? `${n} goed → ${n} ${n === 1 ? 'stap' : 'stappen'} vooruit! 🎉` : 'Nog niks aangevinkt 🤔';
+    : !n ? 'Nog niks aangevinkt 🤔' : G.bordInSpel ? `${n} goed → ${n} ${n === 1 ? 'stap' : 'stappen'} vooruit! 🎉`
+    : `${n} goed → zet je pion ${n} ${n === 1 ? 'vakje' : 'vakjes'} vooruit! 🎉`;
   const volgende = G.teams[(G.beurt + 1) % G.teams.length];
-  $('opslaan').textContent = SM.rol === 'speler' ? '📤 Opslaan · naar het bord' : `Opslaan · volgende: ${volgende.naam} ➜`;
+  $('opslaan').textContent = SM.rol === 'speler' ? (G.bordInSpel ? '📤 Opslaan · naar het bord' : '📤 Klaar · volgende team') : `Opslaan · volgende: ${volgende.naam} ➜`;
 }
 
 function tekenBord() {
@@ -1134,7 +1184,7 @@ function tekenRegels() {
   const verborgen = T.map((t) => verbergVan(t) || vormVan(t) === 'OMSCHRIJVEN');
   const regel = (ic, html, extra = '') => `<div class="regel"><span class="ic">${ic}</span><div>${html}${extra}</div></div>`;
   const bord = SM.rol === 'leider' ? `<b>Samen spelen</b>: het bord staat op een ander scherm (code ${SM.code || ''})`
-    : o.bord === 'scherm' ? '<b>Bord op dit scherm</b>: de pionnen en speciale vakjes gaan vanzelf' : '<b>Bord op tafel</b>: zet zelf de pionnen';
+    : o.bord === 'scherm' ? '<b>Bord op dit scherm</b>: de pionnen gaan vanzelf' : '<b>Bord op tafel</b>: zet zelf de pionnen. Klaar? Tik op 🏁 en kies wie er won';
   $('app').innerHTML = `
     <div class="kop"><button class="link" onclick="naar('teams')">← Terug</button><div class="naam">📋 Zo spelen we</div><div style="width:70px"></div></div>
     <div class="kaart regels">
@@ -1148,6 +1198,7 @@ function tekenRegels() {
       ${regel('✅', `<b>Alles goed</b>: ${o.allesGoed ? 'aan: alles geraden en nog tijd? Dan krijg je nieuwe woorden' : 'uit'}`, afw(!!o.allesGoed, allesGoedVan, (t) => (allesGoedVan(t) ? 'aan' : 'uit')))}
       ${regel('⭐', '<b>1 stap</b> vooruit per goed geraden woord')}
       ${regel(SM.rol === 'leider' ? '📺' : o.bord === 'scherm' ? '📱' : '🖨️', bord)}
+      ${regel('✨', `<b>Speciale vakjes</b>: ${o.speciaal !== false ? 'aan' : 'uit, het zijn gewone vakjes'}`)}
       ${regel('🧠', '<b>Winnen</b>: wie de hersenen (GOT IT!) haalt. De ronde wordt afgemaakt; meeste stappen over wint')}
     </div>
     <div style="margin-top:12px;background:#FFF0C2;border:3px solid var(--inkt);border-radius:24px;padding:12px 16px">
@@ -1158,10 +1209,29 @@ function tekenRegels() {
       <button class="knop" style="flex:1.4;background:var(--lagune)" onclick="startSpel()">Spelen! ▶</button></div>`;
 }
 
+/** 🏆 Bord op tafel: alleen wie jullie als winnaar aantikten; de rest heeft geen plek (de app houdt niets bij). */
+function tekenEindTafel() {
+  const w = G.winnaars.filter((i) => i < G.teams.length), namen = w.map((i) => esc(G.teams[i].naam));
+  const rest = G.teams.map((_, i) => i).filter((i) => !w.includes(i));
+  $('app').innerHTML = `
+    <canvas id="confetti"></canvas>
+    <div class="midden" style="justify-content:center;position:relative">
+      <div style="font-size:90px">🏆</div>
+      <h1 style="font-size:36px;margin:0">${!w.length ? 'Klaar!' : w.length === 1 ? '🎉 ' + namen[0] + ' wint!' : 'Gelijkspel: ' + namen.join(' en ') + '! 🤝'}</h1>
+      ${w.map((i) => `<div class="teampil" style="background:${UI[G.teams[i].kleur]}">👑 ${esc(G.teams[i].naam)}</div>`).join('')}
+      ${w.length && rest.length ? `<div style="font-weight:800">Goed gespeeld, ${rest.map((i) => esc(G.teams[i].naam)).join(' en ')}! 👏</div>` : ''}
+      <div style="position:sticky;bottom:10px;width:100%;display:flex;flex-direction:column;gap:10px">
+        <button class="knop" style="background:var(--zon);color:var(--inkt)" onclick="startSpel()">🔁 Nog een potje!</button>
+        <button class="knop wit klein" onclick="naarStart()">🏠 Start</button></div>
+    </div>`;
+  if (w.length) { speel('start'); confetti(); }
+}
+
 /** 🏆 Podium met confetti (eigenaar 2026-12-13). Eerst de 3e plek, dan de 2e, dan de winnaar met de kroon. */
 let podiumTimers = [];
 function tekenEind() {
   podiumTimers.forEach(clearTimeout); podiumTimers = [];
+  if (!G.bordInSpel) { tekenEindTafel(); return; }
   const sleutel = (i) => (G.bordInSpel ? voortgang(G.plekken[i] || ['h', 0], G.over[i]) : G.punten[i] || 0);
   const wat = (i) => (G.bordInSpel ? (G.over[i] !== null ? '🧠 finish' : label(G.plekken[i])) : `⭐ ${G.punten[i]}`);
   const volgorde = G.teams.map((_, i) => i).sort((a, b) => sleutel(b) - sleutel(a));
@@ -1318,6 +1388,7 @@ function standJson() {
   const n = G.teams.length, r = [...Array(n).keys()];
   return {
     v: 1, fase, beurt: opStart ? 0 : G.beurt, beurtNr: G.beurtNr, zetNr: G.zetNr, spelUit: G.spelUit, elders: elders(), code: SM.code,
+    speciaal: G.opties.speciaal !== false, tafel: !opStart && !G.bordInSpel,
     teams: G.teams.map((t) => ({ naam: t.naam, kleur: t.kleur, niveau: t.niveau, emoji: NIV[t.niveau][1], verberg: verbergVan(t),
       seconden: secondenVan(t), woorden: woordenVan(t), vorm: vormVan(t), allesGoed: allesGoedVan(t), telefoon: t.telefoon || '' })),
     plekken: r.map((i) => (opStart ? ['h', 0] : G.plekken[i] || ['h', 0])),
@@ -1343,6 +1414,8 @@ function stuurStand(altijd) {
 
 function bericht(event, data) {
   if (SM.rol === 'speler') {
+    // Spelleider doorgegeven of overgenomen (eigenaar 2026-12-26): de laatste telt, een oude telefoon die weer aangaat niet.
+    if (event === 'stand' && SM.stand && data.spelId && data.spelId === SM.stand.spelId && (data.term || 0) < (SM.stand.term || 0)) return;
     if (event === 'stand') { SM.stand = data; SM.ontvangen = Date.now(); SM.nietGevonden = false; volgStand(); }
     return;
   }
@@ -1462,7 +1535,7 @@ function volgStand() {
     G.plekken = r.map((i) => s.plekken[i] || ['h', 0]);
     G.iedereen = r.map((i) => !!s.iedereen[i]);
     G.over = r.map((i) => s.over[i] ?? null);
-    G.bordInSpel = true;
+    G.bordInSpel = !s.tafel; // op tafel: geen bord op de telefoons
     G.woorden = trek(huidig().niveau, woordenVan(huidig()));
     G.gekozen = -1; G.goed.clear(); G.toe = {}; G.tonen.clear();
     laadFilms();
@@ -1508,7 +1581,10 @@ function tekenSamen() {
   let status;
   if (lopen) status = '<div style="font-size:40px">🎲</div><b style="font-size:20px">De pionnen lopen…</b>';
   else if (s.fase === 'teams') status = '<div style="font-size:40px">⏳</div><b style="font-size:20px">De spelleider zet de teams klaar…</b>';
-  else if (s.fase === 'eind') status = '<div style="font-size:40px">🏆</div><b style="font-size:20px">Het spel is uit!</b>';
+  else if (s.fase === 'eind') {
+    const w = (s.winnaars || []).filter((i) => s.teams[i]).map((i) => esc(s.teams[i].naam));
+    status = `<div style="font-size:40px">🏆</div><b style="font-size:20px">${!w.length ? 'Het spel is uit!' : w.length === 1 ? w[0] + ' wint! 🎉' : 'Gelijkspel: ' + w.join(' en ') + '! 🤝'}</b>`;
+  }
   else if (s.fase === 'bord') status = '<div style="font-size:40px"><span class="zandloper">⏳</span></div><b style="font-size:20px">Wachten op de spelleider…</b>';
   else if (s.fase === 'spelen' && s.tijd) status = `<div class="zacht">Aan de beurt</div><div class="teampil" style="background:${UI[aan.kleur]};font-size:26px;margin:6px 0">${esc(aan.naam)}</div>` +
     `<div id="wachtklok" style="font:700 56px Fredoka,sans-serif;color:${UI[aan.kleur]}"></div>`;
@@ -1519,10 +1595,10 @@ function tekenSamen() {
   $('app').innerHTML = kop + `
     <div style="text-align:center;margin-bottom:10px"><b>Jij speelt voor</b> <span class="sticker" style="background:${UI[mt.kleur]}">${esc(mt.naam)}</span>
       <button class="link" onclick="SM.team=-1;stuur('kies',{team:-1});meld(-1)">wissel</button></div>
-    <div id="bordplek"></div>
+    ${s.tafel ? '<div class="zacht" style="text-align:center;font-weight:800">🖨️ Het bord ligt op tafel: zet daar jullie pion.</div>' : '<div id="bordplek"></div>'}
     <div class="kaart log" id="log" style="border-width:2px;margin-top:12px;${wachtLog ? '' : 'display:none'}">${wachtLog}</div>
     <div class="kaart" style="border:0;text-align:center;margin-top:12px">${status}</div>
-    <div style="margin-top:12px">${volgorde.map((i) => `<div class="knop klein" style="background:${UI[s.teams[i].kleur]};margin-bottom:8px;display:flex;justify-content:space-between;box-shadow:none">
+    <div style="margin-top:12px">${s.tafel ? '' : volgorde.map((i) => `<div class="knop klein" style="background:${UI[s.teams[i].kleur]};margin-bottom:8px;display:flex;justify-content:space-between;box-shadow:none">
       <span>${i + 1}. ${esc(s.teams[i].naam)}</span><span>${s.over[i] !== null && s.over[i] !== undefined ? '🧠 +' + s.over[i] : label(s.plekken[i])}</span></div>`).join('')}</div>`;
   plaatsBordje('bordplek', teams, s.plekken, null);
   if (s.fase === 'spelen' && s.tijd) {
@@ -1554,6 +1630,7 @@ render();
 Promise.all([fetch('woorden.json').then((r) => r.json()), fetch('../samen/bord.json').then((r) => r.json())])
   .then(([w, b]) => {
     WOORDEN = w; BORD = b;
+    haalVerborgen();
     if (schoon(new URLSearchParams(location.search).get('code')).length === 4) scherm = 'meedoen';
     render();
   })

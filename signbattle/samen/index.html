@@ -153,7 +153,7 @@ function sleutel(i) {
 function tekenPionnen(actief) {
   const cam = $('camera');
   cam.querySelectorAll('.pion').forEach((e) => e.remove());
-  if (!stand || !getoond || pionnenUit) return;
+  if (!stand || !getoond || pionnenUit || stand.tafel) return;
   const breed = $('bord').clientWidth;
   const maat = Math.min(Math.max(breed * bord.pion * 1.2, 18), 46);
   stand.teams.forEach((t, i) => {
@@ -202,7 +202,8 @@ function tekenZij() {
   else if (s.fase === 'eind') {
     const volgorde = s.teams.map((_, i) => i).sort((a, b) => sleutel(b) - sleutel(a));
     const top = sleutel(volgorde[0]);
-    const winnaars = volgorde.filter((i) => sleutel(i) === top).map((i) => esc(s.teams[i].naam));
+    // Op tafel wijst de spelleider zelf aan wie er won; anders wie het verst is.
+    const winnaars = (s.winnaars?.length ? s.winnaars.filter((i) => s.teams[i]) : volgorde.filter((i) => sleutel(i) === top)).map((i) => esc(s.teams[i].naam));
     html = `<div class="emoji">🏆</div><div class="tekst">${winnaars.length === 1 ? winnaars[0] + ' wint! 🎉' : 'Gelijkspel: ' + winnaars.join(' en ') + '! 🤝'}</div>`;
   } else if (s.fase === 'spelen') html = `<div class="sub">Aan de beurt</div>${pil(aan)}<div id="ring"></div>`;
   else if (s.fase === 'tijdom') html = `<div class="emoji">⏰</div><div class="tekst">Tijd is om!</div>${pil(aan)}<div class="sub">Ze vinken aan wat goed was…</div>`;
@@ -214,7 +215,8 @@ function tekenZij() {
   $('ieder').classList.toggle('verborgen', !(s.iedereen[s.beurt] && ['klaar', 'spelen', 'tijdom'].includes(s.fase)));
   // Stand: wie het verst is bovenaan.
   const volgorde = s.teams.map((_, i) => i).sort((a, b) => sleutel(b) - sleutel(a));
-  $('stand').innerHTML = volgorde.map((i) => {
+  // Ligt het bord op tafel, dan houdt de app geen plekken bij: hier alleen wie er aan de beurt is.
+  $('stand').innerHTML = s.tafel ? '<div class="sub" style="text-align:center">🖨️ Het bord ligt op tafel. Zet daar zelf de pionnen.</div>' : volgorde.map((i) => {
     const t = s.teams[i], o = s.over[i];
     return `<div class="rij" style="background:${UI_KLEUR[t.kleur]}"><span>${i + 1}</span><span class="naam">${esc(t.naam)}${t.telefoon ? ' 📱' : ''}</span>` +
       `<span class="plek">${o !== null && o !== undefined ? '🧠 +' + o : label(s.plekken[i])}</span></div>`;
@@ -241,6 +243,8 @@ function esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function nieuweStand(s) {
+  // Spelleider doorgegeven of overgenomen (eigenaar 2026-12-26): de laatste telt, een oude telefoon die weer aangaat niet.
+  if (stand && s.spelId && s.spelId === stand.spelId && (s.term || 0) < (stand.term || 0)) return;
   const eerste = stand === null;
   const oud = stand;
   stand = s;
