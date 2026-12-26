@@ -496,7 +496,7 @@ function laadFilms() {
     const klaar = () => { if (!v.klaar) { v.klaar = true; klaarCheck(); } };
     v.addEventListener('loadeddata', klaar);
     v.addEventListener('error', klaar);
-    v.src = film(w);
+    zetFilm(v, w);
     C.films.appendChild(v);
     v.load();
     // iPhone laadt pas na play(): even stil afspelen en weer stoppen.
@@ -741,14 +741,44 @@ function sluitLaag() {
   l.className = 'verborgen'; l.innerHTML = ''; grootBord = null; grootIndex = -1;
   if (scherm === 'klaar') render();
 }
-/** 🙈 Gebaren die een beheerder onzichtbaar maakte (eigenaar 2026-12-26) komen niet meer langs. */
+/**
+ * 🙈 Gebaren die een beheerder onzichtbaar maakte (eigenaar 2026-12-26) komen niet meer langs; is er een eigen video van dat
+ * woord voor iedereen, dan speelt die (vervangen filmpjes, /signbattle/opnemen/). w[3] = plek van de eigen video.
+ */
+const DATABASE = 'https://fixrvcxdpatjbambcpnw.supabase.co';
 async function haalVerborgen() {
+  const vraag = async (pad) => {
+    const r = await fetch(DATABASE + '/rest/v1/rpc/' + pad, { method: 'POST',
+      headers: { apikey: SLEUTEL, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout?.(6000) });
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  };
   try {
-    const r = await fetch('https://fixrvcxdpatjbambcpnw.supabase.co/rest/v1/rpc/verborgen_films', { method: 'POST',
-      headers: { apikey: SLEUTEL, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout?.(4000) });
-    const weg = r.ok ? new Set(await r.json()) : new Set();
-    if (weg.size) for (const n in WOORDEN) WOORDEN[n] = WOORDEN[n].filter((w) => !weg.has(w[2]));
+    const weg = new Set((await vraag('verborgen_films')).map(Number));
+    if (!weg.size) return;
+    const eigen = new Map(), kl = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    try {
+      for (let n = 0, l; ; n += 1000) {
+        l = await vraag(`spel_videos?limit=1000&offset=${n}`);
+        for (const v of l) if (v.iedereen) eigen.set(kl(v.woord), v.pad);
+        for (const v of l) if (v.iedereen) for (const s of v.synoniemen || []) if (!eigen.has(kl(s))) eigen.set(kl(s), v.pad);
+        if (l.length < 1000) break;
+      }
+    } catch (e) {} // dan alleen de oude weglaten
+    for (const n in WOORDEN) WOORDEN[n] = WOORDEN[n].flatMap((w) => !weg.has(Number(w[2])) ? [w] : eigen.has(kl(w[0])) ? [[w[0], w[1], w[2], eigen.get(kl(w[0]))]] : []);
   } catch (e) {} // geen antwoord: gewoon alles
+}
+/** Filmpje in een <video> zetten; een eigen video komt met de openbare sleutel uit onze eigen opslag. */
+const eigenFilms = new Map();
+function zetFilm(v, w) {
+  v.dataset.film = w[3] || '';
+  if (!w[3]) { v.src = film(w); return; }
+  if (!eigenFilms.has(w[3])) eigenFilms.set(w[3], fetch(`${DATABASE}/storage/v1/object/authenticated/videos/${w[3]}`, { headers: { apikey: SLEUTEL } })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => URL.createObjectURL(b)));
+  eigenFilms.get(w[3]).then((u) => {
+    if (v.dataset.film !== w[3]) return;   // intussen een ander woord
+    v.src = u; if (v.autoplay || v.classList.contains('aan')) v.play().catch(() => {});
+  }, () => { eigenFilms.delete(w[3]); v.dispatchEvent(new Event('error')); });
 }
 function toonGroot(i) {
   grootIndex = i;
@@ -770,7 +800,7 @@ function grootStap(d) {
   if (d !== 0 && scherm === 'spelen') { let k = 0; while (afgedekt(i) && k++ < n) i = (i + d + n) % n; }
   grootIndex = i;
   const v = $('laag').querySelector('video');
-  v.src = film(G.woorden[i]);
+  zetFilm(v, G.woorden[i]);
   v.playbackRate = traag ? 0.5 : 1;
   v.play().catch(() => {});
   $('grootwoord').textContent = G.woorden[i][0];

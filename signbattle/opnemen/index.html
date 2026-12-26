@@ -17,6 +17,8 @@
   2026-12-25: leden delen zelf met hun groep, via mijn_groepen + video_toegang), een beheerder alle groepen.
   Per woord kunnen er "ook wel"-woorden, een omschrijving en thema's bij, net als in de app, en de pagina zegt het als een woord al
   bestaat; een beheerder kan het oude gebaar dan onzichtbaar maken (eigenaar 2026-12-26; supabase/15-onzichtbaar.sql).
+  Het beginscherm is "Vervangen" (vervangen.js): alle filmpjes uit de app op volgorde vervangen. De wachtrij hieronder is
+  voor andere en eigen woorden.
 -->
 <style>
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-700-normal.woff2) format('woff2')}
@@ -106,7 +108,7 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
   text-shadow:0 6px 0 rgba(0,0,0,.35);background:rgba(0,0,0,.25)}
 .aftel.pof{animation:pof .9s ease-out}
 @keyframes pof{0%{transform:scale(1.5);opacity:0}25%{transform:scale(1);opacity:1}100%{opacity:.85}}
-.rec{position:absolute;left:10px;top:10px;background:var(--alarm);color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;animation:knip 1s infinite}
+.rec{position:absolute;left:10px;top:10px;background:#12A150;color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;animation:knip 1s infinite}
 @keyframes knip{50%{opacity:.55}}
 .balk{position:absolute;left:0;right:0;bottom:0;height:10px;background:rgba(255,255,255,.25)}
 .balk i{display:block;height:100%;background:var(--alarm);width:100%;transform-origin:left}
@@ -128,6 +130,83 @@ label.vink input{width:20px;height:20px;accent-color:var(--mandarijn)}
 dialog{border:3px solid var(--inkt);border-radius:22px;padding:16px;max-width:min(720px,92vw);color:var(--inkt)}
 dialog::backdrop{background:rgba(61,44,141,.6)}
 dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;display:block;margin:10px 0}
+
+/* sein: grote gekleurde rand, ook in je ooghoek te zien als je in de camera kijkt (eigenaar 2026-12-26).
+   Midden wit houden: een heel gekleurd scherm geeft kleur op je gezicht. */
+#kader{position:fixed;inset:0;pointer-events:none;z-index:20;border:0 solid transparent}
+#kader.aftellen{border:6vmin solid #FF9F1C;animation:klop 1s infinite}
+#kader.opname{border:6vmin solid #12A150}
+#kader.klaar{background:var(--inkt)}
+#kader.klaar::after{content:'✓ Klaar';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:700 18vmin Fredoka,sans-serif}
+@keyframes klop{0%{border-color:#FF9F1C}60%{border-color:#FFE3B8}100%{border-color:#FF9F1C}}
+@keyframes klop2{0%{background:#FF9F1C}60%{background:#FFE3B8}100%{background:#FF9F1C}}
+body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de strook bovenaan zelf al gekleurd */
+
+/* thuis: vervangen */
+.held{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 28px;align-items:center;padding:22px 24px}
+.held .getal{font:700 60px/1 Fredoka,sans-serif}
+.held .getal+span{font-weight:800;font-size:20px;margin-left:10px}
+.meter{height:18px;border-radius:99px;background:rgba(61,44,141,.12);overflow:hidden;grid-column:1/-1}
+.meter i{display:block;height:100%;background:var(--groen);border-radius:99px;transition:width .5s}
+.reus{font-size:26px;padding:20px 28px;border-radius:24px;white-space:normal}
+.reus small{display:block;font-size:15px;font-weight:800;margin-top:3px}
+.perkeer{display:flex;align-items:center;gap:10px;font-weight:800;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:820px){.held{grid-template-columns:1fr}.perkeer{justify-content:flex-start}}
+.meld{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#E8E4FA;border-radius:18px;padding:11px 16px;margin-top:12px;font-size:17px}
+.meld>span{flex:1;min-width:220px}.meld.zon{background:#FFE89A}.meld.rood{background:#FCD9DC}
+.zoekrij{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.zoekrij .keus{flex:1}.zoekrij input{width:230px}
+.keus button i{font-style:normal;opacity:.7;margin-left:4px}
+.wereld{font-size:22px;margin:18px 0 8px}
+.themas{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px;align-items:start}
+.thema{border:2px solid rgba(61,44,141,.18);border-radius:16px;background:#fff}
+.thema[open]{grid-column:1/-1;border-color:var(--inkt)}
+.thema.af{background:#E9F9F0;border-color:#9FDDBB}
+.thema summary{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font-weight:800;list-style:none}
+.thema summary::-webkit-details-marker{display:none}
+.thema .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thema .mm{width:56px;height:8px;border-radius:9px;background:rgba(61,44,141,.12);overflow:hidden;flex:none}.thema .mm i{display:block;height:100%;background:var(--groen)}
+.thema .a{min-width:44px;text-align:right;font-size:14px}
+.wks{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.thema .wks{padding:4px 14px 14px}
+.wk{border:2px solid rgba(61,44,141,.25);background:#fff;border-radius:999px;padding:6px 13px;font-weight:800;font-size:15px;cursor:pointer}
+.wk:hover{border-color:var(--inkt)}
+.wk.groen{background:#D6F5E4;border-color:#9FDDBB}.wk.zon{background:#FFF0B3;border-color:#E8CB62}.wk.rood{background:#FCD9DC;border-color:#EFA5AC}.wk.grijs{background:#eee;opacity:.75}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+#woordkaart,#vergelijk{max-width:min(980px,94vw);width:94vw}
+
+/* serie: alles wat je moet zien staat bovenaan, vlak onder de camera */
+#serie{position:fixed;inset:0;z-index:5;background:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.strook{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:4vw;min-height:24vh;padding:12px 6vmin;background:var(--room);text-align:center}
+.strook>*{position:relative}
+.strook .vul{position:absolute;inset:0;background:#12A150;transform-origin:left;display:none}
+.strook .zeg{font-weight:800;font-size:clamp(18px,3vh,30px)}
+.strook .w{font:700 clamp(40px,11vh,120px)/1.05 Fredoka,sans-serif;overflow-wrap:anywhere}
+.strook .tel{font:700 20vh/1 Fredoka,sans-serif;min-width:.7em}.strook .tel:empty{display:none}
+.strook .tel.pof{animation:pof .9s ease-out}
+#serie[data-staat=aftellen] .strook{background:#FF9F1C;animation:klop2 1s infinite}
+#serie[data-staat=opname] .strook{background:#0A5C2E;color:#fff}
+#serie[data-staat=opname] .vul{display:block}
+.srMidden{display:flex;justify-content:center;align-items:center;gap:2vw;padding:2vh 7vmin;min-height:0}
+.srMidden .paneel{flex:0 1 auto;height:100%;max-width:100%;aspect-ratio:16/9;min-width:0}
+#serie[data-staat=voorbeeld] .paneel{width:50%;height:auto;max-height:100%}
+#serie:not([data-staat=voorbeeld]) #srVoor{display:none}
+#serie[data-staat=opname] .gids,#serie[data-staat=klaar] .gids{display:none}
+.gids{position:absolute;inset:0;width:100%;height:100%;opacity:.6}
+.srOnder{display:flex;align-items:center;justify-content:center;gap:14px 26px;flex-wrap:wrap;padding:0 7vmin 7vmin}
+.srOnder .knoppen{margin:0}.srOnder .t{font-weight:800;font-size:18px;min-width:80px}
+#srMis{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;background:#111;font-weight:800;padding:20px}
+
+/* nakijken */
+#nkRaster{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:12px 0 96px}
+.nk{border:4px solid var(--groen);border-radius:20px;background:#fff;overflow:hidden;cursor:pointer;position:relative}
+.nk:focus-visible{outline:5px solid var(--zon);outline-offset:2px}
+.nk .beeld{position:relative;aspect-ratio:16/9;background:#111}.nk video{width:100%;height:100%;display:block}
+.nk .oordeel{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;background:var(--groen);color:#fff;font:800 22px/40px Nunito;text-align:center}
+.nk .nr{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.9);border-radius:8px;padding:1px 8px;font-weight:800;font-size:14px}
+.nk .onder{display:flex;align-items:center;padding:8px 12px;font-size:20px}.nk .onder b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nk button{border:0;background:rgba(61,44,141,.08);border-radius:10px;font-weight:800;font-size:17px;padding:5px 11px;cursor:pointer}
+.nk .opnieuwduur{display:none;align-items:center;gap:8px;padding:0 12px 10px;font-weight:800}.nk .opnieuwduur span{flex:1}.nk .opnieuwduur i{font-style:normal}
+.nk.mis{border-color:var(--alarm)}.nk.mis .oordeel{background:var(--alarm)}.nk.mis .beeld video{opacity:.45}.nk.mis .opnieuwduur{display:flex}
+.nkbalk{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--inkt);padding:14px;display:flex;gap:12px;justify-content:center;z-index:4}
 </style>
 </head>
 <body>
@@ -158,10 +237,69 @@ dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;dis
     </form>
   </section>
 
+  <!-- Thuis: alle filmpjes van de app vervangen (vervangen.js) -->
+  <section id="thuis" class="verborgen">
+    <div class="kop">
+      <h1>🎥 Eigen video's opnemen</h1>
+      <span class="wie" id="thWie"></span>
+      <button class="knop wit klein" id="thAnder">➕ Andere woorden</button>
+      <button class="knop wit klein" id="thInst">⚙️ Instellingen</button>
+    </div>
+    <div class="kaart held">
+      <div>
+        <div><span class="getal" id="thStand">…</span><span id="thTotaal">Even laden</span></div>
+        <div id="thRest" style="margin-top:8px"></div>
+      </div>
+      <button class="knop groen reus" id="thStart" disabled><span id="thStartTekst">Even laden…</span> <kbd>Spatie</kbd><small id="thStartTijd"></small></button>
+      <div class="meter"><i id="thMeter" style="width:0"></i></div>
+      <div id="thVolgende"></div>
+      <div class="perkeer">Per keer <div class="keus" id="perKeer"><button data-v="5">5</button><button data-v="10">10</button><button data-v="20">20</button><button data-v="40">40</button></div></div>
+      <label class="vink" style="grid-column:1/-1;margin:0"><input type="checkbox" id="thLicht"> 💡 Zet verlichting goed <span class="klein" id="thLichtUitleg"></span></label>
+    </div>
+    <div id="thMeld"></div>
+    <div class="kaart" style="margin-top:16px">
+      <div class="zoekrij">
+        <div class="keus" id="thFilter"><button data-v="alles">Alles<i></i></button><button data-v="doen">Nog te doen<i></i></button><button data-v="klaar">✅ Vervangen<i></i></button><button data-v="over">⏭ Overgeslagen<i></i></button></div>
+        <input type="text" id="thZoek" placeholder="Zoek een woord…" autocomplete="off">
+      </div>
+      <div id="thLijst" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- Serie: voorbeeld, aftellen, opnemen, volgende -->
+  <section id="serie" class="verborgen">
+    <div class="strook"><i class="vul" id="srVul"></i><span class="tel" id="srGetal"></span><div><div class="zeg" id="srZeg"></div><div class="w" id="srWoord"></div></div></div>
+    <div class="srMidden">
+      <div class="paneel" id="srVoor">
+        <video id="srA" muted playsinline preload="auto"></video><video id="srB" class="verborgen" muted playsinline preload="auto"></video>
+        <div id="srMis" class="verborgen">Het voorbeeld laadt niet.<br>Spatie = toch opnemen, S = overslaan.</div>
+        <span class="label">Voorbeeld</span><div class="rechtsboven"><button id="srSlomo" data-act="traag" title="Langzaam (T)">🐢</button></div>
+      </div>
+      <div class="paneel" id="srCam">
+        <canvas id="srDoek" width="640" height="360"></canvas>
+        <svg class="gids" viewBox="0 0 640 360" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round"><ellipse cx="320" cy="98" rx="42" ry="55"/><path d="M296 150c0 22-14 28-46 36-34 9-46 34-50 78l-8 94M344 150c0 22 14 28 46 36 34 9 46 34 50 78l8 94"/></svg>
+      </div>
+    </div>
+    <div class="srOnder">
+      <span class="t" id="srTeller"></span>
+      <div class="knoppen" id="srKnoppen"></div>
+      <div class="pm" title="Duur van deze opname (↑ en ↓)">⏱ <button data-act="korter">−</button><span id="srDuur"></span><button data-act="langer">+</button></div>
+    </div>
+  </section>
+
+  <!-- Nakijken -->
+  <section id="nakijken" class="verborgen">
+    <div class="kop"><h1>👀 Nakijken</h1></div>
+    <p id="nkUitleg" style="margin:0;font-size:18px"></p>
+    <div id="nkRaster"></div>
+    <div class="nkbalk"><button class="knop wit" id="nkLater">Later<kbd>Esc</kbd></button><button class="knop groen" id="nkKlaar" style="font-size:21px"></button></div>
+  </section>
+
   <!-- 3. Wachtrij maken -->
   <section id="wachtrij" class="verborgen">
     <div class="kop">
-      <h1>🎥 Opnemen</h1>
+      <button class="knop wit klein" id="rijThuis">◀ Vervangen</button>
+      <h1>➕ Andere woorden</h1>
       <span class="wie" id="wie"></span>
       <button class="knop wit klein" id="uitloggen">Uitloggen</button>
     </div>
@@ -232,7 +370,7 @@ dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;dis
             <div class="keus" id="groepen"></div>
           </div>
           <div class="instelling">
-            <div class="t">Opnameduur<small>Stopt vanzelf. Eerder klaar? Druk op spatie.</small></div>
+            <div class="t">Opnameduur zonder voorbeeld<small>Met een voorbeeld past de duur zich daaraan aan. Eerder klaar? Druk op spatie.</small></div>
             <div class="pm"><button data-pm="duur" data-d="-1">−</button><span id="duur"></span><button data-pm="duur" data-d="1">+</button></div>
           </div>
           <div class="instelling">
@@ -268,6 +406,7 @@ dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;dis
       <div class="teller">
         <div id="opTeller"></div>
         <div style="margin-top:4px"><button class="chip knopje" id="opNiveau" title="Ander niveau"></button> <span class="chip" id="opZicht"></span></div>
+        <div style="margin-top:4px">⏱ <button class="chip knopje" data-od="-0.5" title="Korter">−</button> <span id="opDuur"></span> <button class="chip knopje" data-od="0.5" title="Langer">+</button></div>
         <div class="uploads" id="uploads2" style="margin-top:4px"></div>
       </div>
     </div>
@@ -287,7 +426,7 @@ dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;dis
         <video id="terugkijk" class="verborgen" loop playsinline muted></video>
         <span class="label" id="camLabel">📷 Jij</span>
         <div class="aftel verborgen" id="aftelGetal"></div>
-        <span class="rec verborgen" id="rec">● OPNAME</span>
+        <span class="rec verborgen" id="rec">● Gebaar nu!</span>
         <div class="balk verborgen" id="balk"><i id="balkI"></i></div>
       </div>
     </div>
@@ -316,6 +455,35 @@ dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;dis
 </div>
 <dialog id="kijkVenster"><b class="titel" id="kijkTitel" style="font-size:24px"></b><video id="kijkVideo" muted loop playsinline autoplay></video>
   <div style="text-align:center"><button class="knop" id="kijkDicht">Sluiten</button></div></dialog>
+<dialog id="woordkaart">
+  <b class="titel" id="wkTitel" style="font-size:30px"></b> <span id="wkInfo" style="margin-left:8px"></span>
+  <div class="duo"><div><video id="wkOud" muted loop playsinline autoplay></video><b id="wkOudTekst"></b></div>
+    <div id="wkEigenVak"><video id="wkEigen" muted loop playsinline autoplay></video><b id="wkEigenTekst"></b></div></div>
+  <div class="pm" style="margin:12px 0">⏱ Opnameduur <button data-wkd="-0.5">−</button><span id="wkDuur"></span><button data-wkd="0.5">+</button></div>
+  <div class="knoppen" id="wkKnoppen" style="justify-content:flex-start"></div>
+</dialog>
+<dialog id="vergelijk"><b class="titel" id="vgTitel" style="font-size:28px"></b>
+  <div class="duo"><div><video id="vgNieuw" muted loop playsinline autoplay></video><b>🎥 Jullie video</b></div><div><video id="vgOud" muted loop playsinline autoplay></video><b>Voorbeeld</b></div></div>
+  <div style="text-align:center;margin-top:12px"><button class="knop" id="vgDicht">Sluiten</button></div></dialog>
+<dialog id="instVenster" style="width:min(720px,94vw)">
+  <h2 style="font-size:24px">⚙️ Instellingen</h2>
+  <p class="klein" style="margin:4px 0 8px">Blijven op deze laptop bewaard.</p>
+  <div class="instelling"><div class="t">Voorbeeld<small>Hoe vaak je het gebaar ziet voordat het aftellen begint.</small></div>
+    <div class="keus" id="iVb"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="0">Tot ik op spatie druk</button></div></div>
+  <div class="instelling"><div class="t">Aftellen</div><div class="keus" id="iAftel"><button data-v="1">1 s</button><button data-v="2">2 s</button><button data-v="3">3 s</button><button data-v="5">5 s</button></div></div>
+  <div class="instelling"><div class="t">Opnameduur<small>Past bij elk voorbeeld. Zijn ze allemaal te kort of te lang? Dan pas je het hier aan.</small></div>
+    <div class="pm"><button data-tempo="-0.5">−</button><span id="iTempo"></span><button data-tempo="0.5">+</button></div></div>
+  <div class="instelling"><div class="t">🔔 Piepjes</div><div class="keus" id="iPiep"><button data-v="0">Uit</button><button data-v="1">Aan</button></div></div>
+  <div class="instelling"><div class="t">🪞 Camera spiegelen<small>Alleen wat jij ziet; de opname is nooit gespiegeld.</small></div><div class="keus" id="iSpiegel"><button data-v="0">Uit</button><button data-v="1">Aan</button></div></div>
+  <div class="instelling"><div class="t">📷 Camera</div><select id="iCamera" style="width:auto;max-width:300px"></select></div>
+  <div class="instelling"><div class="t" style="flex-basis:100%">💡 Verlichting via Homey<small>Bij het starten gaat <b>signbattle-aan</b> naar je Homey, en 2 minuten na de laatste opname <b>signbattle-uit</b>. Maak in Homey een Flow: <b>Als</b> › Logica › Webhook event <b>signbattle-aan</b> › <b>Dan</b> je twee lampen aan, zo fel als je wilt. Je Homey-ID staat in de Homey-app bij Meer › Instellingen › Algemeen.</small></div>
+    <input type="text" id="iHomey" placeholder="Homey-ID" autocomplete="off" spellcheck="false" style="width:250px">
+    <button class="knop wit klein" id="iLichtAan">Test aan</button><button class="knop wit klein" id="iLichtUit">Test uit</button><small class="fout" id="iHomeyFout"></small></div>
+  <div class="instelling" id="iMapRij"><div class="t">💾 Kopie in hoge kwaliteit<small>De app gebruikt kleine filmpjes. Kies een map en elke goede opname komt daar ook in HD, voor later.</small></div>
+    <button class="knop wit klein" id="iMap"></button><button class="knop wit klein" id="iMapWeg" title="Niet meer bewaren">✖</button></div>
+  <div class="knoppen"><button class="knop" id="iDicht">Klaar</button><button class="knop wit" id="iUitloggen">Uitloggen</button></div>
+</dialog>
+<div id="kader"></div>
 
 <script>
 'use strict';
@@ -330,7 +498,7 @@ const NIVEAUS = ['Beginner', 'Gevorderd', 'Expert'];
 const NIVEAU_EMOJI = { Beginner: '🐣', Gevorderd: '🚀', Expert: '🏆' };
 
 const $ = (id) => document.getElementById(id);
-const toon = (id) => ['slot', 'login', 'wachtrij', 'opname'].forEach((s) => $(s).classList.toggle('verborgen', s !== id));
+const toon = (id) => ['slot', 'login', 'thuis', 'serie', 'nakijken', 'wachtrij', 'opname'].forEach((s) => $(s).classList.toggle('verborgen', s !== id));
 const lees = (k, std) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? std; } catch (e) { return std; } };
 const bewaar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
@@ -338,6 +506,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const film = (g, f) => `${BRON}/api/media/film/${f}?gloss=${g}`;
 
 let data = null;              // {app, themas, alles}
+let verbonden = false;        // is de stand van de server binnen?
 let zoekbaar = null;          // [{woord, n, g, f, niveau}]
 let sessie = lees(OPSLAG.sessie, null);
 let beheerder = false;
@@ -426,36 +595,39 @@ $('uitloggen').onclick = () => {
 async function verder() {
   if (!lees(OPEN, 0)) { toon('slot'); $('slotWw').focus(); return; }
   if (!sessie) { toon('login'); $('loginMail').focus(); return; }
-  toon('wachtrij');
-  $('wie').textContent = '👤 ' + sessie.user.email;
+  toon('thuis');
+  $('wie').textContent = $('thWie').textContent = '👤 ' + sessie.user.email;
   try {
     beheerder = !!(await api('POST', '/rest/v1/rpc/is_beheerder', '{}'));
     // Je eigen groepen (mijn_groepen); is de database nog niet bijgewerkt, dan alleen voor beheerders zoals vroeger.
     groepen = await api('POST', '/rest/v1/rpc/mijn_groepen', '{}').catch(async () =>
       beheerder ? ((await api('POST', '/rest/v1/rpc/app_beheer_overzicht', '{}')) || {}).groepen || [] : []) || [];
-    const v = await api('GET', '/rest/v1/videos?select=woord,status');
+    const v = await haalAlles('GET', '/rest/v1/videos?select=woord,status&order=gemaakt');
+    mijnStatus = new Map(v.map((x) => [norm(x.woord), x.status]));
     opgenomen = new Set(v.filter((x) => x.status !== 'afgewezen').map((x) => norm(x.woord)));
     await haalBestaand();
+    verbonden = true; laatsteFout = '';
   } catch (err) {
+    verbonden = false;
     if (/401|JWT|refresh/i.test(err.message)) { localStorage.removeItem(OPSLAG.sessie); sessie = null; return verder(); }
     $('wie').textContent += ' · ⚠️ ' + err.message;
   }
   if (!beheerder && inst.zicht === 'iedereen') inst.zicht = 'wacht';
   if (!data) {
-    data = await (await fetch('data.json')).json();
+    data = await (await fetch('data.json?v=2')).json();
     zoekbaar = data.app.map((a) => ({ woord: a[0], g: a[1], f: a[2], niveau: a[3] }))
       .concat(data.alles.map((a) => ({ woord: a[0], g: a[1], f: a[2], niveau: null })));
     zoekbaar.forEach((z) => { z.n = norm(z.woord); });
     vulThemas(); vulThemaKeus();
   }
   tekenInstellingen(); tekenApp(); tekenRij();
+  await startVervangen();
 }
 
 // ---------------------------------------------------------------- bestaat dit woord al? (eigenaar 2026-12-26)
 async function haalBestaand() {
-  // Nog zonder supabase/15 bestaat verborgen_films niet: dan is er gewoon niets onzichtbaar.
-  const [e, f] = await Promise.all([api('POST', '/rest/v1/rpc/spel_videos', '{}').catch(() => []),
-    api('POST', '/rest/v1/rpc/verborgen_films', '{}').catch(() => [])]);
+  // Geen antwoord = fout, niet "niets": anders lijkt alles nog niet vervangen en neem je het dubbel op.
+  const [e, f] = await Promise.all([haalAlles('POST', '/rest/v1/rpc/spel_videos'), api('POST', '/rest/v1/rpc/verborgen_films', '{}')]);
   eigenVideos = e || []; weg = new Set((f || []).map(Number));
   themasKunnen = await api('GET', '/rest/v1/videos?select=themas&limit=1').then(() => true, () => false);
   vulThemaKeus(); tekenThemas();
@@ -750,10 +922,11 @@ async function vulCameras() {
   try {
     const d = (await navigator.mediaDevices.enumerateDevices()).filter((x) => x.kind === 'videoinput');
     $('camera').innerHTML = '<option value="">Standaard</option>' + d.map((x, i) => `<option value="${esc(x.deviceId)}">${esc(x.label || 'Camera ' + (i + 1))}</option>`).join('');
-    $('camera').value = d.some((x) => x.deviceId === inst.camera) ? inst.camera : '';
+    $('iCamera').innerHTML = $('camera').innerHTML;
+    $('camera').value = $('iCamera').value = d.some((x) => x.deviceId === inst.camera) ? inst.camera : '';
   } catch (e) {}
 }
-$('camera').onchange = () => { inst.camera = $('camera').value; bewaar(OPSLAG.inst, inst); stopCamera(); };
+$('camera').onchange = $('iCamera').onchange = (e) => { inst.camera = e.target.value; bewaar(OPSLAG.inst, inst); stopCamera(); };
 
 // ---------------------------------------------------------------- uploaden (achter elkaar, op de achtergrond)
 let uploadKetting = Promise.resolve();
@@ -795,7 +968,8 @@ let stroom = null, tekenLus = 0, recorder = null, stukjes = [], stopTimer = 0, a
 let staat = 'uit';   // uit | klaar | aftellen | opname | kijken | einde
 const doek = document.createElement('canvas'); doek.width = 640; doek.height = 360;   // wat opgenomen wordt (nooit gespiegeld)
 const ctx = doek.getContext('2d');
-const camDoek = $('camDoek'), zctx = camDoek.getContext('2d');                                 // wat jij ziet (eventueel gespiegeld)
+const camDoek = $('camDoek');
+let zicht = camDoek;                                                                           // wat jij ziet (eventueel gespiegeld)
 const cam = document.createElement('video'); cam.muted = true; cam.playsInline = true;
 const MIME = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
 
@@ -806,8 +980,9 @@ async function startCamera() {
   const test = new URLSearchParams(location.search).get('testvideo');   // alleen om te testen zonder camera
   if (test) { cam.src = test; cam.loop = true; stroom = { getTracks: () => [] }; }
   else {
-    stroom = await navigator.mediaDevices.getUserMedia({ audio: false,
-      video: { width: { ideal: 1280 }, height: { ideal: 720 }, ...(inst.camera ? { deviceId: { exact: inst.camera } } : {}) } });
+    const vraag = (extra) => navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 }, ...extra } });
+    // Gekozen camera even niet aangesloten? Dan gewoon de standaardcamera.
+    stroom = await vraag(inst.camera ? { deviceId: { exact: inst.camera } } : {}).catch((e) => { if (inst.camera && /Overconstrained|NotFound/.test(e.name)) return vraag({}); throw e; });
     cam.srcObject = stroom;
   }
   await cam.play();
@@ -818,6 +993,8 @@ async function startCamera() {
       let sw = vw, sh = vw * 9 / 16;
       if (sh > vh) { sh = vh; sw = vh * 16 / 9; }
       ctx.drawImage(cam, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, 640, 360);
+      if (hdAan) HD.getContext('2d').drawImage(cam, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, 1280, 720);
+      const zctx = zicht.getContext('2d');
       zctx.setTransform(inst.spiegel ? -1 : 1, 0, 0, 1, inst.spiegel ? 640 : 0, 0);
       zctx.drawImage(doek, 0, 0);
       zctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -834,7 +1011,7 @@ function stopCamera() {
 
 async function naarOpname() {
   if (!MIME) { alert('Deze browser kan geen mp4 opnemen. Gebruik de nieuwste Edge of Chrome.'); return; }
-  toon('opname');
+  toon('opname'); lichtAan();
   staat = 'klaar';
   try { await startCamera(); } catch (e) {
     $('hint').innerHTML = '<span class="fout">📷 Geen camera: ' + esc(e.message) + '. Geef de pagina toestemming voor de camera en probeer opnieuw.</span>';
@@ -842,12 +1019,26 @@ async function naarOpname() {
   toonWoord();
 }
 function terugNaarRij() {
-  annuleer(); staat = 'uit'; stopCamera(); $('voorVideo').removeAttribute('src'); $('voorVideo').load();
+  annuleer(); staat = 'uit'; stopCamera(); lichtStraksUit(); $('voorVideo').removeAttribute('src'); $('voorVideo').load();
   toon('wachtrij'); tekenRij(); tekenApp();
 }
 $('terug').onclick = terugNaarRij;
 
 const huidig = () => rij.items[rij.pos];
+/** Hoe lang dit woord opnemen: zelf bijgesteld, anders wat bij het voorbeeld past, anders de instelling. */
+function duurOud(w) {
+  if (!w || w.duur) return w ? w.duur : inst.duur;
+  if (!w.v.length) return inst.duur;
+  const app = opFilm.get(w.v[w.vi || 0][1]);
+  if (app) return duurVan(app);
+  const d = $('voorVideo').duration;                // niet uit de app: lengte van het voorbeeld, naar boven op een halve seconde
+  return d > 0 && d < 60 ? Math.max(2, Math.min(10, Math.ceil(d * 2 + 1) / 2)) : inst.duur;
+}
+document.querySelectorAll('[data-od]').forEach((b) => b.onclick = () => {
+  const w = huidig(); b.blur(); if (!w || staat === 'einde') return;
+  w.duur = Math.max(1.5, Math.min(10, duurOud(w) + +b.dataset.od)); bewaarRij(); tekenOpname();
+});
+$('voorVideo').onloadedmetadata = () => tekenOpname();
 function toonWoord() {
   const it = huidig();
   if (!it || it.status !== 'open') { const i = rij.items.findIndex((x) => x.status === 'open'); if (i < 0) return einde(); rij.pos = i; }
@@ -878,6 +1069,7 @@ function tekenOpname() {
   const klaar = rij.items.filter((i) => i.status === 'klaar' || i.status === 'bezig').length;
   const open = rij.items.filter((i) => i.status === 'open').length;
   $('opTeller').textContent = `✅ ${klaar} · nog ${open}${rij.items.some((i) => i.status === 'over') ? ` · ⏭️ ${rij.items.filter((i) => i.status === 'over').length}` : ''}`;
+  $('opDuur').textContent = String(duurOud(w)).replace('.', ',') + ' s';
   if (w) $('opNiveau').textContent = NIVEAU_EMOJI[w.niveau] + ' ' + w.niveau;
   const gn = groepen.filter((g) => inst.groepen.includes(g.id)).map((g) => g.naam);
   $('opZicht').textContent = (inst.zicht === 'prive' ? '🔒 privé' : inst.zicht === 'iedereen' && beheerder ? '🌍 voor iedereen' : '👑 langs de beheerder') + (gn.length ? ' · 👥 ' + gn.join(', ') : '');
@@ -894,7 +1086,7 @@ function tekenOpname() {
   $('hint').textContent = {
     klaar: 'Bekijk het voorbeeld, zet je klaar en druk op spatie.',
     aftellen: 'Zet je klaar…',
-    opname: 'Gebaren maar! Stopt vanzelf na ' + inst.duur + ' s.',
+    opname: 'Gebaren maar! Stopt vanzelf na ' + $('opDuur').textContent + '.',
     kijken: 'Is hij goed? Enter = uploaden en door, R = nog een keer.',
     einde: '',
   }[staat] ?? '';
@@ -936,6 +1128,7 @@ function opnemen() {
   staat = 'aftellen'; tekenOpname();
   const stap = () => {
     if (n === 0) return begin();
+    sein('aftellen');
     $('aftelGetal').textContent = n; $('aftelGetal').classList.remove('verborgen', 'pof'); void $('aftelGetal').offsetWidth; $('aftelGetal').classList.add('pof');
     piep(660); n--;
     aftelTimer = setTimeout(stap, 1000);
@@ -961,19 +1154,20 @@ function begin() {
     tekenOpname();
   };
   recorder.start(250);
-  staat = 'opname'; tekenOpname();
+  const duur = duurOud(huidig());
+  staat = 'opname'; tekenOpname(); sein('opname');
   $('rec').classList.remove('verborgen'); $('balk').classList.remove('verborgen');
   const i = $('balkI'); i.style.transition = 'none'; i.style.transform = 'scaleX(1)'; void i.offsetWidth;
-  i.style.transition = `transform ${inst.duur}s linear`; i.style.transform = 'scaleX(0)';
-  stopTimer = setTimeout(stop, inst.duur * 1000);
+  i.style.transition = `transform ${duur}s linear`; i.style.transform = 'scaleX(0)';
+  stopTimer = setTimeout(stop, duur * 1000);
 }
 function stop() {
   clearTimeout(stopTimer);
-  if (recorder && recorder.state !== 'inactive') { piep(440, 160); recorder.stop(); }
+  if (recorder && recorder.state !== 'inactive') { piep(440, 160); recorder.stop(); sein('klaar'); }
 }
 function annuleer() {
   clearTimeout(aftelTimer); clearTimeout(stopTimer);
-  const was = staat; staat = 'klaar';
+  const was = staat; staat = 'klaar'; if (was === 'aftellen' || was === 'opname') sein('');
   if (recorder && recorder.state !== 'inactive') recorder.stop();
   recorder = null;
   if (was === 'aftellen' || was === 'opname' || was === 'kijken') { toonCamera(); tekenOpname(); }
@@ -1038,8 +1232,7 @@ document.addEventListener('keydown', (e) => {
   if (k === 't') { $('slomo').click(); return; }
   if (act) { e.preventDefault(); doe(act); }
 });
-
-verder();
 </script>
+<script src="vervangen.js?v=1"></script>
 </body>
 </html>
