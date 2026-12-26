@@ -143,6 +143,11 @@ dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;dis
 body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de strook bovenaan zelf al gekleurd */
 
 /* thuis: vervangen */
+.delen{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:12px}
+.delen button{position:relative;overflow:hidden;display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap;text-align:left;border:3px solid rgba(61,44,141,.25);background:#fff;border-radius:20px;padding:12px 18px 18px;font:inherit;font-weight:800;color:var(--inkt);cursor:pointer}
+.delen button b{font:700 21px Fredoka,sans-serif}
+.delen button.aan{border-color:var(--inkt);background:#FFF0B3}
+.delen button i{position:absolute;left:0;bottom:0;height:7px;background:var(--groen)}
 .held{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 28px;align-items:center;padding:22px 24px}
 .held .getal{font:700 60px/1 Fredoka,sans-serif}
 .held .getal+span{font-weight:800;font-size:20px;margin-left:10px}
@@ -170,6 +175,8 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
 .wk{border:2px solid rgba(61,44,141,.25);background:#fff;border-radius:999px;padding:6px 13px;font-weight:800;font-size:15px;cursor:pointer}
 .wk:hover{border-color:var(--inkt)}
 .wk.groen{background:#D6F5E4;border-color:#9FDDBB}.wk.zon{background:#FFF0B3;border-color:#E8CB62}.wk.rood{background:#FCD9DC;border-color:#EFA5AC}.wk.grijs{background:#eee;opacity:.75}
+#srOok{font:700 clamp(16px,1.6vw,24px) Nunito,sans-serif;opacity:.85}
+#srOok:empty{display:none}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 #woordkaart,#vergelijk{max-width:min(980px,94vw);width:94vw}
 
@@ -206,6 +213,9 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
 .nk button{border:0;background:rgba(61,44,141,.08);border-radius:10px;font-weight:800;font-size:17px;padding:5px 11px;cursor:pointer}
 .nk .opnieuwduur{display:none;align-items:center;gap:8px;padding:0 12px 10px;font-weight:800}.nk .opnieuwduur span{flex:1}.nk .opnieuwduur i{font-style:normal}
 .nk.mis{border-color:var(--alarm)}.nk.mis .oordeel{background:var(--alarm)}.nk.mis .beeld video{opacity:.45}.nk.mis .opnieuwduur{display:flex}
+.nk.prul{border-color:#9a93b8}.nk.prul .oordeel{background:#9a93b8}.nk.prul .beeld video{opacity:.15}.nk.prul .onder b{text-decoration:line-through;opacity:.6}
+.nk .onder{gap:6px}
+#iHomeyFout.goed{color:#0E7F40}
 .nkbalk{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--inkt);padding:14px;display:flex;gap:12px;justify-content:center;z-index:4}
 </style>
 </head>
@@ -245,6 +255,7 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
       <button class="knop wit klein" id="thAnder">➕ Andere woorden</button>
       <button class="knop wit klein" id="thInst">⚙️ Instellingen</button>
     </div>
+    <div class="delen" id="thDeel"><button data-v="app"><b>📱 In de app</b><span></span><i></i></button><button data-v="boek"><b>🌍 Rest van het woordenboek</b><span></span><i></i></button></div>
     <div class="kaart held">
       <div>
         <div><span class="getal" id="thStand">…</span><span id="thTotaal">Even laden</span></div>
@@ -268,7 +279,7 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
 
   <!-- Serie: voorbeeld, aftellen, opnemen, volgende -->
   <section id="serie" class="verborgen">
-    <div class="strook"><i class="vul" id="srVul"></i><span class="tel" id="srGetal"></span><div><div class="zeg" id="srZeg"></div><div class="w" id="srWoord"></div></div></div>
+    <div class="strook"><i class="vul" id="srVul"></i><span class="tel" id="srGetal"></span><div><div class="zeg" id="srZeg"></div><div class="w" id="srWoord"></div><div id="srOok"></div></div></div>
     <div class="srMidden">
       <div class="paneel" id="srVoor">
         <video id="srA" muted playsinline preload="auto"></video><video id="srB" class="verborgen" muted playsinline preload="auto"></video>
@@ -505,7 +516,7 @@ const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').rep
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const film = (g, f) => `${BRON}/api/media/film/${f}?gloss=${g}`;
 
-let data = null;              // {app, themas, alles}
+let data = null;              // {app, themas, groepen, alles}
 let verbonden = false;        // is de stand van de server binnen?
 let zoekbaar = null;          // [{woord, n, g, f, niveau}]
 let sessie = lees(OPSLAG.sessie, null);
@@ -614,7 +625,7 @@ async function verder() {
   }
   if (!beheerder && inst.zicht === 'iedereen') inst.zicht = 'wacht';
   if (!data) {
-    data = await (await fetch('data.json?v=2')).json();
+    data = await (await fetch('data.json?v=3')).json();
     zoekbaar = data.app.map((a) => ({ woord: a[0], g: a[1], f: a[2], niveau: a[3] }))
       .concat(data.alles.map((a) => ({ woord: a[0], g: a[1], f: a[2], niveau: null })));
     zoekbaar.forEach((z) => { z.n = norm(z.woord); });
@@ -1233,6 +1244,6 @@ document.addEventListener('keydown', (e) => {
   if (act) { e.preventDefault(); doe(act); }
 });
 </script>
-<script src="vervangen.js?v=1"></script>
+<script src="vervangen.js?v=2"></script>
 </body>
 </html>

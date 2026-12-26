@@ -8,14 +8,20 @@
   * Serie: voorbeeld → aftellen → opnemen → volgende, zonder iets aan te raken. De duur komt uit het voorbeeld (gebaarduur.py)
     en is per woord aan te passen. Grote gekleurde rand (sein) zodat je het ook ziet als je in de camera kijkt.
   * Nakijken: alles tegelijk op één scherm. Goed = voor iedereen in de app en het oude filmpje onzichtbaar (nooit gewist).
+  * 🌍 Rest van het woordenboek (eigenaar 2026-12-26: "ik wil dus ook die andere 20000 woorden opnemen"): dezelfde stroom, met
+    veelgebruikte woorden eerst. De duur volgt uit de lengte van het voorbeeld zodra dat laadt. Deze video's krijgen het thema
+    "Woordenboek": in de app dan alleen in het woordenboek en het niveau 🌍 Alles, niet in de lessen en niet vooraf gedownload.
   * De laptop blijft staan: opnames die nog niet nagekeken of verstuurd zijn, staan in IndexedDB en blijven na sluiten bewaard.
 */
 
 // ---------------------------------------------------------------- bewaren op deze laptop
-const LOKAAL = { over: 'signbattle-opnemen-over', duur: 'signbattle-opnemen-duur' };
+const LOKAAL = { over: 'signbattle-opnemen-over', duur: 'signbattle-opnemen-duur', homey: 'signbattle-opnemen-homey' };
 let over = new Set(lees(LOKAAL.over, []));          // filmnummers die je oversloeg
 let eigenDuur = lees(LOKAAL.duur, {});              // {filmnummer: seconden} zelf bijgesteld
 inst = Object.assign({ perKeer: 10, vb: 1, tempo: 0, piep: true }, inst);
+// Het Homey-ID apart: een ander open tabblad met oude instellingen kan het dan niet overschrijven.
+inst.homey = lees(LOKAAL.homey, '') || inst.homey || '';
+if (inst.homey) bewaar(LOKAAL.homey, inst.homey);
 const zetInst = (k, v) => { inst[k] = v; bewaar(OPSLAG.inst, inst); };
 
 let idb = null;
@@ -42,37 +48,64 @@ let laatsteFout = '';
 function meldFout(t) { laatsteFout = t; console.error(t); if (!$('thuis').classList.contains('verborgen')) tekenMeldingen(); }
 
 // ---------------------------------------------------------------- woorden en hun stand
-let W = [];                                         // [{i, woord, g, f, niveau, duur, lengte, ook, oms, thema}], van makkelijk naar moeilijk
+let W = [];                                         // [{woord, g, f, niveau, duur, lengte, ook, oms, thema, boek, versie}], van makkelijk naar moeilijk
+let G = [];                                         // [{naam, kop, boek, items}] thema's van het leerpad, daarna de blokken van het woordenboek
+const BOEK = 'Woordenboek';                         // themanaam waaraan de app deze video's herkent; niet veranderen
 let opFilm = new Map();
 let stand = new Map();                              // film → 'klaar' | 'half' | 'uit' | 'open'
 function maakWoorden() {
-  W = []; opFilm = new Map();
-  data.themas.forEach((t, ti) => {
-    t.items = [];
-    for (const i of t.w) {
+  W = []; opFilm = new Map(); G = data.themas.map((t) => ({ naam: t.naam, kop: `${NIVEAU_EMOJI[t.niveau]} ${t.niveau}`, boek: false, items: [] }));
+  data.themas.forEach((dt, ti) => {
+    const t = G[ti];
+    for (const i of dt.w) {
       const [woord, g, f, niveau, duur, lengte, ook, oms] = data.app[i];
       let w = opFilm.get(f);
-      if (!w) { w = { woord, g, f, niveau, duur, lengte, ook, oms, thema: ti }; opFilm.set(f, w); W.push(w); }
+      if (!w) { w = { woord, g, f, niveau, duur, lengte, ook, oms, thema: ti, boek: false }; opFilm.set(f, w); W.push(w); }
       if (!t.items.includes(w)) t.items.push(w);
     }
   });
+  let i = 0;
+  for (const [naam, kop, aantal, versie] of data.groepen) {
+    const items = data.alles.slice(i, i += aantal).map(([woord, g, f, ook]) =>
+      ({ woord, g, f, niveau: 'Expert', duur: 3.5, lengte: 3, ook: ook || [], oms: '', thema: G.length, boek: true, versie: !!versie }));
+    items.forEach((w) => { opFilm.set(w.f, w); W.push(w); });
+    G.push({ naam, kop, boek: true, items });
+  }
 }
-let eigenOpWoord = new Map();
+/** Lengte van het voorbeeld is bekend: daarmee de opnameduur schatten (gemeten op de 2.000 filmpjes van de app: 3% komt 0,5 s tekort). */
+function meetDuur(w, lengte) {
+  if (!w || !w.boek || w.gemeten || !Number.isFinite(lengte) || lengte <= 0) return;
+  w.gemeten = true; w.lengte = Math.round(lengte * 10) / 10;
+  w.duur = Math.min(10, Math.max(2, Math.ceil((0.757 * lengte + 1.22) * 2) / 2));
+}
+// Een opname onthoudt in zijn nummer welk filmpje hij vervangt: van "lopen" zijn er wel 15 versies met hetzelfde woord.
+const nieuwId = (film) => crypto.randomUUID().slice(0, 24) + '5b5b' + film.toString(16).padStart(8, '0');
+const filmUitId = (id) => { const m = /-5b5b([0-9a-f]{8})$/i.exec(id || ''), f = m ? parseInt(m[1], 16) : 0; return opFilm.has(f) ? f : 0; };
+let eigenOpWoord = new Map(), eigenOpFilm = new Map();
 function rekenStand() {
-  eigenOpWoord = new Map();
-  for (const v of eigenVideos) { const n = norm(v.woord); if (!eigenOpWoord.has(n)) eigenOpWoord.set(n, []); eigenOpWoord.get(n).push(v); }
+  eigenOpWoord = new Map(); eigenOpFilm = new Map();
+  for (const v of eigenVideos) {
+    const f = filmUitId(v.id), m = f ? eigenOpFilm : eigenOpWoord, k = f || norm(v.woord);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(v);
+  }
   stand = new Map(W.map((w) => {
-    const klaar = (eigenOpWoord.get(norm(w.woord)) || []).some((v) => v.iedereen), uit = weg.has(w.f);
+    const klaar = eigenVan(w).some((v) => v.iedereen), uit = weg.has(w.f);
     return [w.f, klaar && uit ? 'klaar' : klaar ? 'half' : uit ? 'uit' : 'open'];
   }));
 }
-const eigenVan = (w) => eigenOpWoord.get(norm(w.woord)) || [];
+const GEEN = [];
+const eigenVan = (w) => {
+  const f = eigenOpFilm.get(w.f) || GEEN, n = (!w.versie && eigenOpWoord.size && eigenOpWoord.get(norm(w.woord))) || GEEN;
+  return f.length && n.length ? f.concat(n) : f.length ? f : n;
+};
+const inDeel = (w) => w.boek === (inst.deel === 'boek');
 const clipVan = (w) => clips.find((c) => c.film === w.f && c.staat !== 'hd');
 const isKlaar = (w) => stand.get(w.f) === 'klaar';
-const wachtOpBeheer = (w) => !beheerder && ['wacht', 'goed'].includes(mijnStatus.get(norm(w.woord)));
+const wachtOpBeheer = (w) => !beheerder && !w.versie && ['wacht', 'goed'].includes(mijnStatus.get(norm(w.woord)));
 const teDoen = (w) => !isKlaar(w) && stand.get(w.f) !== 'half' && !clipVan(w) && !over.has(w.f) && !wachtOpBeheer(w);
 /** Eerst wat nu nergens te zien is (oude al uit, nog geen eigen), dan de gewone volgorde. */
-const volgorde = (l = W) => l.filter(teDoen).sort((a, b) => (stand.get(b.f) === 'uit') - (stand.get(a.f) === 'uit'));
+const volgorde = (l = W.filter(inDeel)) => l.filter(teDoen).sort((a, b) => (stand.get(b.f) === 'uit') - (stand.get(a.f) === 'uit'));
 const duurVan = (w) => Math.max(1.5, Math.min(10, eigenDuur[w.f] ?? (w.duur + inst.tempo)));
 const seconden = (s) => String(s).replace('.', ',') + ' s';
 const tijdVoor = (l) => l.reduce((n, w) => n + w.lengte * (inst.vb || 1) + inst.aftel + duurVan(w) + 1.2, 0);
@@ -87,6 +120,21 @@ async function haalAlles(methode, pad) {
     uit.push(...l);
     if (l.length < 1000) return uit;
   }
+}
+/** 📦 Hoeveel staat er op de server? Gratis plan van Supabase: 1 GB. Pas tellen als het ergens op begint te lijken. */
+const OPSLAG_MAX = 1e9;
+let opslag = 0;
+async function meetOpslag() {
+  if (eigenVideos.length < 1500) return;
+  try {
+    let som = 0;
+    for (let n = 0; ; n += 1000) {
+      const l = await api('POST', '/storage/v1/object/list/videos', JSON.stringify({ prefix: sessie.user.id, limit: 1000, offset: n })) || [];
+      som += l.reduce((s, x) => s + ((x.metadata && x.metadata.size) || 0), 0);
+      if (l.length < 1000) break;
+    }
+    opslag = som; if (!$('thuis').classList.contains('verborgen')) tekenMeldingen();
+  } catch (e) { /* alleen een waarschuwing vooraf; volgende keer weer */ }
 }
 let laatstVers = 0;
 async function versStand() {
@@ -110,12 +158,18 @@ function naarThuis() {
 }
 function tekenThuis() {
   if (!W.length) return;
-  const klaar = W.filter(isKlaar).length, open = volgorde(), nu = open.slice(0, inst.perKeer || open.length);
+  const boek = inst.deel === 'boek', deel = W.filter(inDeel), klaar = deel.filter(isKlaar).length, open = volgorde(deel), nu = open.slice(0, inst.perKeer || open.length);
+  keuzes('thDeel', boek ? 'boek' : 'app', (v) => { zetInst('deel', v); tekenThuis(); });
+  document.querySelectorAll('#thDeel button').forEach((b) => {
+    const l = W.filter((w) => w.boek === (b.dataset.v === 'boek')), k = l.filter(isKlaar).length;
+    b.querySelector('span').textContent = verbonden ? `${k.toLocaleString('nl')} van ${l.length.toLocaleString('nl')}` : '';
+    b.querySelector('i').style.width = k / l.length * 100 + '%';
+  });
   $('thWie').textContent = '👤 ' + sessie.user.email;
   $('thStand').textContent = klaar.toLocaleString('nl');
-  $('thTotaal').textContent = `van ${W.length.toLocaleString('nl')} filmpjes vervangen`;
-  $('thMeter').style.width = Math.max(klaar ? 0.6 : 0, klaar / W.length * 100) + '%';
-  $('thRest').textContent = open.length ? `Nog ${open.length.toLocaleString('nl')} woorden, samen ${tijdTekst(tijdVoor(open))} opnemen.` : '🎉 Alles is opgenomen!';
+  $('thTotaal').textContent = `van ${deel.length.toLocaleString('nl')} filmpjes vervangen`;
+  $('thMeter').style.width = Math.max(klaar ? 0.6 : 0, klaar / deel.length * 100) + '%';
+  $('thRest').textContent = open.length ? `Nog ${open.length.toLocaleString('nl')} woorden, samen ${tijdTekst(tijdVoor(open))} opnemen.` : boek ? '🎉 Alles is opgenomen!' : '🎉 Alles uit de app is opgenomen! Hierna kun je verder met de rest van het woordenboek.';
   if (!verbonden) {   // stand onbekend: niet op goed geluk opnemen
     $('thStand').textContent = '…'; $('thTotaal').textContent = 'Geen verbinding met de server';
     $('thRest').textContent = 'Ik probeer het vanzelf opnieuw.'; $('thVolgende').textContent = ''; $('thLijst').innerHTML = '';
@@ -141,6 +195,7 @@ function tekenMeldingen() {
     weg_.length && `<div class="meld ${fout.length ? 'rood' : ''}"><span>${fout.length ? `❌ <b>${fout.length} nog niet verstuurd.</b> Ze staan veilig op deze laptop en gaan vanzelf opnieuw. <small>${esc(fout[0].fout)}</small>` : `⏳ ${weg_.length} aan het versturen…`}</span>${fout.length ? '<button class="knop klein" data-m="stuur">Nu proberen</button>' : ''}</div>`,
     half && `<div class="meld"><span>🎥 Bij <b>${half} ${half === 1 ? 'woord' : 'woorden'}</b> staat jullie video al voor iedereen, maar het oude filmpje ook nog.</span><button class="knop klein lagune" data-m="half">🙈 Oude uitzetten</button></div>`,
     hd && `<div class="meld"><span>💾 <b>${hd}</b> ${hd === 1 ? 'kopie wacht' : 'kopieën wachten'} op de map op deze laptop.</span><button class="knop klein lagune" data-m="hd">Nu bewaren</button></div>`,
+    opslag > OPSLAG_MAX * 0.6 && `<div class="meld ${opslag > OPSLAG_MAX * 0.85 ? 'rood' : 'zon'}"><span>📦 De gratis opslag is voor <b>${Math.round(opslag / OPSLAG_MAX * 100)}%</b> vol. De video's moeten verhuizen voordat hij vol is; vraag dat aan Claude.</span></div>`,
     laatsteFout && `<div class="meld rood"><span>⚠️ ${esc(laatsteFout)}</span><button class="knop wit klein" data-m="oke">Oké</button></div>`,
   ].filter(Boolean).join('');
 }
@@ -167,22 +222,25 @@ function woordChip(w) {
     s === 'open' && eigenVan(w).length ? ['', '🎥'] : CHIP[s];
   return `<button class="wk ${kl}" data-f="${w.f}">${em ? em + ' ' : ''}${esc(w.woord)}</button>`;
 }
+const nl = (n) => n.toLocaleString('nl');
 const themaStand = (t) => { const k = t.items.filter(isKlaar).length; return { k, n: t.items.length, over: t.items.filter(teDoen).length }; };
 const FILTERS = { doen: (w) => !isKlaar(w), klaar: isKlaar, over: (w) => over.has(w.f) && !isKlaar(w) };
 function tekenLijst() {
   const zoek = norm($('thZoek').value);
   keuzes('thFilter', filter, (v) => { filter = v; tekenLijst(); });
-  document.querySelectorAll('#thFilter button').forEach((b) => { const f = FILTERS[b.dataset.v]; b.querySelector('i').textContent = (f ? W.filter(f).length : W.length).toLocaleString('nl'); });
+  const deel = W.filter(inDeel);
+  document.querySelectorAll('#thFilter button').forEach((b) => { const f = FILTERS[b.dataset.v]; b.querySelector('i').textContent = nl(f ? deel.filter(f).length : deel.length); });
   if (zoek || filter === 'klaar' || filter === 'over') {
-    const l = W.filter((w) => (!FILTERS[filter] || FILTERS[filter](w)) && (!zoek || norm(w.woord).includes(zoek) || w.ook.some((s) => norm(s).includes(zoek))));
+    const l = (zoek ? W : deel).filter((w) => (!FILTERS[filter] || FILTERS[filter](w)) && (!zoek || norm(w.woord).includes(zoek) || w.ook.some((s) => norm(s).includes(zoek))));
     if (zoek) l.sort((a, b) => (norm(b.woord) === zoek) - (norm(a.woord) === zoek) || (norm(b.woord).startsWith(zoek)) - (norm(a.woord).startsWith(zoek)));
     $('thLijst').innerHTML = `<div class="wks">${l.slice(0, 500).map(woordChip).join('') || '<span class="klein">Niets gevonden.</span>'}</div>` +
-      (l.length > 500 ? `<p class="klein">… en nog ${l.length - 500}</p>` : '');
+      (l.length > 500 ? `<p class="klein">… en nog ${nl(l.length - 500)}</p>` : '');
     return;
   }
   const open = new Set([...document.querySelectorAll('#thLijst details[open]')].map((d) => d.dataset.t));
-  $('thLijst').innerHTML = NIVEAUS.map((niv) => {
-    const ts = data.themas.map((t, ti) => [t, ti]).filter(([t]) => t.niveau === niv);
+  const gs = G.map((t, ti) => [t, ti]).filter(([t]) => t.boek === (inst.deel === 'boek'));
+  $('thLijst').innerHTML = [...new Set(gs.map(([t]) => t.kop))].map((kop) => {
+    const ts = gs.filter(([t]) => t.kop === kop);
     const ws = [...new Set(ts.flatMap(([t]) => t.items))];
     const rijen = ts.map(([t, ti]) => {
       const s = themaStand(t);
@@ -190,23 +248,24 @@ function tekenLijst() {
       return `<details class="thema${s.k === s.n ? ' af' : ''}" data-t="${ti}"${open.has(String(ti)) ? ' open' : ''}><summary><span class="n">${esc(t.naam)}</span>` +
         `<span class="mm"><i style="width:${s.k / s.n * 100}%"></i></span><span class="a">${s.k === s.n ? '✅' : `${s.k}/${s.n}`}</span></summary><div class="wks"></div></details>`;
     }).join('');
-    return `<h3 class="wereld">${NIVEAU_EMOJI[niv]} ${niv} <span class="klein">${ws.filter(isKlaar).length} van ${ws.length}</span></h3><div class="themas">${rijen}</div>`;
+    return `<h3 class="wereld">${esc(kop)} <span class="klein">${nl(ws.filter(isKlaar).length)} van ${nl(ws.length)}</span></h3><div class="themas">${rijen}</div>`;
   }).join('');
   document.querySelectorAll('#thLijst details').forEach((d) => { d.ontoggle = () => vulThema(d); if (d.open) vulThema(d); });
 }
 function vulThema(d) {
   if (!d.open) return;
-  const t = data.themas[+d.dataset.t], s = themaStand(t);
-  d.querySelector('.wks').innerHTML = (s.over ? `<button class="knop klein groen" data-neem="${d.dataset.t}">🎬 Neem dit thema op (${s.over})</button>` : '') +
+  const t = G[+d.dataset.t], s = themaStand(t);
+  d.querySelector('.wks').innerHTML = (s.over ? `<button class="knop klein groen" data-neem="${d.dataset.t}">🎬 Neem dit ${t.boek ? 'blok' : 'thema'} op (${s.over})</button>` : '') +
     t.items.filter((w) => filter !== 'doen' || !isKlaar(w)).map(woordChip).join('');
 }
 $('thLijst').onclick = (e) => {
   const n = e.target.closest('[data-neem]'), c = e.target.closest('[data-f]');
-  if (n) startSerie(volgorde(data.themas[+n.dataset.neem].items));
+  if (n) startSerie(volgorde(G[+n.dataset.neem].items));
   else if (c) toonWoordkaart(opFilm.get(+c.dataset.f));
 };
 $('thZoek').oninput = tekenLijst;
 $('thStart').onclick = () => startSerie(volgorde().slice(0, inst.perKeer || undefined));
+$('wkOud').onloadedmetadata = () => { meetDuur(kaartW, $('wkOud').duration); $('wkDuur').textContent = seconden(duurVan(kaartW)); };
 $('thAnder').onclick = () => { toon('wachtrij'); tekenInstellingen(); tekenApp(); tekenRij(); };
 $('rijThuis').onclick = naarThuis;
 
@@ -216,7 +275,7 @@ function toonWoordkaart(w) {
   kaartW = w;
   const s = stand.get(w.f), eig = eigenVan(w), v = eig.find((x) => x.iedereen) || eig.find((x) => x.eigen) || eig[0];
   $('wkTitel').textContent = w.woord;
-  $('wkInfo').innerHTML = [data.themas[w.thema].naam, NIVEAU_EMOJI[w.niveau] + ' ' + w.niveau, w.ook.length ? 'Ook wel: ' + w.ook.join(', ') : '', w.oms].filter(Boolean).map((x) => `<span class="chip">${esc(x)}</span>`).join(' ');
+  $('wkInfo').innerHTML = [G[w.thema].naam, G[w.thema].kop, w.ook.length ? 'Ook wel: ' + w.ook.join(', ') : '', w.oms].filter(Boolean).map((x) => `<span class="chip">${esc(x)}</span>`).join(' ');
   $('wkOud').src = film(w.g, w.f); $('wkOudTekst').textContent = weg.has(w.f) ? '🙈 Oude filmpje (staat uit)' : 'Oude filmpje';
   $('wkEigenVak').classList.toggle('verborgen', !v);
   if (v) laadEigen(v.pad, $('wkEigen'));
@@ -226,6 +285,7 @@ function toonWoordkaart(w) {
     `<button class="knop groen" data-k="neem">🎬 ${s === 'klaar' || v ? 'Opnieuw opnemen' : 'Opnemen'}</button>`,
     v && s !== 'klaar' && beheerder && v.eigen && `<button class="knop lagune" data-k="gebruik">✅ Deze gebruiken, oude uit</button>`,
     weg.has(w.f) && beheerder && '<button class="knop wit" data-k="terug">↩️ Oude filmpje terugzetten</button>',
+    s === 'open' && beheerder && !v && '<button class="knop wit" data-k="weg">🙈 Uitzetten zonder eigen video</button>',
     s !== 'klaar' && `<button class="knop wit" data-k="over">${over.has(w.f) ? '↩️ Toch doen' : '⏭ Overslaan'}</button>`,
     '<button class="knop wit" data-k="dicht">Sluiten</button>'].filter(Boolean).join('');
   if (!$('woordkaart').open) $('woordkaart').showModal();
@@ -251,17 +311,20 @@ $('wkKnoppen').onclick = async (e) => {
     if (actie === 'gebruik') {
       const v = eigenVan(w).find((x) => x.iedereen) || eigenVan(w).find((x) => x.eigen);
       if (!v.iedereen) { await rpc('vraag_iedereen', { v: v.id }); await rpc('beoordeel', { v: v.id, goed: true }); }
-      if (themasKunnen && !(v.themas || []).length) await rpc('zet_themas', { v: v.id, nieuwe: [themaNaam(data.themas[w.thema].naam)] });
+      if (themasKunnen && !(v.themas || []).length) await rpc('zet_themas', { v: v.id, nieuwe: [themaVoor(w)] });
       v.iedereen = true;
       await zetOudUit(w);
+    } else if (actie === 'weg') {            // niet nodig, bv. een naam: oude uit en niet meer vragen
+      await zetOudUit(w); zetOver(w, true);
     } else if (actie === 'terug') {
       const r = ((await rpc('app_beheer_onzichtbaar', {})) || []).find((x) => Number(x.film) === w.f);
       if (r) await rpc('app_beheer_zichtbaar', { rij: r.id });
-      weg.delete(w.f); rekenStand();
+      weg.delete(w.f); zetOver(w, false); rekenStand();
     }
     toonWoordkaart(w); tekenThuis();
   } catch (err) { alert('Dat lukte niet: ' + err.message); b.disabled = false; }
 };
+const themaVoor = (w) => w.boek ? BOEK : themaNaam(G[w.thema].naam);
 const rpc = (naam, body) => api('POST', '/rest/v1/rpc/' + naam, JSON.stringify(body));
 async function zetOudUit(w) {
   if (!weg.has(w.f)) { await rpc('app_beheer_verberg', { film_id: w.f, gloss_id: w.g, naam: w.woord }); weg.add(w.f); }
@@ -300,6 +363,7 @@ srVideos.forEach((v) => {
     if (S.staat !== 'voorbeeld' || v !== S.video) return;
     if (inst.vb && ++S.keer >= inst.vb) aftellen(); else { v.currentTime = 0; v.play().catch(() => {}); }
   };
+  v.onloadedmetadata = () => { meetDuur(opFilm.get(+v.dataset.f), v.duration); if (S.staat === 'voorbeeld' && v === S.video) tekenSerie(); };
   v.onerror = () => { v.dataset.mis = '1'; if (S.staat === 'voorbeeld' && v === S.video) tekenSerie(); };
 });
 function voorbeeld() {
@@ -364,7 +428,7 @@ function opnameKlaar() {
   const af = S.klaarmaken(); S.recs.forEach((r) => r.stop()); S.recs = [];
   af.then(([blob, hd]) => {
     clips.filter((c) => c.film === w.f && c.staat === 'nakijken').forEach(wisClip);   // nieuwe poging vervangt de vorige
-    const c = { id: crypto.randomUUID(), film: w.f, blob, hd, staat: 'nakijken', tijd: Date.now(), duur };
+    const c = { id: nieuwId(w.f), film: w.f, blob, hd, staat: 'nakijken', tijd: Date.now(), duur };
     clips.push(c); bewaarClip(c); zetOver(w, false);
   });
   const beurt = S.beurt;
@@ -405,6 +469,7 @@ function tekenSerie() {
   const w = nuW(), s = S.staat;
   $('serie').dataset.staat = s;
   $('srWoord').textContent = s === 'klaar' ? 'Klaar!' : w ? w.woord : '';
+  $('srOok').textContent = w && w.versie && s !== 'klaar' ? w.ook.slice(0, 3).join(', ') : '';
   $('srGetal').textContent = s === 'aftellen' ? S.tel : s === 'klaar' ? '✓' : '';
   $('srZeg').textContent = { laden: 'Camera aan…', voorbeeld: 'Kijk even', aftellen: 'Zet je klaar', opname: 'Gebaar nu!', klaar: '', pauze: '⏸ Pauze' }[s] || '';
   $('srTeller').textContent = `${Math.min(S.pos + 1, S.items.length)} van ${S.items.length}`;
@@ -436,28 +501,32 @@ function naarNakijken() {
   $('nkRaster').innerHTML = kijkLijst.map((c, i) => {
     const w = opFilm.get(c.film);
     return `<div class="nk" data-i="${i}" tabindex="0"><div class="beeld"><video src="${kijkUrls[i]}" muted loop autoplay playsinline></video>${i < 10 ? `<span class="nr">${(i + 1) % 10}</span>` : ''}<span class="oordeel"></span></div>` +
-      `<div class="onder"><b>${esc(w.woord)}</b><button data-groot="${i}" title="Naast het voorbeeld bekijken">🔍</button></div>` +
+      `<div class="onder"><b>${esc(w.woord)}</b><button data-groot="${i}" title="Naast het voorbeeld bekijken">🔍</button><button data-weg="${i}" title="Deze opname verwijderen (Delete)">🗑️</button></div>` +
       `<div class="opnieuwduur"><span>⏱ <i></i></span><button data-nd="-0.5" title="Korter">−</button><button data-nd="0.5" title="Langer">+</button></div></div>`;
   }).join('');
-  $('nkUitleg').textContent = beheerder ? 'Tik op een filmpje dat opnieuw moet. De rest gaat voor iedereen in de app en het oude filmpje gaat uit.'
-    : 'Tik op een filmpje dat opnieuw moet. De rest gaat naar de beheerder.';
+  $('nkUitleg').textContent = beheerder ? 'Tik op een filmpje dat opnieuw moet, of op 🗑️ om hem weg te gooien. De rest gaat voor iedereen in de app en het oude filmpje gaat uit.'
+    : 'Tik op een filmpje dat opnieuw moet, of op 🗑️ om hem weg te gooien. De rest gaat naar de beheerder.';
   scrollTo(0, 0); tekenNakijken();
 }
 function tekenNakijken() {
   document.querySelectorAll('.nk').forEach((el) => {
     const c = kijkLijst[+el.dataset.i];
-    el.classList.toggle('mis', !!c.mis); el.querySelector('.oordeel').textContent = c.mis ? '🔁' : '✓';
+    el.classList.toggle('mis', !!c.mis); el.classList.toggle('prul', !!c.prul); el.querySelector('.oordeel').textContent = c.prul ? '🗑️' : c.mis ? '🔁' : '✓';
+    el.querySelector('[data-weg]').textContent = c.prul ? '↩️' : '🗑️'; el.querySelector('[data-weg]').title = c.prul ? 'Toch houden' : 'Deze opname verwijderen (Delete)';
     el.querySelector('.opnieuwduur i').textContent = seconden(duurVan(opFilm.get(c.film)));
   });
-  const mis = kijkLijst.filter((c) => c.mis).length, goed = kijkLijst.length - mis;
-  $('nkKlaar').innerHTML = (goed ? `✅ ${goed} goed` : '') + (goed && mis ? ' · ' : '') + (mis ? `🔁 ${mis} opnieuw opnemen` : '') + '<kbd>Enter</kbd>';
+  const prul = kijkLijst.filter((c) => c.prul).length, mis = kijkLijst.filter((c) => c.mis).length, goed = kijkLijst.length - mis - prul;
+  $('nkKlaar').innerHTML = [goed && `✅ ${goed} goed`, mis && `🔁 ${mis} opnieuw opnemen`, prul && `🗑️ ${prul} weg`].filter(Boolean).join(' · ') + '<kbd>Enter</kbd>';
 }
+/** Tik = opnieuw opnemen, 🗑️ = weggooien (het woord komt terug in de lijst). Kan tot Enter nog terug. */
+const keur = (c, wat) => { const aan = !c[wat]; c.mis = c.prul = false; c[wat] = aan; tekenNakijken(); };
 $('nkRaster').onclick = (e) => {
   const el = e.target.closest('.nk'); if (!el) return;
   const c = kijkLijst[+el.dataset.i], d = e.target.closest('[data-nd]');
   if (e.target.closest('[data-groot]')) return toonVergelijk(c);
-  if (d) pasDuurAan(opFilm.get(c.film), +d.dataset.nd); else c.mis = !c.mis;
-  tekenNakijken();
+  if (e.target.closest('[data-weg]')) return keur(c, 'prul');
+  if (!d) return keur(c, 'mis');
+  pasDuurAan(opFilm.get(c.film), +d.dataset.nd); tekenNakijken();
 };
 function toonVergelijk(c) {
   const w = opFilm.get(c.film);
@@ -466,12 +535,12 @@ function toonVergelijk(c) {
 }
 $('vergelijk').onclose = () => ['vgOud', 'vgNieuw'].forEach((id) => { $(id).removeAttribute('src'); $(id).load(); });
 $('vgDicht').onclick = () => $('vergelijk').close();
-$('nkLater').onclick = naarThuis;
+$('nkLater').onclick = () => { kijkLijst.filter((c) => c.prul).forEach(wisClip); naarThuis(); };
 $('nkKlaar').onclick = async () => {
   const opnieuw = [];
   if (hdMap) await hdToestemming();
   for (const c of kijkLijst) {
-    if (c.mis) { opnieuw.push(opFilm.get(c.film)); wisClip(c); } else { c.staat = 'uploaden'; delete c.mis; bewaarClip(c); }
+    if (c.prul) wisClip(c); else if (c.mis) { opnieuw.push(opFilm.get(c.film)); wisClip(c); } else { c.staat = 'uploaden'; delete c.mis; delete c.prul; bewaarClip(c); }
   }
   kijkLijst = []; $('nkRaster').innerHTML = '';
   verstuur();
@@ -495,7 +564,7 @@ function verstuur() {
   })().finally(() => { versturen = null; });
 }
 async function verstuurClip(c) {
-  const w = opFilm.get(c.film), pad = `${sessie.user.id}/${c.id}.mp4`, themas = themasKunnen ? [themaNaam(data.themas[w.thema].naam)] : [];
+  const w = opFilm.get(c.film), pad = `${sessie.user.id}/${c.id}.mp4`, themas = themasKunnen ? [themaVoor(w)] : [];
   const vorige = eigenVan(w).filter((v) => v.iedereen && v.id !== c.id);
   await eenKeer(api('POST', `/storage/v1/object/videos/${pad}`, c.blob, 'video/mp4'));
   await eenKeer(api('POST', '/rest/v1/videos', JSON.stringify(Object.assign({ id: c.id, woord: w.woord, pad, synoniemen: w.ook, omschrijving: w.oms || null, niveau: w.niveau },
@@ -532,7 +601,7 @@ async function schrijfHd(c) {
   try {
     if (!hdMap || (await hdMap.queryPermission({ mode: 'readwrite' })) !== 'granted') return false;
     const w = opFilm.get(c.film), veilig = (s) => s.replace(/[\\/:*?"<>|]+/g, ' ').replace(/[. ]+$/, '').trim();
-    const map = await hdMap.getDirectoryHandle(veilig(themaNaam(data.themas[w.thema].naam)), { create: true });
+    const map = await hdMap.getDirectoryHandle(w.boek ? BOEK : veilig(themaVoor(w)), { create: true });
     const f = await (await map.getFileHandle(`${veilig(w.woord)} (${w.f}).mp4`, { create: true })).createWritable();
     await f.write(c.hd); await f.close();
     return true;
@@ -561,17 +630,22 @@ function tekenLicht() {
   $('thLicht').checked = !!inst.licht;
   $('thLichtUitleg').textContent = inst.licht && !inst.homey ? 'Vul eerst je Homey-ID in bij ⚙️ Instellingen.' : '';
 }
-function openInst() { tekenInst2(); vulCameras(); $('iHomey').value = inst.homey || ''; $('iHomeyFout').textContent = ''; $('instVenster').showModal(); }
+const homeyTekst = (t, goed) => { $('iHomeyFout').textContent = t; $('iHomeyFout').classList.toggle('goed', !!goed); };
+function openInst() {
+  inst.homey = lees(LOKAAL.homey, '');
+  tekenInst2(); vulCameras(); $('iHomey').value = inst.homey; homeyTekst(inst.homey ? '✓ Onthouden op deze laptop.' : '', true); $('instVenster').showModal();
+}
 $('thLicht').onchange = (e) => { zetInst('licht', e.target.checked); e.target.blur(); tekenLicht(); if (inst.licht && !inst.homey) { openInst(); $('iHomey').focus(); } };
-$('iHomey').onchange = () => {
+/** Meteen bij typen of plakken bewaren, niet pas als je het veld verlaat. */
+$('iHomey').oninput = $('iHomey').onchange = (e) => {
   const s = $('iHomey').value.trim(), id = homeyId(s);
-  $('iHomeyFout').textContent = s && !id ? 'Dit lijkt geen Homey-ID.' : '';
-  if (id || !s) { zetInst('homey', id); $('iHomey').value = id; }
+  homeyTekst(!s ? '' : id ? '✓ Onthouden op deze laptop.' : 'Dit lijkt geen Homey-ID.', !!id);
+  if (id || !s) { zetInst('homey', id); bewaar(LOKAAL.homey, id); if (!e || e.type !== 'input') $('iHomey').value = id; }
 };
 for (const [knop, event] of [['iLichtAan', 'signbattle-aan'], ['iLichtUit', 'signbattle-uit']]) $(knop).onclick = async () => {
   $('iHomey').onchange();
-  if (!inst.homey) { $('iHomeyFout').textContent = 'Vul eerst je Homey-ID in.'; return; }
-  try { await lichtSein(event); $('iHomeyFout').textContent = '✓ Verstuurd. Reageren de lampen niet? Kijk dan de Flow in Homey na.'; } catch (e) { $('iHomeyFout').textContent = 'Geen verbinding met Homey.'; }
+  if (!inst.homey || !homeyId($('iHomey').value)) return homeyTekst($('iHomey').value.trim() ? 'Dit lijkt geen Homey-ID.' : 'Vul eerst je Homey-ID in.');
+  try { await lichtSein(event); homeyTekst('✓ Verstuurd. Reageren de lampen niet? Kijk dan de Flow in Homey na.', true); } catch (e) { homeyTekst('Geen verbinding met Homey.'); }
 };
 
 // ---------------------------------------------------------------- instellingen
@@ -606,9 +680,10 @@ document.addEventListener('keydown', (e) => {
   } else if (aan('nakijken')) {
     const el = document.activeElement.closest?.('.nk'), alle = [...document.querySelectorAll('.nk')], i = alle.indexOf(el);
     if ((k === 'enter' || k === 'pagedown') && !e.repeat) { e.preventDefault(); $('nkKlaar').click(); }
-    else if (/^\d$/.test(k) && kijkLijst[(+k + 9) % 10]) { const c = kijkLijst[(+k + 9) % 10]; c.mis = !c.mis; tekenNakijken(); }
-    else if (k === 'escape') naarThuis();
-    else if (k === ' ' && el) { e.preventDefault(); kijkLijst[i].mis = !kijkLijst[i].mis; tekenNakijken(); }
+    else if (/^\d$/.test(k) && kijkLijst[(+k + 9) % 10]) { keur(kijkLijst[(+k + 9) % 10], 'mis'); }
+    else if (k === 'escape') $('nkLater').click();
+    else if (k === ' ' && el) { e.preventDefault(); keur(kijkLijst[i], 'mis'); }
+    else if (k === 'delete' && el) keur(kijkLijst[i], 'prul');
     else if (k === 'arrowright' || k === 'arrowleft') { e.preventDefault(); alle[(i + (k === 'arrowright' ? 1 : -1) + alle.length) % alle.length]?.focus(); }
   } else if (aan('thuis') && !e.repeat) {
     if ((k === ' ' || k === 'pagedown') && !e.target.closest('button,summary') && !$('thStart').disabled) { e.preventDefault(); $('thStart').click(); }
@@ -635,7 +710,7 @@ async function startVervangen() {
     navigator.storage?.persist?.().catch(() => {});
   }
   laatstVers = Date.now(); rekenStand();
-  naarThuis(); herkans();
+  naarThuis(); herkans(); meetOpslag();
 }
 
 verder();
