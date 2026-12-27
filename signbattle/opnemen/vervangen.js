@@ -499,6 +499,11 @@ function doeSerie(act) {
     case 'terug':     // ← : de vorige bekijken, nog een keer ← = opnieuw; tijdens het opnemen meteen opnieuw
       if (['voorbeeld', 'aftellen', 'pauze', 'klaar'].includes(S.staat)) { if (S.staat === 'klaar' || S.pos > 0) terugkijken(); } else doeSerie('opnieuw');
       break;
+    case 'snij': {    // de opname die je terugkijkt bijsnijden
+      const c = S.staat === 'terug' && kijkClip(vorigeW());
+      if (c) openSnijden(c, vorigeW().woord, () => { bewaarClip(c); $('srMini').dataset.c = ''; if (S.staat === 'terug') { const v = $('srTerugVideo'); URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(c.blob); v.play().catch(() => {}); } });
+      break;
+    }
     case 'vorigeOver': doeSerie('opnieuw'); break;
     case 'opnieuw':   // tijdens het voorbeeld, de pauze of het terugkijken: de vorige; anders deze
       if (['voorbeeld', 'pauze', 'terug'].includes(S.staat)) { if (S.pos > 0) { S.pos--; aftellen(); } }
@@ -549,7 +554,7 @@ function naarNakijken() {
   $('nkRaster').innerHTML = kijkLijst.map((c, i) => {
     const w = opFilm.get(c.film);
     return `<div class="nk" data-i="${i}" tabindex="0"><div class="beeld"><video src="${kijkUrls[i]}" muted loop autoplay playsinline></video>${i < 10 ? `<span class="nr">${(i + 1) % 10}</span>` : ''}<span class="oordeel"></span></div>` +
-      `<div class="onder"><b>${esc(w.woord)}</b><button data-groot="${i}" title="Naast het voorbeeld bekijken">🔍</button><button data-weg="${i}" title="Deze opname verwijderen (Delete)">🗑️</button></div>` +
+      `<div class="onder"><b>${esc(w.woord)}</b><button data-groot="${i}" title="Naast het voorbeeld bekijken">👀</button><button data-snij="${i}" title="Bijsnijden: inzoomen en verschuiven">🔲</button><button data-weg="${i}" title="Deze opname verwijderen (Delete)">🗑️</button></div>` +
       `<div class="opnieuwduur"><span>⏱ <i></i></span><button data-nd="-0.5" title="Korter">−</button><button data-nd="0.5" title="Langer">+</button></div></div>`;
   }).join('');
   $('nkUitleg').textContent = beheerder ? 'Tik op een filmpje dat opnieuw moet, of op 🗑️ om hem weg te gooien. De rest gaat voor iedereen in de app en het oude filmpje gaat uit.'
@@ -573,6 +578,10 @@ $('nkRaster').onclick = (e) => {
   const c = kijkLijst[+el.dataset.i], d = e.target.closest('[data-nd]');
   if (e.target.closest('[data-groot]')) return toonVergelijk(c);
   if (e.target.closest('[data-weg]')) return keur(c, 'prul');
+  if (e.target.closest('[data-snij]')) return openSnijden(c, opFilm.get(c.film).woord, (klaar) => klaar.forEach((x) => {
+    const i = kijkLijst.indexOf(x); bewaarClip(x); if (i < 0) return;
+    URL.revokeObjectURL(kijkUrls[i]); kijkUrls[i] = URL.createObjectURL(x.blob); document.querySelector(`.nk[data-i="${i}"] video`).src = kijkUrls[i];
+  }), kijkLijst.filter((x) => x !== c && !x.prul && !x.mis));
   if (!d) return keur(c, 'mis');
   pasDuurAan(opFilm.get(c.film), +d.dataset.nd); tekenNakijken();
 };
@@ -588,7 +597,7 @@ $('nkKlaar').onclick = async () => {
   const opnieuw = [];
   if (hdMap) await hdToestemming();
   for (const c of kijkLijst) {
-    if (c.prul) wisClip(c); else if (c.mis) { opnieuw.push(opFilm.get(c.film)); wisClip(c); } else { c.staat = 'uploaden'; delete c.mis; delete c.prul; bewaarClip(c); }
+    if (c.prul) wisClip(c); else if (c.mis) { opnieuw.push(opFilm.get(c.film)); wisClip(c); } else { c.staat = 'uploaden'; ['mis', 'prul', 'bron', 'hdBron', 'snede'].forEach((k) => delete c[k]); bewaarClip(c); }
   }
   kijkLijst = []; $('nkRaster').innerHTML = '';
   verstuur();
@@ -723,7 +732,7 @@ document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input[type=text],input[type=email],input[type=password],textarea,select') || document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase(), aan = (id) => !$(id).classList.contains('verborgen');
   if (aan('serie')) {
-    const act = { ' ': 'door', enter: 'door', pagedown: 'door', arrowright: 'door', r: 'opnieuw', pageup: 'terug', arrowleft: 'terug', w: 'nogeens', s: 'over', arrowup: 'langer', arrowdown: 'korter', t: 'traag',
+    const act = { ' ': 'door', enter: 'door', pagedown: 'door', arrowright: 'door', r: 'opnieuw', pageup: 'terug', arrowleft: 'terug', w: 'nogeens', s: 'over', arrowup: 'langer', arrowdown: 'korter', t: 'traag', b: 'snij',
       p: 'pauze', escape: S.staat === 'pauze' ? 'stop' : 'pauze' }[k];
     if (act) { e.preventDefault(); if (!e.repeat) doeSerie(act); }
   } else if (aan('nakijken')) {
@@ -762,4 +771,3 @@ async function startVervangen() {
   naarThuis(); herkans(); meetOpslag();
 }
 
-verder();

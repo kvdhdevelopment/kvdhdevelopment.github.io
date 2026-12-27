@@ -198,7 +198,7 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
 #serie[data-staat=voorbeeld] .paneel{width:50%;height:auto;max-height:100%}
 #serie:not([data-staat=voorbeeld]) #srVoor{display:none}
 #serie[data-staat=opname] .gids,#serie[data-staat=klaar] .gids{display:none}
-.gids{position:absolute;inset:0;width:100%;height:100%;opacity:.6}
+.gids{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;opacity:.6}
 .srOnder{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px 26px;padding:0 5vmin 5vmin}
 .srOnder .knoppen{margin:0;justify-content:center}.srOnder .rechts{justify-self:end;display:flex;align-items:center;gap:20px}.srOnder .t{font-weight:800;font-size:18px;white-space:nowrap}
 /* vorige opname: vaste plek linksonder, altijd dezelfde twee knoppen */
@@ -211,6 +211,15 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
 #serie[data-staat=terug] #srTerug{display:block}#serie[data-staat=terug] #srCam{display:none}
 #serie[data-staat=terug] .strook{background:var(--zon)}
 @media(max-width:1000px){.srOnder{grid-template-columns:1fr auto}.srOnder .knoppen{grid-column:1/-1;grid-row:1}}
+/* 🔍 zoomen en bijsnijden */
+.zoombar{position:absolute;right:10px;bottom:10px;display:flex;gap:4px;background:rgba(255,255,255,.92);border-radius:999px;padding:3px}
+.zoombar button{border:0;background:none;border-radius:999px;font:800 15px Nunito,sans-serif;color:var(--inkt);min-width:34px;height:32px;padding:0 8px;cursor:pointer}
+.zoombar button:hover{background:rgba(61,44,141,.12)}
+canvas.schuif{cursor:grab;touch-action:none}canvas.schuif:active{cursor:grabbing}
+#serie[data-staat=opname] .zoombar,#serie[data-staat=klaar] .zoombar,#opname[data-staat=opname] .zoombar,#opname[data-staat=kijken] .zoombar{display:none}
+#opname:not([data-staat=kijken]) #snLos{display:none}
+#snijden{width:min(980px,94vw);max-width:none}#snijden .paneel{max-height:62vh;margin:12px auto 8px;max-width:calc(62vh*16/9)}#snijden p{margin:0 0 6px;font-size:16px}
+#snijden label{display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer}#snijden label.verborgen{display:none}#snijden input{width:20px;height:20px}
 #srMis{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;background:#111;font-weight:800;padding:20px}
 
 /* nakijken */
@@ -301,7 +310,7 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
         <canvas id="srDoek" width="640" height="360"></canvas>
         <svg class="gids" viewBox="0 0 640 360" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round"><ellipse cx="320" cy="98" rx="42" ry="55"/><path d="M296 150c0 22-14 28-46 36-34 9-46 34-50 78l-8 94M344 150c0 22 14 28 46 36 34 9 46 34 50 78l8 94"/></svg>
       </div>
-      <div class="paneel" id="srTerug"><video id="srTerugVideo" muted loop playsinline></video></div>
+      <div class="paneel" id="srTerug"><video id="srTerugVideo" muted loop playsinline></video><div class="rechtsboven"><button data-act="snij" title="Inzoomen en verschuiven (B)">🔲 Bijsnijden</button></div></div>
     </div>
     <div class="srOnder">
       <div><div id="srVorige" class="verborgen"><video id="srMini" muted playsinline preload="auto" data-act="terug" title="Terugkijken (←)"></video>
@@ -450,6 +459,7 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
         <canvas id="camDoek" width="640" height="360"></canvas>
         <video id="terugkijk" class="verborgen" loop playsinline muted></video>
         <span class="label" id="camLabel">📷 Jij</span>
+        <div class="rechtsboven"><button id="snLos" title="Inzoomen en verschuiven">🔲 Bijsnijden</button></div>
         <div class="aftel verborgen" id="aftelGetal"></div>
         <span class="rec verborgen" id="rec">● Gebaar nu!</span>
         <div class="balk verborgen" id="balk"><i id="balkI"></i></div>
@@ -490,6 +500,11 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
 <dialog id="vergelijk"><b class="titel" id="vgTitel" style="font-size:28px"></b>
   <div class="duo"><div><video id="vgNieuw" muted loop playsinline autoplay></video><b>🎥 Jullie video</b></div><div><video id="vgOud" muted loop playsinline autoplay></video><b>Voorbeeld</b></div></div>
   <div style="text-align:center;margin-top:12px"><button class="knop" id="vgDicht">Sluiten</button></div></dialog>
+<dialog id="snijden"><b class="titel" id="snTitel" style="font-size:26px"></b>
+  <div class="paneel" id="snVak"><canvas id="snDoek" width="640" height="360"></canvas></div>
+  <p class="klein" id="snTekst"></p>
+  <label id="snAlleRij" class="verborgen"><input type="checkbox" id="snAlle"> <span id="snAlleTekst"></span></label>
+  <div class="knoppen"><button class="knop groen" id="snGoed">✅ Bewaren</button><button class="knop wit" id="snDicht">Annuleren</button></div></dialog>
 <dialog id="instVenster" style="width:min(720px,94vw)">
   <h2 style="font-size:24px">⚙️ Instellingen</h2>
   <p class="klein" style="margin:4px 0 8px">Blijven op deze laptop bewaard.</p>
@@ -973,7 +988,7 @@ async function vulCameras() {
     $('camera').value = $('iCamera').value = d.some((x) => x.deviceId === inst.camera) ? inst.camera : '';
   } catch (e) {}
 }
-$('camera').onchange = $('iCamera').onchange = (e) => { inst.camera = e.target.value; bewaar(OPSLAG.inst, inst); stopCamera(); };
+$('camera').onchange = $('iCamera').onchange = (e) => { inst.camera = e.target.value; bewaar(OPSLAG.inst, inst); stopCamera(); tekenZoom(); };
 
 // ---------------------------------------------------------------- uploaden (achter elkaar, op de achtergrond)
 let uploadKetting = Promise.resolve();
@@ -1033,14 +1048,13 @@ async function startCamera() {
     cam.srcObject = stroom;
   }
   await cam.play();
-  vulCameras();
+  vulCameras(); tekenZoom();
   const teken = () => {
     const vw = cam.videoWidth, vh = cam.videoHeight;
     if (vw && vh) {
-      let sw = vw, sh = vw * 9 / 16;
-      if (sh > vh) { sh = vh; sw = vh * 16 / 9; }
-      ctx.drawImage(cam, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, 640, 360);
-      if (hdAan) HD.getContext('2d').drawImage(cam, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, 1280, 720);
+      const deel = stuk(camSnede(), vw, vh);           // 🔍 ingezoomd en verschoven (uitsnede.js)
+      ctx.drawImage(cam, ...deel, 0, 0, 640, 360);
+      if (hdAan) HD.getContext('2d').drawImage(cam, ...deel, 0, 0, 1280, 720);
       const zctx = zicht.getContext('2d');
       zctx.setTransform(inst.spiegel ? -1 : 1, 0, 0, 1, inst.spiegel ? 640 : 0, 0);
       zctx.drawImage(doek, 0, 0);
@@ -1112,6 +1126,7 @@ function toonWoord() {
   tekenBestaat(); tekenErbij();
 }
 function tekenOpname() {
+  $('opname').dataset.staat = staat;
   const w = huidig();
   const klaar = rij.items.filter((i) => i.status === 'klaar' || i.status === 'bezig').length;
   const open = rij.items.filter((i) => i.status === 'open').length;
@@ -1264,7 +1279,7 @@ function doe(act) {
   }
 }
 document.addEventListener('keydown', (e) => {
-  if ($('opname').classList.contains('verborgen') || $('kijkVenster').open || e.target.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($('opname').classList.contains('verborgen') || document.querySelector('dialog[open]') || e.target.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
   const act = {
     ' ': { klaar: 'opnemen', opname: 'stop' }[staat],
@@ -1280,6 +1295,8 @@ document.addEventListener('keydown', (e) => {
   if (act) { e.preventDefault(); doe(act); }
 });
 </script>
-<script src="vervangen.js?v=5"></script>
+<script src="vervangen.js?v=6"></script>
+<script src="uitsnede.js?v=1"></script>
+<script>verder();</script>
 </body>
 </html>
