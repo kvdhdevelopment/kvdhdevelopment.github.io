@@ -123,20 +123,36 @@ async function haalAlles(methode, pad) {
     if (l.length < 1000) return uit;
   }
 }
-/** 📦 Hoeveel staat er op de server? Gratis plan van Supabase: 1 GB. Pas tellen als het ergens op begint te lijken. */
-const OPSLAG_MAX = 1e9;
-let opslag = 0;
+/**
+ * 📦 Opslag (eigenaar 2026-12-26). Een opname komt binnen bij Supabase (gratis 1 GB) en gaat, zodra hij voor iedereen is, naar
+ * Cloudflare R2 (gratis 10 GB). De kopie bij Supabase blijft nog 14 dagen staan voor telefoons met een oudere app; raakt het
+ * daar vol, dan 2 dagen. Er wordt pas gewist als Cloudflare bevestigt dat hij daar precies hetzelfde is aangekomen (grootte en md5).
+ */
+const OPSLAG_MAX = 1e9, BEWAAR_DAGEN = 14, OPRUIMEN_PER_KEER = 300;
+let opslag = 0, bijCloudflare = null, opruimBezig = false;
 async function meetOpslag() {
-  if (eigenVideos.length < 1500) return;
+  if (!beheerder || !eigenVideos.length || opruimBezig) return;
+  opruimBezig = true;
   try {
-    let som = 0;
+    fetch(VIDEOS + '/stand', { headers: { apikey: SLEUTEL } }).then((r) => r.json()).then((s) => { bijCloudflare = s; if (!$('thuis').classList.contains('verborgen')) tekenMeldingen(); }).catch(() => {});
+    const er = [];
     for (let n = 0; ; n += 1000) {
       const l = await api('POST', '/storage/v1/object/list/videos', JSON.stringify({ prefix: sessie.user.id, limit: 1000, offset: n })) || [];
-      som += l.reduce((s, x) => s + ((x.metadata && x.metadata.size) || 0), 0);
-      if (l.length < 1000) break;
+      er.push(...l); if (l.length < 1000) break;
     }
-    opslag = som; if (!$('thuis').classList.contains('verborgen')) tekenMeldingen();
-  } catch (e) { /* alleen een waarschuwing vooraf; volgende keer weer */ }
+    const maat = (x) => (x.metadata && x.metadata.size) || 0;
+    opslag = er.reduce((s, x) => s + maat(x), 0);
+    const dagen = opslag > 0.6 * OPSLAG_MAX ? 2 : BEWAAR_DAGEN, openbaar = new Set(eigenVideos.filter((v) => v.iedereen).map((v) => v.pad));
+    const oud = er.filter((x) => maat(x) && openbaar.has(`${sessie.user.id}/${x.name}`) && Date.now() - new Date(x.created_at) > dagen * 86400000).slice(0, OPRUIMEN_PER_KEER);
+    for (const x of oud) {
+      const pad = `${sessie.user.id}/${x.name}`, r = await fetch(`${VIDEOS}/v/${pad}`, { method: 'HEAD', cache: 'no-store', headers: { apikey: SLEUTEL } });
+      if (!r.ok) { if (r.status >= 500) break; continue; }
+      const md5 = (t) => (/^"?([0-9a-f]{32})"?$/i.exec(t || '') || [])[1], a = md5(x.metadata.eTag), b = md5(r.headers.get('etag'));
+      if (r.headers.get('x-opslag') !== 'r2' || +r.headers.get('content-length') !== maat(x) || (a && b && a !== b)) continue;
+      await api('DELETE', `/storage/v1/object/videos/${pad}`); opslag -= maat(x);
+    }
+    if (!$('thuis').classList.contains('verborgen')) tekenMeldingen();
+  } catch (e) { /* volgende keer weer */ } finally { opruimBezig = false; }
 }
 let laatstVers = 0;
 async function versStand() {
@@ -198,7 +214,8 @@ function tekenMeldingen() {
     half && `<div class="meld"><span>🎥 Bij <b>${half} ${half === 1 ? 'woord' : 'woorden'}</b> staat jullie video al voor iedereen, maar het oude filmpje ook nog.</span><button class="knop klein lagune" data-m="half">🙈 Oude uitzetten</button></div>`,
     !hdMap && window.showDirectoryPicker && W.some(isKlaar) && `<div class="meld zon"><span>💾 Kies één keer een map op deze laptop. Daar komt van elke opname een kopie in hoge kwaliteit; die zijn nodig om de video's later klein én scherp in de app te zetten.</span><button class="knop klein" data-m="map">Kies een map</button></div>`,
     hd && `<div class="meld"><span>💾 <b>${hd}</b> ${hd === 1 ? 'kopie wacht' : 'kopieën wachten'} op de map op deze laptop.</span><button class="knop klein lagune" data-m="hd">Nu bewaren</button></div>`,
-    opslag > OPSLAG_MAX * 0.6 && `<div class="meld ${opslag > OPSLAG_MAX * 0.85 ? 'rood' : 'zon'}"><span>📦 De gratis opslag is voor <b>${Math.round(opslag / OPSLAG_MAX * 100)}%</b> vol. De video's moeten verhuizen voordat hij vol is; vraag dat aan Claude.</span></div>`,
+    opslag > OPSLAG_MAX * 0.85 && `<div class="meld rood"><span>📦 De tijdelijke opslag bij Supabase is voor <b>${Math.round(opslag / OPSLAG_MAX * 100)}%</b> vol. Wat ouder is dan 2 dagen verhuist vanzelf naar Cloudflare; wacht even met heel veel nieuwe opnames.</span></div>`,
+    bijCloudflare && bijCloudflare.bytes > bijCloudflare.max * 0.8 && `<div class="meld zon"><span>📦 De gratis opslag bij Cloudflare is voor <b>${Math.round(bijCloudflare.bytes / bijCloudflare.max * 100)}%</b> vol. Er komen nooit vanzelf kosten; als hij vol is, blijven nieuwe video's bij Supabase staan.</span></div>`,
     laatsteFout && `<div class="meld rood"><span>⚠️ ${esc(laatsteFout)}</span><button class="knop wit klein" data-m="oke">Oké</button></div>`,
   ].filter(Boolean).join('');
 }
@@ -299,8 +316,7 @@ function toonWoordkaart(w) {
 async function laadEigen(pad, el) {
   el.removeAttribute('src');
   try {
-    const r = await fetch(`${SB}/storage/v1/object/authenticated/videos/${pad}`, { headers: { apikey: SLEUTEL, Authorization: 'Bearer ' + await token() } });
-    if (r.ok) { el.src = URL.createObjectURL(await r.blob()); el.play().catch(() => {}); }
+    el.src = URL.createObjectURL(await haalVideo(pad, eigenVideos.some((v) => v.pad === pad && v.iedereen))); el.play().catch(() => {});
   } catch (e) { /* geen verbinding: leeg vak */ }
 }
 $('woordkaart').onclose = () => ['wkOud', 'wkEigen'].forEach((id) => { const v = $(id); if (v.src.startsWith('blob:')) URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); });
@@ -577,6 +593,7 @@ async function verstuurClip(c) {
   await rpc('vraag_iedereen', { v: c.id });
   if (beheerder) {
     await rpc('beoordeel', { v: c.id, goed: true });
+    fetch(`${VIDEOS}/v/${pad}`, { method: 'HEAD', headers: { apikey: SLEUTEL } }).catch(() => {});   // meteen naar Cloudflare; anders bij de eerste kijker
     await zetOudUit(w);
     // Opnieuw opgenomen: de vorige eigen video ook uit (niet gewist), anders staan ze er allebei.
     for (const v of vorige) { await rpc('app_beheer_verberg', { video_id: v.id, naam: v.woord }); eigenVideos = eigenVideos.filter((x) => x !== v); }

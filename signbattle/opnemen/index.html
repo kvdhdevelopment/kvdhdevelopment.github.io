@@ -638,9 +638,31 @@ async function verder() {
 }
 
 // ---------------------------------------------------------------- bestaat dit woord al? (eigenaar 2026-12-26)
+// 📦 Openbare video's staan bij Cloudflare R2 (cloudflare/worker.js in de app-repo), privé en gedeeld bij Supabase.
+const VIDEOS = 'https://signbattle-videos.kvdhdevelopment.workers.dev';
+/** Video ophalen; lukt het bij de één niet, dan bij de ander. */
+async function haalVideo(pad, openbaar) {
+  const inlog = { Authorization: 'Bearer ' + await token() };
+  const bronnen = [() => fetch(`${SB}/storage/v1/object/authenticated/videos/${pad}`, { headers: { apikey: SLEUTEL, ...inlog } }), () => fetch(`${VIDEOS}/v/${pad}`, { headers: { apikey: SLEUTEL, ...(openbaar ? {} : inlog) } })];
+  let fout; for (const b of openbaar ? bronnen.reverse() : bronnen) { try { const r = await b(); if (r.ok) return await r.blob(); fout = new Error(String(r.status)); } catch (e) { fout = e; } }
+  throw fout;
+}
+/** Eigen video's: de eerste keer alles, daarna alleen wat er veranderd is (supabase/17). */
+let eigenStand = null;        // {wie, nu, lijst: Map(id → video)}
+const controle = async (ids) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ids.sort().join(''))))].map((b) => b.toString(16).padStart(2, '0')).join('');
+async function haalEigen() {
+  const vraag = (sinds) => api('POST', '/rest/v1/rpc/spel_videos_nieuw', JSON.stringify({ sinds }));
+  const wie = sessie.user.id; let s = eigenStand && eigenStand.wie === wie ? eigenStand : null, w;
+  try { w = await vraag(s ? s.nu : null); } catch (e) { if (/^404/.test(e.message)) return haalAlles('POST', '/rest/v1/rpc/spel_videos'); throw e; }
+  const lijst = new Map(s ? s.lijst : []); w.videos.forEach((x) => lijst.set(x.id, x));
+  if (s && await controle([...lijst.keys()]) !== w.som) { w = await vraag(null); lijst.clear(); w.videos.forEach((x) => lijst.set(x.id, x)); }
+  eigenStand = { wie, nu: w.nu, lijst };
+  return [...lijst.values()];
+}
+
 async function haalBestaand() {
   // Geen antwoord = fout, niet "niets": anders lijkt alles nog niet vervangen en neem je het dubbel op.
-  const [e, f] = await Promise.all([haalAlles('POST', '/rest/v1/rpc/spel_videos'), api('POST', '/rest/v1/rpc/verborgen_films', '{}')]);
+  const [e, f] = await Promise.all([haalEigen(), api('POST', '/rest/v1/rpc/verborgen_films', '{}')]);
   eigenVideos = e || []; weg = new Set((f || []).map(Number));
   weergaven = await api('POST', '/rest/v1/rpc/weergaven', '{}').catch(() => null) || weergaven;   // supabase/16
   themasKunnen = await api('GET', '/rest/v1/videos?select=themas&limit=1').then(() => true, () => false);
@@ -695,9 +717,7 @@ async function kijk(woord, src, pad) {
   $('kijkVenster').showModal();
   try {
     if (pad) {
-      const r = await fetch(`${SB}/storage/v1/object/authenticated/videos/${pad}`, { headers: { apikey: SLEUTEL, Authorization: 'Bearer ' + await token() } });
-      if (!r.ok) throw new Error(String(r.status));
-      src = kijkUrl = URL.createObjectURL(await r.blob());
+      src = kijkUrl = URL.createObjectURL(await haalVideo(pad, eigenVideos.some((v) => v.pad === pad && v.iedereen)));
     }
     $('kijkVideo').src = src; $('kijkVideo').play().catch(() => {});
   } catch (e) { $('kijkTitel').textContent = 'Deze video kon niet geladen worden.'; }
@@ -1247,6 +1267,6 @@ document.addEventListener('keydown', (e) => {
   if (act) { e.preventDefault(); doe(act); }
 });
 </script>
-<script src="vervangen.js?v=3"></script>
+<script src="vervangen.js?v=4"></script>
 </body>
 </html>
