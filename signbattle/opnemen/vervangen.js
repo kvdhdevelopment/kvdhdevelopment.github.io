@@ -206,11 +206,12 @@ function keuzes(id, waarde, zet) {
   document.querySelectorAll(`#${id} button`).forEach((b) => { b.classList.toggle('aan', b.dataset.v === String(waarde)); b.onclick = () => { zet(b.dataset.v); b.blur(); }; });
 }
 function tekenMeldingen() {
+  tekenInlog();
   const kijk = clipsIn('nakijken').length, weg_ = clipsIn('uploaden'), fout = weg_.filter((c) => c.fout), hd = clipsIn('hd').length;
   const half = beheerder ? W.filter((w) => stand.get(w.f) === 'half').length : 0;
   $('thMeld').innerHTML = [
     kijk && `<div class="meld zon"><span>👀 <b>${kijk} ${kijk === 1 ? 'opname' : 'opnames'}</b> om na te kijken</span><button class="knop klein" data-m="kijk">Nakijken <kbd>N</kbd></button></div>`,
-    weg_.length && `<div class="meld ${fout.length ? 'rood' : ''}"><span>${fout.length ? `❌ <b>${fout.length} nog niet verstuurd.</b> Ze staan veilig op deze laptop en gaan vanzelf opnieuw. <small>${esc(fout[0].fout)}</small>` : `⏳ ${weg_.length} aan het versturen…`}</span>${fout.length ? '<button class="knop klein" data-m="stuur">Nu proberen</button>' : ''}</div>`,
+    weg_.length && !inlogKwijt && `<div class="meld ${fout.length ? 'rood' : ''}"><span>${fout.length ? `❌ <b>${fout.length} nog niet verstuurd.</b> Ze staan veilig op deze laptop en gaan vanzelf opnieuw. <small>${esc(fout[0].fout)}</small>` : `⏳ ${weg_.length} aan het versturen…`}</span>${fout.length ? '<button class="knop klein" data-m="stuur">Nu proberen</button>' : ''}</div>`,
     half && `<div class="meld"><span>🎥 Bij <b>${half} ${half === 1 ? 'woord' : 'woorden'}</b> staat jullie video al voor iedereen, maar het oude filmpje ook nog.</span><button class="knop klein lagune" data-m="half">🙈 Oude uitzetten</button></div>`,
     !hdMap && window.showDirectoryPicker && W.some(isKlaar) && `<div class="meld zon"><span>💾 Kies één keer een map op deze laptop. Daar komt van elke opname een kopie in hoge kwaliteit; die zijn nodig om de video's later klein én scherp in de app te zetten.</span><button class="knop klein" data-m="map">Kies een map</button></div>`,
     hd && `<div class="meld"><span>💾 <b>${hd}</b> ${hd === 1 ? 'kopie wacht' : 'kopieën wachten'} op de map op deze laptop.</span><button class="knop klein lagune" data-m="hd">Nu bewaren</button></div>`,
@@ -300,8 +301,9 @@ function toonWoordkaart(w) {
   $('wkInfo').innerHTML = [G[w.thema].naam, G[w.thema].kop, bekeken(w) ? `👀 ${nl(bekeken(w))}× bekeken` : '', w.ook.length ? 'Ook wel: ' + w.ook.join(', ') : '', w.oms].filter(Boolean).map((x) => `<span class="chip">${esc(x)}</span>`).join(' ');
   $('wkOud').src = film(w.g, w.f); $('wkOudTekst').textContent = weg.has(w.f) ? '🙈 Oude filmpje (staat uit)' : 'Oude filmpje';
   $('wkEigenVak').classList.toggle('verborgen', !v);
-  if (v) laadEigen(v.pad, $('wkEigen'));
-  $('wkEigenTekst').textContent = v ? (v.iedereen ? '🎥 Jullie video' : '🎥 Eigen video (nog niet voor iedereen)') : '';
+  const naam = v ? (v.iedereen ? '🎥 Jullie video' : '🎥 Eigen video (nog niet voor iedereen)') : '';
+  $('wkEigenTekst').textContent = naam && '⏳ Laden…';
+  if (v) laadEigen(v.pad, $('wkEigen')).then((fout) => { if (kaartW === w) $('wkEigenTekst').textContent = fout ? '⚠️ ' + fout : naam; });
   $('wkDuur').textContent = seconden(duurVan(w));
   $('wkKnoppen').innerHTML = [
     `<button class="knop groen" data-k="neem">🎬 ${s === 'klaar' || v ? 'Opnieuw opnemen' : 'Opnemen'}</button>`,
@@ -312,12 +314,12 @@ function toonWoordkaart(w) {
     '<button class="knop wit" data-k="dicht">Sluiten</button>'].filter(Boolean).join('');
   if (!$('woordkaart').open) $('woordkaart').showModal();
 }
-/** Eigen video afspelen met je eigen inlog. */
+/** Eigen video afspelen; geeft een uitleg terug als het niet lukt (eigenaar 2026-12-27: niet zomaar een zwart vak). */
 async function laadEigen(pad, el) {
   el.removeAttribute('src');
   try {
     el.src = URL.createObjectURL(await haalVideo(pad, eigenVideos.some((v) => v.pad === pad && v.iedereen))); el.play().catch(() => {});
-  } catch (e) { /* geen verbinding: leeg vak */ }
+  } catch (e) { return e.uitgelogd ? 'Log opnieuw in om deze video te zien.' : /^40[34]/.test(e.message) ? 'Deze video is er niet meer.' : 'Video laden lukt nu niet. Heb je internet?'; }
 }
 $('woordkaart').onclose = () => ['wkOud', 'wkEigen'].forEach((id) => { const v = $(id); if (v.src.startsWith('blob:')) URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); });
 document.querySelectorAll('[data-wkd]').forEach((b) => b.onclick = () => { pasDuurAan(kaartW, +b.dataset.wkd); $('wkDuur').textContent = seconden(duurVan(kaartW)); });
@@ -612,6 +614,7 @@ function verstuur() {
   return versturen ??= (async () => {
     for (let c; (c = clips.find((x) => x.staat === 'uploaden' && !x.fout));) {
       try { await verstuurClip(c); } catch (e) {
+        if (e.uitgelogd) { if (!$('thuis').classList.contains('verborgen')) tekenMeldingen(); break; }   // wacht op opnieuw inloggen
         c.fout = /Failed to fetch|NetworkError/i.test(e.message) ? 'Geen internet?' : e.message;
         bewaarClip(c); console.error(e);
       }
@@ -638,7 +641,7 @@ async function verstuurClip(c) {
   opgenomen.add(norm(w.woord));
   if (c.hd && !await schrijfHd(c)) { c.staat = 'hd'; delete c.blob; await bewaarClip(c); } else await wisClip(c);
 }
-function herkans() { if (!sessie || !verbonden) return; clipsIn('uploaden').forEach((c) => { c.fout = ''; }); verstuur(); }
+function herkans() { if (!sessie || !verbonden || inlogKwijt) return; clipsIn('uploaden').forEach((c) => { c.fout = ''; }); verstuur(); }
 window.addEventListener('online', () => { if (verbonden) herkans(); else opnieuwVerbinden(); });
 let verbindt = false;
 /** Zonder verbinding gestart: elke halve minuut opnieuw, tot de stand binnen is. */
@@ -756,6 +759,11 @@ async function versThuis() {
 }
 setInterval(() => { if (!document.hidden && Date.now() - laatstVers > 600000) versThuis(); }, 60000);
 let clipsGeladen = false;
+/** Voor het inloggen: alvast weten hoeveel opnames er nog op deze laptop staan. */
+async function laadClips() {
+  if (clipsGeladen) return;
+  try { clips = await kluisDoe('clips', 'readonly', (s) => s.getAll()); } catch (e) { /* zie startVervangen */ }
+}
 /** Aangeroepen door verder() zodra je ingelogd bent en de woordenlijst er is. */
 async function startVervangen() {
   if (!W.length) maakWoorden();
@@ -768,6 +776,6 @@ async function startVervangen() {
     navigator.storage?.persist?.().catch(() => {});
   }
   laatstVers = Date.now(); rekenStand();
-  naarThuis(); herkans(); meetOpslag();
+  naarThuis(); weerIngelogd(); meetOpslag();
 }
 
