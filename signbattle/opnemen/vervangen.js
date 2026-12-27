@@ -445,16 +445,37 @@ function opnameKlaar() {
   if (S.staat !== 'opname') return;
   clearTimeout(S.stop); clearTimeout(S.timer);
   const w = nuW(), duur = Math.round((Date.now() - S.begin) / 100) / 10;
-  S.staat = 'klaar'; sein('klaar'); if (inst.piep) piep(440, 160); tekenSerie();
+  S.staat = 'klaar'; S.binnen = false; sein('klaar'); if (inst.piep) piep(440, 160); tekenSerie();
   const af = S.klaarmaken(); S.recs.forEach((r) => r.stop()); S.recs = [];
   af.then(([blob, hd]) => {
     clips.filter((c) => c.film === w.f && c.staat === 'nakijken').forEach(wisClip);   // nieuwe poging vervangt de vorige
     const c = { id: nieuwId(w.f), film: w.f, blob, hd, staat: 'nakijken', tijd: Date.now(), duur };
-    clips.push(c); bewaarClip(c); zetOver(w, false);
+    clips.push(c); bewaarClip(c); zetOver(w, false); S.binnen = true; tekenVorige();
   });
   const beurt = S.beurt;
   S.af = af;
   S.timer = setTimeout(() => { if (beurt === S.beurt) { S.pos++; voorbeeld(); } }, 700);
+}
+/** 👀 De vorige opname terugkijken (eigenaar 2026-12-27): groot en herhalend; nog een keer ← of R = opnieuw opnemen. */
+const duurW = () => S.staat === 'terug' ? vorigeW() : nuW();
+const vorigeW = () => S.items[S.staat === 'klaar' ? S.pos : S.pos - 1];
+const kijkClip = (w) => w && clips.filter((c) => c.film === w.f && c.staat === 'nakijken').pop();
+async function terugkijken() {
+  if (S.staat === 'klaar') S.pos++;                      // die opname is al binnen
+  stopTimers(); S.video?.pause(); S.staat = 'terug'; sein(''); tekenSerie();
+  const beurt = S.beurt; await S.af;
+  if (beurt !== S.beurt || S.staat !== 'terug') return;
+  const c = kijkClip(vorigeW()); if (!c) return voorbeeld();
+  const v = $('srTerugVideo'); URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(c.blob);
+  v.playbackRate = v.defaultPlaybackRate = slomo ? 0.5 : 1; v.play().catch(() => {}); tekenSerie();
+}
+/** De kaart linksonder: stilstaand beeld van de laatste opname. Weg tijdens het aftellen en opnemen. */
+function tekenVorige() {
+  const w = ['voorbeeld', 'pauze', 'klaar'].includes(S.staat) ? vorigeW() : null, c = S.staat === 'klaar' && !S.binnen ? null : kijkClip(w), m = $('srMini');
+  $('srVorige').classList.toggle('verborgen', !c);
+  if (!c) return;
+  $('srVorigeW').textContent = w.woord;
+  if (m.dataset.c !== c.id) { m.dataset.c = c.id; URL.revokeObjectURL(m.src); m.src = URL.createObjectURL(c.blob) + '#t=' + (c.duur / 2 || 1); }
 }
 async function eindeSerie() { await S.af; stopSerie(true); }
 function pauze() {
@@ -465,6 +486,7 @@ function pauze() {
 function stopSerie(kijken) {
   stopTimers(); S.staat = 'uit'; sein(''); stopCamera(); lichtStraksUit(); zicht = camDoek; hdAan = false;
   srVideos.forEach((v) => { v.pause(); v.removeAttribute('src'); v.dataset.f = ''; v.load(); }); S.video = null;
+  for (const v of [$('srTerugVideo'), $('srMini')]) { URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.dataset.c = ''; v.load(); }
   S.wakker?.release().catch(() => {}); S.wakker = null;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (kijken && clipsIn('nakijken').length) naarNakijken(); else naarThuis();
@@ -473,38 +495,43 @@ function doeSerie(act) {
   const w = nuW();
   switch (act) {
     case 'door':      // spatie: verder met de volgende stap
-      if (S.staat === 'voorbeeld') aftellen(); else if (S.staat === 'opname') opnameKlaar(); else if (S.staat === 'pauze') voorbeeld(); break;
-    case 'opnieuw':   // tijdens het voorbeeld of de pauze: de vorige; anders deze
-      if (['voorbeeld', 'pauze'].includes(S.staat)) { if (S.pos > 0) { S.pos--; aftellen(); } }
+      if (S.staat === 'voorbeeld') aftellen(); else if (S.staat === 'opname') opnameKlaar(); else if (['pauze', 'terug'].includes(S.staat)) voorbeeld(); break;
+    case 'terug':     // ← : de vorige bekijken, nog een keer ← = opnieuw; tijdens het opnemen meteen opnieuw
+      if (['voorbeeld', 'aftellen', 'pauze', 'klaar'].includes(S.staat)) { if (S.staat === 'klaar' || S.pos > 0) terugkijken(); } else doeSerie('opnieuw');
+      break;
+    case 'vorigeOver': doeSerie('opnieuw'); break;
+    case 'opnieuw':   // tijdens het voorbeeld, de pauze of het terugkijken: de vorige; anders deze
+      if (['voorbeeld', 'pauze', 'terug'].includes(S.staat)) { if (S.pos > 0) { S.pos--; aftellen(); } }
       else if (['aftellen', 'opname', 'klaar'].includes(S.staat)) aftellen();
       break;
     case 'nogeens': if (S.staat === 'pauze' || S.staat === 'aftellen') voorbeeld(); else if (S.staat === 'voorbeeld') { S.keer = 0; S.video.currentTime = 0; S.video.play().catch(() => {}); } break;
     case 'over': if (w && ['voorbeeld', 'aftellen', 'pauze'].includes(S.staat)) { zetOver(w, true); S.items.splice(S.pos, 1); voorbeeld(); } break;
     case 'pauze': pauze(); break;
     case 'stop': S.af ? S.af.then(() => stopSerie(true)) : stopSerie(true); break;
-    case 'korter': case 'langer': if (w) { pasDuurAan(w, act === 'langer' ? 0.5 : -0.5); tekenSerie(); } break;
-    case 'traag': slomo = !slomo; $('slomo').classList.toggle('aan', slomo); srVideos.forEach((v) => { v.playbackRate = v.defaultPlaybackRate = slomo ? 0.5 : 1; }); tekenSerie(); break;
+    case 'korter': case 'langer': if (duurW()) { pasDuurAan(duurW(), act === 'langer' ? 0.5 : -0.5); tekenSerie(); } break;
+    case 'traag': slomo = !slomo; $('slomo').classList.toggle('aan', slomo); srVideos.forEach((v) => { v.playbackRate = v.defaultPlaybackRate = slomo ? 0.5 : 1; }); $('srTerugVideo').playbackRate = slomo ? 0.5 : 1; tekenSerie(); break;
   }
 }
 function tekenSerie() {
   const w = nuW(), s = S.staat;
   $('serie').dataset.staat = s;
-  $('srWoord').textContent = s === 'klaar' ? 'Klaar!' : w ? w.woord : '';
-  $('srOok').textContent = w && w.versie && s !== 'klaar' ? w.ook.slice(0, 3).join(', ') : '';
+  $('srWoord').textContent = s === 'klaar' ? 'Klaar!' : s === 'terug' ? vorigeW()?.woord || '' : w ? w.woord : '';
+  $('srOok').textContent = w && w.versie && s !== 'klaar' && s !== 'terug' ? w.ook.slice(0, 3).join(', ') : '';
   $('srGetal').textContent = s === 'aftellen' ? S.tel : s === 'klaar' ? '✓' : '';
-  $('srZeg').textContent = { laden: 'Camera aan…', voorbeeld: 'Kijk even', aftellen: 'Zet je klaar', opname: 'Gebaar nu!', klaar: '', pauze: '⏸ Pauze' }[s] || '';
-  $('srTeller').textContent = `${Math.min(S.pos + 1, S.items.length)} van ${S.items.length}`;
-  $('srDuur').textContent = w ? seconden(duurVan(w)) : '';
+  $('srZeg').textContent = { laden: 'Camera aan…', voorbeeld: 'Kijk even', aftellen: 'Zet je klaar', opname: 'Gebaar nu!', klaar: '', terug: '👀 Terugkijken', pauze: '⏸ Pauze' }[s] || '';
+  $('srTeller').textContent = `${Math.min(S.pos + (s === 'terug' ? 0 : 1), S.items.length)} van ${S.items.length}`;
+  $('srDuur').textContent = duurW() ? seconden(duurVan(duurW())) : '';
   const mis = s === 'voorbeeld' && S.video?.dataset.mis;
   $('srMis').classList.toggle('verborgen', !mis);
   $('srSlomo').classList.toggle('aan', slomo);
-  const vorige = S.pos > 0 && ['voorbeeld', 'pauze'].includes(s);
+  // Hooguit drie knoppen; wat over de vorige gaat staat op de kaart linksonder. S, W en P werken altijd.
+  tekenVorige();
   $('srKnoppen').innerHTML = ({
-    voorbeeld: [['groen', 'door', '⏺ Nu opnemen', 'Spatie'], vorige && ['wit', 'opnieuw', '🔁 Vorige opnieuw', 'R'], ['wit', 'over', '⏭ Overslaan', 'S'], ['wit', 'pauze', '⏸ Pauze', 'Esc']],
-    aftellen: [['wit', 'nogeens', '👀 Voorbeeld', 'W'], ['wit', 'over', '⏭ Overslaan', 'S'], ['wit', 'pauze', '⏸ Pauze', 'Esc']],
+    voorbeeld: [['groen', 'door', '⏺ Nu opnemen', 'Spatie'], ['wit', 'over', '⏭ Overslaan', 'S'], ['wit', 'pauze', '⏸ Pauze', 'Esc']],
+    aftellen: [['wit', 'nogeens', '👀 Voorbeeld', 'W'], ['wit', 'pauze', '⏸ Pauze', 'Esc']],
     opname: [['groen', 'door', '⏹ Klaar', 'Spatie'], ['wit', 'opnieuw', '🔁 Opnieuw', 'R']],
-    klaar: [['wit', 'opnieuw', '🔁 Opnieuw', 'R'], ['wit', 'pauze', '⏸ Pauze', 'Esc']],
-    pauze: [['groen', 'door', '▶ Verder', 'Spatie'], vorige && ['wit', 'opnieuw', '🔁 Vorige opnieuw', 'R'], w && ['wit', 'over', '⏭ Overslaan', 'S'], ['inkt', 'stop', '🏁 Stoppen en nakijken', 'Esc']],
+    terug: [['groen', 'door', '✅ Goed, verder', 'Spatie'], ['wit', 'opnieuw', '🔁 Opnieuw', 'R']],
+    pauze: [['groen', 'door', '▶ Verder', 'Spatie'], ['inkt', 'stop', '🏁 Stoppen en nakijken', 'Esc']],
   }[s] || []).filter(Boolean).map(([kl, act, t, k]) => `<button class="knop ${kl}" data-act="${act}">${t}<kbd>${k}</kbd></button>`).join('');
 }
 $('serie').onclick = (e) => { const b = e.target.closest('[data-act]'); if (b) { b.blur(); doeSerie(b.dataset.act); } };
@@ -691,12 +718,12 @@ $('iMap').onclick = async () => {
 $('iMapWeg').onclick = async () => { hdMap = null; await kluisDoe('dingen', 'readwrite', (s) => s.delete('hdMap')); tekenInst2(); };
 $('iUitloggen').onclick = () => { $('instVenster').close(); $('uitloggen').click(); };
 
-// ---------------------------------------------------------------- toetsen (een presentatieklikker werkt ook: PageDown = spatie, PageUp = opnieuw)
+// ---------------------------------------------------------------- toetsen (een presentatieklikker werkt ook: PageDown = spatie, PageUp = ←)
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input[type=text],input[type=email],input[type=password],textarea,select') || document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase(), aan = (id) => !$(id).classList.contains('verborgen');
   if (aan('serie')) {
-    const act = { ' ': 'door', enter: 'door', pagedown: 'door', arrowright: 'door', r: 'opnieuw', pageup: 'opnieuw', arrowleft: 'opnieuw', w: 'nogeens', s: 'over', arrowup: 'langer', arrowdown: 'korter', t: 'traag',
+    const act = { ' ': 'door', enter: 'door', pagedown: 'door', arrowright: 'door', r: 'opnieuw', pageup: 'terug', arrowleft: 'terug', w: 'nogeens', s: 'over', arrowup: 'langer', arrowdown: 'korter', t: 'traag',
       p: 'pauze', escape: S.staat === 'pauze' ? 'stop' : 'pauze' }[k];
     if (act) { e.preventDefault(); if (!e.repeat) doeSerie(act); }
   } else if (aan('nakijken')) {
