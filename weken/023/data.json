@@ -42,7 +42,8 @@
     "Bilal and Edwin are already in the cloakroom, so the victim cannot be there (the victim was with only one suspect).",
     "The victim is in the study hall and Gemma is already there; the victim was with only one suspect, so Dylan cannot be there. → Dylan at [1,7]",
     "\"Dylan was somewhere to the left of Fiona.\": for these squares of Fiona there is no fitting place for Dylan. → Fiona at [7,8]",
-    "Fiona is on [7,8], so row 7 and column 8 are ruled out for Gemma. → Gemma at [6,3]"
+    "Fiona is on [7,8], so row 7 and column 8 are ruled out for Gemma. → Gemma at [6,3]",
+    "Gemma is on [6,3], so row 6 and column 3 are ruled out for Vernon. → Vernon at [5,4]"
    ]
   },
   "nl": {
@@ -83,7 +84,8 @@
     "In de garderobe staan al Bilal en Edwin, dus het slachtoffer kan daar niet liggen (bij het slachtoffer stond maar één verdachte).",
     "Het slachtoffer ligt in de studiezaal en Giulia is daar al; bij het slachtoffer stond maar één verdachte, dus Dylan kan daar niet staan. → Dylan op [1,7]",
     "\"Dylan bevond zich ergens links van Fenna.\": voor deze vakjes van Fenna is er geen passende plek voor Dylan. → Fenna op [7,8]",
-    "Fenna staat op [7,8], dus rij 7 en kolom 8 vallen af voor Giulia. → Giulia op [6,3]"
+    "Fenna staat op [7,8], dus rij 7 en kolom 8 vallen af voor Giulia. → Giulia op [6,3]",
+    "Giulia staat op [6,3], dus rij 6 en kolom 3 vallen af voor Vince. → Vince op [5,4]"
    ]
   },
   "de": {
@@ -124,7 +126,8 @@
     "In der Garderobe stehen schon Burak und Egon, also kann das Opfer dort nicht liegen (beim Opfer war nur ein einziger Verdächtiger).",
     "Das Opfer liegt im Studiensaal und Greta ist schon dort; beim Opfer war nur ein einziger Verdächtiger, also kann Dirk dort nicht stehen. → Dirk in [1,7]",
     "\"Dirk befand sich irgendwo links von Franziska.\": Für diese Felder von Franziska gibt es keinen passenden Platz für Dirk. → Franziska in [7,8]",
-    "Franziska steht in [7,8], also fallen Reihe 7 und Spalte 8 für Greta weg. → Greta in [6,3]"
+    "Franziska steht in [7,8], also fallen Reihe 7 und Spalte 8 für Greta weg. → Greta in [6,3]",
+    "Greta steht in [6,3], also fallen Reihe 6 und Spalte 3 für Valentin weg. → Valentin in [5,4]"
    ]
   },
   "fr": {
@@ -165,7 +168,8 @@
     "Bruno et Édouard se trouvent déjà dans le vestiaire, donc la victime ne peut pas s'y trouver (la victime n'était qu'avec un seul suspect).",
     "La victime se trouve dans la salle d'étude et Gisèle y est déjà ; la victime n'était qu'avec un seul suspect, donc Damien ne peut pas s'y trouver. → Damien en [1,7]",
     "\"Damien se trouvait quelque part à gauche de Florence.\" : pour ces cases de Florence, il n'y a aucune place qui convienne pour Damien. → Florence en [7,8]",
-    "Florence se trouve en [7,8], donc la rangée 7 et la colonne 8 sont exclues pour Gisèle. → Gisèle en [6,3]"
+    "Florence se trouve en [7,8], donc la rangée 7 et la colonne 8 sont exclues pour Gisèle. → Gisèle en [6,3]",
+    "Gisèle se trouve en [6,3], donc la rangée 6 et la colonne 3 sont exclues pour Valentin. → Valentin en [5,4]"
    ]
   },
   "it": {
@@ -206,7 +210,8 @@
     "Nel guardaroba ci sono già Brando ed Ettore, quindi la vittima non può essere lì (con la vittima c'era un solo sospettato).",
     "La vittima è in sala studio e Giorgia è già lì; con la vittima c'era un solo sospettato, quindi Dario non può essere lì. → Dario in [1,7]",
     "\"Dario si trovava da qualche parte più a sinistra di Francesca.\": per queste caselle di Francesca non c'è un posto adatto per Dario. → Francesca in [7,8]",
-    "Francesca è in [7,8], quindi la riga 7 e la colonna 8 sono escluse per Giorgia. → Giorgia in [6,3]"
+    "Francesca è in [7,8], quindi la riga 7 e la colonna 8 sono escluse per Giorgia. → Giorgia in [6,3]",
+    "Giorgia è in [6,3], quindi la riga 6 e la colonna 3 sono escluse per Vincenzo. → Vincenzo in [5,4]"
    ]
   },
   "es": {
@@ -247,7 +252,8 @@
     "En el guardarropa ya están Baltasar y Emilio, así que la víctima no puede estar ahí (con la víctima había un solo sospechoso).",
     "La víctima está en la sala de estudio y Gabriela ya está ahí; con la víctima había un solo sospechoso, así que David no puede estar ahí. → David en [1,7]",
     "\"David estaba en algún lugar a la izquierda de Fátima.\": para estas casillas de Fátima no hay ningún sitio adecuado para David. → Fátima en [7,8]",
-    "Fátima está en la fila 7, columna 8, así que la fila 7 y la columna 8 quedan descartadas para Gabriela. → Gabriela en [6,3]"
+    "Fátima está en la fila 7, columna 8, así que la fila 7 y la columna 8 quedan descartadas para Gabriela. → Gabriela en [6,3]",
+    "Gabriela está en la fila 6, columna 3, así que la fila 6 y la columna 3 quedan descartadas para Valentín. → Valentín en [5,4]"
    ]
   },
   "pt": {
@@ -288,7 +294,8 @@
     "Belmiro e Elias já estão no bengaleiro, por isso a vítima não pode estar lá (a vítima estava com apenas um suspeito).",
     "A vítima está na sala de estudo e Gisela já lá está; a vítima estava com apenas um suspeito, por isso Duarte não pode estar lá. → Duarte: [1,7]",
     "\"Duarte encontrava-se algures à esquerda de Filipa.\": para estas casas de Filipa não há nenhum sítio adequado para Duarte. → Filipa: [7,8]",
-    "Filipa está na [7,8], por isso a linha 7 e a coluna 8 ficam excluídas para Gisela. → Gisela: [6,3]"
+    "Filipa está na [7,8], por isso a linha 7 e a coluna 8 ficam excluídas para Gisela. → Gisela: [6,3]",
+    "Gisela está na [6,3], por isso a linha 6 e a coluna 3 ficam excluídas para Vicente. → Vicente: [5,4]"
    ]
   },
   "pt-BR": {
@@ -329,7 +336,8 @@
     "Benjamim e Edson já estão na chapelaria, então a vítima não pode estar ali (com a vítima havia apenas um suspeito).",
     "A vítima está na sala de estudos e Gisele já está ali; com a vítima havia apenas um suspeito, então Daniel não pode estar ali. → Daniel em [1,7]",
     "\"Daniel estava em algum lugar à esquerda de Fernanda.\": para esses quadrados de Fernanda, não há lugar adequado para Daniel. → Fernanda em [7,8]",
-    "Fernanda está na [7,8], então a linha 7 e a coluna 8 ficam descartadas para Gisele. → Gisele em [6,3]"
+    "Fernanda está na [7,8], então a linha 7 e a coluna 8 ficam descartadas para Gisele. → Gisele em [6,3]",
+    "Gisele está na [6,3], então a linha 6 e a coluna 3 ficam descartadas para Valter. → Valter em [5,4]"
    ]
   },
   "pl": {
@@ -370,7 +378,8 @@
     "W szatni są już Bernard i Eugeniusz, więc ofiara nie może tam leżeć (z ofiarą był w pomieszczeniu tylko jeden podejrzany).",
     "Ofiara leży w sali do nauki i Genowefa już tam jest; z ofiarą był w pomieszczeniu tylko jeden podejrzany, więc Daniel nie może tam być. → Daniel: [1,7]",
     "\"Daniel był gdzieś na lewo od Felicji.\": dla tych pól Felicji nie ma odpowiedniego miejsca dla Daniela. → Felicja: [7,8]",
-    "Felicja jest w rzędzie 7 i kolumnie 8, więc ten rząd i ta kolumna odpadają dla Genowefy. → Genowefa: [6,3]"
+    "Felicja jest w rzędzie 7 i kolumnie 8, więc ten rząd i ta kolumna odpadają dla Genowefy. → Genowefa: [6,3]",
+    "Genowefa jest w rzędzie 6 i kolumnie 3, więc ten rząd i ta kolumna odpadają dla Vadima. → Vadim: [5,4]"
    ]
   }
  }

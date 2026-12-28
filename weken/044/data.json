@@ -19,6 +19,7 @@
    "regels": "one person per row and per column · \"next to\" = directly above/below/left/right, in the same room · nobody can be on blocked objects (⊘) · the victim has no clue · attributes (♂ man, ♀ woman, glasses, hat) follow each name; when counting \"in total\", the person themselves and the victim are included.",
    "dader": "<strong>The murderer is Delia (D).</strong> The victim, Venetia, lay in the kitchen.",
    "stappen": [
+    "Delia's clue: \"Was directly next to a rug. Was not in the 4th row.\" Only one square fits. → Delia at [3,2]",
     "\"Amelia was in a column further left than Ben.\": for these squares of Amelia there is no fitting place for Ben.",
     "\"Amelia was in a column further left than Ben.\": for these squares of Ben there is no fitting place for Amelia.",
     "\"Someone else in Catherine's room wore a hat.\": in these rooms someone with a hat cannot be with Catherine. → Catherine at [6,3]",
@@ -43,6 +44,7 @@
    "regels": "één persoon per rij en per kolom · \"naast\" = direct boven/onder/links/rechts, in dezelfde ruimte · op geblokkeerde objecten (⊘) kan niemand staan · het slachtoffer heeft geen aanwijzing · kenmerken (♂ man, ♀ vrouw, bril, hoed) staan achter elke naam; bij tellingen \"in totaal\" tellen de persoon zelf en het slachtoffer mee.",
    "dader": "<strong>De dader is Daphne (D).</strong> Het slachtoffer Vesna lag in de keuken.",
    "stappen": [
+    "Aanwijzing van Daphne: \"Bevond zich direct naast een tapijt. Was niet in de 4e rij.\" Daar past maar één vakje bij. → Daphne op [3,2]",
     "\"Amira bevond zich links van Brian.\": voor deze vakjes van Amira is er geen passende plek voor Brian.",
     "\"Amira bevond zich links van Brian.\": voor deze vakjes van Brian is er geen passende plek voor Amira.",
     "\"Iemand anders in de ruimte van Chantal droeg een hoed.\": in deze ruimtes kan iemand met een hoed niet bij Chantal staan. → Chantal op [6,3]",
@@ -67,6 +69,7 @@
    "regels": "eine Person pro Reihe und pro Spalte · \"neben\" = direkt darüber/darunter/links/rechts, im selben Raum · auf blockierten Objekten (⊘) kann niemand stehen · das Opfer hat keinen Hinweis · Merkmale (♂ Mann, ♀ Frau, Brille, Hut) stehen hinter jedem Namen; bei Zählungen mit \"insgesamt\" zählen die Person selbst und das Opfer mit.",
    "dader": "<strong>Die Tat beging Dagmar (D).</strong> Das Opfer, Vanessa, lag in der Küche.",
    "stappen": [
+    "Dagmars Hinweis: \"Befand sich direkt neben einem Teppich. War nicht in der 4. Reihe.\" Dazu passt nur ein einziges Feld. → Dagmar in [3,2]",
     "\"Anja befand sich in einer Spalte weiter links als Bernd.\": Für diese Felder von Anja gibt es keinen passenden Platz für Bernd.",
     "\"Anja befand sich in einer Spalte weiter links als Bernd.\": Für diese Felder von Bernd gibt es keinen passenden Platz für Anja.",
     "\"Eine andere Person in Claras Raum trug einen Hut.\": In diesen Räumen kann jemand mit Hut nicht zusammen mit Clara stehen. → Clara in [6,3]",
@@ -91,6 +94,7 @@
    "regels": "une personne par rangée et par colonne · \"à côté de\" = directement au-dessus, en dessous, à gauche ou à droite, dans la même pièce · personne ne peut se trouver sur un objet bloqué (⊘) · la victime n'a pas d'indice · les caractéristiques (♂ homme, ♀ femme, lunettes, chapeau) suivent chaque nom ; dans les décomptes \"au total\", la personne elle-même et la victime comptent aussi.",
    "dader": "<strong>Coupable : Danielle (D).</strong> La victime, Violaine, se trouvait dans la cuisine.",
    "stappen": [
+    "L'indice de Danielle : \"Se trouvait juste à côté d'un tapis. N'était pas dans la 4e rangée.\" Une seule case convient. → Danielle en [3,2]",
     "\"Alice était dans une colonne plus à gauche que celle de Benoît.\" : pour ces cases d'Alice, il n'y a aucune place qui convienne pour Benoît.",
     "\"Alice était dans une colonne plus à gauche que celle de Benoît.\" : pour ces cases de Benoît, il n'y a aucune place qui convienne pour Alice.",
     "\"Quelqu'un d'autre dans la pièce de Cécile portait un chapeau.\" : dans ces pièces, quelqu'un portant un chapeau ne peut pas être avec Cécile. → Cécile en [6,3]",
@@ -115,6 +119,7 @@
    "regels": "una persona per riga e per colonna · \"accanto a\" = direttamente sopra/sotto/a sinistra/a destra, nella stessa stanza · sugli oggetti bloccati (⊘) non può stare nessuno · la vittima non ha indizi · le caratteristiche (♂ uomo, ♀ donna, occhiali, cappello) sono indicate dopo ogni nome; nei conteggi \"in totale\" contano anche la persona stessa e la vittima.",
    "dader": "<strong>Il colpevole è Delia (D).</strong> La vittima, Vilma, giaceva in cucina.",
    "stappen": [
+    "Indizio di Delia: \"Si trovava proprio accanto a un tappeto. Non era nella 4ª riga.\" C'è una sola casella che va bene. → Delia in [3,2]",
     "\"Alessia si trovava in una colonna più a sinistra di Bruno.\": per queste caselle di Alessia non c'è un posto adatto per Bruno.",
     "\"Alessia si trovava in una colonna più a sinistra di Bruno.\": per queste caselle di Bruno non c'è un posto adatto per Alessia.",
     "\"Qualcun altro nella stanza di Carolina portava un cappello.\": in queste stanze qualcuno con il cappello non può essere insieme a Carolina. → Carolina in [6,3]",
@@ -139,6 +144,7 @@
    "regels": "una persona por fila y por columna · \"junto a\" = justo encima, debajo, a la izquierda o a la derecha, en la misma estancia · nadie puede estar en un objeto bloqueado (⊘) · la víctima no tiene pista · los rasgos (♂ hombre, ♀ mujer, gafas, sombrero) van detrás de cada nombre; al contar \"en total\", cuentan la propia persona y la víctima.",
    "dader": "<strong>El culpable es Delia (D).</strong> La víctima, Virginia, yacía en la cocina.",
    "stappen": [
+    "Pista de Delia: \"Se encontraba justo al lado de una alfombra. No se encontraba en la 4.ª fila.\" Solo encaja una casilla. → Delia en [3,2]",
     "\"Alicia se encontraba en una columna más a la izquierda que la de Bruno.\": para estas casillas de Alicia no hay ningún sitio adecuado para Bruno.",
     "\"Alicia se encontraba en una columna más a la izquierda que la de Bruno.\": para estas casillas de Bruno no hay ningún sitio adecuado para Alicia.",
     "\"Alguien más en la estancia de Catalina llevaba sombrero.\": en estas estancias no puede haber nadie con sombrero con Catalina. → Catalina en [6,3]",
@@ -163,6 +169,7 @@
    "regels": "uma pessoa por linha e por coluna · \"ao lado de\" = imediatamente acima/abaixo/à esquerda/à direita, na mesma divisão · ninguém pode estar em objetos bloqueados (⊘) · a vítima não tem pista · as características (♂ homem, ♀ mulher, óculos, chapéu) vêm a seguir a cada nome; nas contagens \"no total\" contam a própria pessoa e a vítima.",
    "dader": "<strong>Quem cometeu o crime foi Dora (D).</strong> A vítima, Vânia, estava na cozinha.",
    "stappen": [
+    "Pista de Dora: \"Encontrava-se mesmo ao lado de um tapete. Não estava na 4.ª linha.\" Só uma casa encaixa. → Dora: [3,2]",
     "\"Alice encontrava-se numa coluna mais à esquerda do que Bruno.\": para estas casas de Alice não há nenhum sítio adequado para Bruno.",
     "\"Alice encontrava-se numa coluna mais à esquerda do que Bruno.\": para estas casas de Bruno não há nenhum sítio adequado para Alice.",
     "\"Outra pessoa na divisão de Carla usava chapéu.\": nestas divisões não pode estar alguém de chapéu com Carla. → Carla: [6,3]",
@@ -187,6 +194,7 @@
    "regels": "uma pessoa por linha e por coluna · \"ao lado de\" = imediatamente acima/abaixo/à esquerda/à direita, no mesmo cômodo · ninguém pode ficar em objetos bloqueados (⊘) · a vítima não tem pista · as características (♂ homem, ♀ mulher, óculos, chapéu) vêm depois de cada nome; nas contagens \"ao todo\", a própria pessoa e a vítima também contam.",
    "dader": "<strong>Quem cometeu o crime foi Diana (D).</strong> A vítima, Vânia, estava na cozinha.",
    "stappen": [
+    "Pista de Diana: \"Estava bem ao lado de um tapete. Não se encontrava na 4ª linha.\" Só um quadrado serve. → Diana em [3,2]",
     "\"Amanda estava numa coluna mais à esquerda que a de Bruno.\": para esses quadrados de Amanda, não há lugar adequado para Bruno.",
     "\"Amanda estava numa coluna mais à esquerda que a de Bruno.\": para esses quadrados de Bruno, não há lugar adequado para Amanda.",
     "\"Outra pessoa no cômodo de Carolina usava chapéu.\": nesses cômodos, alguém de chapéu não pode estar com Carolina. → Carolina em [6,3]",
@@ -211,6 +219,7 @@
    "regels": "jedna osoba na rząd i na kolumnę · \"obok\" = bezpośrednio wyżej/niżej/na lewo/na prawo, w tym samym pomieszczeniu · na zablokowanych obiektach (⊘) nikt nie może być · ofiara nie ma wskazówki · cechy (♂ mężczyzna, ♀ kobieta, okulary, kapelusz) są podane przy każdym imieniu; przy liczeniu \"łącznie\" liczy się także sama osoba i ofiara.",
    "dader": "<strong>Sprawca: Daria (D).</strong> Ofiara (Viktoria) leżała w kuchni.",
    "stappen": [
+    "Wskazówka Darii: \"Była bezpośrednio obok dywanu. Nie znajdowała się w 4. rzędzie.\" Ta wskazówka pasuje tylko do jednego pola. → Daria: [3,2]",
     "\"Agata była w kolumnie bardziej na lewo niż Bartosz.\": dla tych pól Agaty nie ma odpowiedniego miejsca dla Bartosza.",
     "\"Agata była w kolumnie bardziej na lewo niż Bartosz.\": dla tych pól Bartosza nie ma odpowiedniego miejsca dla Agaty.",
     "\"Carla dzieliła pomieszczenie z co najmniej jedną osobą w kapeluszu.\": w tych pomieszczeniach nikt w kapeluszu nie może być razem z Carlą. → Carla: [6,3]",

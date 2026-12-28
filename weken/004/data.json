@@ -19,6 +19,7 @@
    "regels": "one person per row and per column · \"next to\" = directly above/below/left/right, in the same room · nobody can be on blocked objects (⊘) · the victim has no clue · attributes (♂ man, ♀ woman, glasses, hat) follow each name; when counting \"in total\", the person themselves and the victim are included.",
    "dader": "<strong>The murderer is Aaron (A).</strong> The victim, Valerie, lay on the terrace.",
    "stappen": [
+    "Colin's clue: \"Was alone in the corridor. Was in the 3rd column.\" Only one square fits. → Colin at [6,3]",
     "Only Donna can still be in column 5. → Donna at [4,5]",
     "\"Edith was in a column further right than Bilal.\": for these squares of Edith there is no fitting place for Bilal.",
     "Only Valerie can still be in row 2. → Valerie at [2,1]",
@@ -42,6 +43,7 @@
    "regels": "één persoon per rij en per kolom · \"naast\" = direct boven/onder/links/rechts, in dezelfde ruimte · op geblokkeerde objecten (⊘) kan niemand staan · het slachtoffer heeft geen aanwijzing · kenmerken (♂ man, ♀ vrouw, bril, hoed) staan achter elke naam; bij tellingen \"in totaal\" tellen de persoon zelf en het slachtoffer mee.",
    "dader": "<strong>De dader is Ahmed (A).</strong> Het slachtoffer Valerie lag op het terras.",
    "stappen": [
+    "Aanwijzing van Cyrus: \"Was alleen in de gang. Was in de 3e kolom.\" Daar past maar één vakje bij. → Cyrus op [6,3]",
     "In kolom 5 kan alleen Dunya nog staan. → Dunya op [4,5]",
     "\"Elif bevond zich rechts van Bilal.\": voor deze vakjes van Elif is er geen passende plek voor Bilal.",
     "In rij 2 kan alleen Valerie nog staan. → Valerie op [2,1]",
@@ -65,6 +67,7 @@
    "regels": "eine Person pro Reihe und pro Spalte · \"neben\" = direkt darüber/darunter/links/rechts, im selben Raum · auf blockierten Objekten (⊘) kann niemand stehen · das Opfer hat keinen Hinweis · Merkmale (♂ Mann, ♀ Frau, Brille, Hut) stehen hinter jedem Namen; bei Zählungen mit \"insgesamt\" zählen die Person selbst und das Opfer mit.",
    "dader": "<strong>Die Tat beging Arne (A).</strong> Das Opfer, Veronika, lag auf der Terrasse.",
    "stappen": [
+    "Christophs Hinweis: \"War allein im Flur. War in der 3. Spalte.\" Dazu passt nur ein einziges Feld. → Christoph in [6,3]",
     "In Spalte 5 kann nur noch Dorothea stehen. → Dorothea in [4,5]",
     "\"Esra befand sich in einer Spalte weiter rechts als Burak.\": Für diese Felder von Esra gibt es keinen passenden Platz für Burak.",
     "In Reihe 2 kann nur noch Veronika stehen. → Veronika in [2,1]",
@@ -88,6 +91,7 @@
    "regels": "une personne par rangée et par colonne · \"à côté de\" = directement au-dessus, en dessous, à gauche ou à droite, dans la même pièce · personne ne peut se trouver sur un objet bloqué (⊘) · la victime n'a pas d'indice · les caractéristiques (♂ homme, ♀ femme, lunettes, chapeau) suivent chaque nom ; dans les décomptes \"au total\", la personne elle-même et la victime comptent aussi.",
    "dader": "<strong>Coupable : Arnaud (A).</strong> La victime, Valérie, se trouvait sur la terrasse.",
    "stappen": [
+    "L'indice de Charles : \"Était seul dans le couloir. Était dans la 3e colonne.\" Une seule case convient. → Charles en [6,3]",
     "Seule Dorothée peut encore se trouver dans la colonne 5. → Dorothée en [4,5]",
     "\"Elsa était dans une colonne plus à droite que celle de Bruno.\" : pour ces cases d'Elsa, il n'y a aucune place qui convienne pour Bruno.",
     "Seule Valérie peut encore se trouver dans la rangée 2. → Valérie en [2,1]",
@@ -111,6 +115,7 @@
    "regels": "una persona per riga e per colonna · \"accanto a\" = direttamente sopra/sotto/a sinistra/a destra, nella stessa stanza · sugli oggetti bloccati (⊘) non può stare nessuno · la vittima non ha indizi · le caratteristiche (♂ uomo, ♀ donna, occhiali, cappello) sono indicate dopo ogni nome; nei conteggi \"in totale\" contano anche la persona stessa e la vittima.",
    "dader": "<strong>Il colpevole è Arturo (A).</strong> La vittima, Valeria, giaceva in terrazza.",
    "stappen": [
+    "Indizio di Cesare: \"Era da solo nel corridoio. Era nella 3ª colonna.\" C'è una sola casella che va bene. → Cesare in [6,3]",
     "Solo Dalila può ancora essere nella colonna 5. → Dalila in [4,5]",
     "\"Erica si trovava in una colonna più a destra di Brando.\": per queste caselle di Erica non c'è un posto adatto per Brando.",
     "Solo Valeria può ancora essere nella riga 2. → Valeria in [2,1]",
@@ -134,6 +139,7 @@
    "regels": "una persona por fila y por columna · \"junto a\" = justo encima, debajo, a la izquierda o a la derecha, en la misma estancia · nadie puede estar en un objeto bloqueado (⊘) · la víctima no tiene pista · los rasgos (♂ hombre, ♀ mujer, gafas, sombrero) van detrás de cada nombre; al contar \"en total\", cuentan la propia persona y la víctima.",
    "dader": "<strong>El culpable es Álvaro (A).</strong> La víctima, Victoria, yacía en la terraza.",
    "stappen": [
+    "Pista de Cristian: \"Estaba solo en el pasillo. Se encontraba en la 3.ª columna.\" Solo encaja una casilla. → Cristian en [6,3]",
     "En la columna 5 ya solo puede estar Dafne. → Dafne en [4,5]",
     "\"Emma se encontraba en una columna más a la derecha que la de Baltasar.\": para estas casillas de Emma no hay ningún sitio adecuado para Baltasar.",
     "En la fila 2 ya solo puede estar Victoria. → Victoria en [2,1]",
@@ -157,6 +163,7 @@
    "regels": "uma pessoa por linha e por coluna · \"ao lado de\" = imediatamente acima/abaixo/à esquerda/à direita, na mesma divisão · ninguém pode estar em objetos bloqueados (⊘) · a vítima não tem pista · as características (♂ homem, ♀ mulher, óculos, chapéu) vêm a seguir a cada nome; nas contagens \"no total\" contam a própria pessoa e a vítima.",
    "dader": "<strong>Quem cometeu o crime foi Artur (A).</strong> A vítima, Vanessa, estava na esplanada.",
    "stappen": [
+    "Pista de César: \"Estava sozinho no corredor. Estava na 3.ª coluna.\" Só uma casa encaixa. → César: [6,3]",
     "Só Denise ainda pode estar na coluna 5. → Denise: [4,5]",
     "\"Ester encontrava-se numa coluna mais à direita do que Belmiro.\": para estas casas de Ester não há nenhum sítio adequado para Belmiro.",
     "Só Vanessa ainda pode estar na linha 2. → Vanessa: [2,1]",
@@ -180,6 +187,7 @@
    "regels": "uma pessoa por linha e por coluna · \"ao lado de\" = imediatamente acima/abaixo/à esquerda/à direita, no mesmo cômodo · ninguém pode ficar em objetos bloqueados (⊘) · a vítima não tem pista · as características (♂ homem, ♀ mulher, óculos, chapéu) vêm depois de cada nome; nas contagens \"ao todo\", a própria pessoa e a vítima também contam.",
    "dader": "<strong>Quem cometeu o crime foi Augusto (A).</strong> A vítima, Valéria, estava no terraço.",
    "stappen": [
+    "Pista de César: \"Estava sozinho no corredor. Encontrava-se na 3ª coluna.\" Só um quadrado serve. → César em [6,3]",
     "Só Dalva ainda pode estar na coluna 5. → Dalva em [4,5]",
     "\"Emília estava numa coluna mais à direita que a de Benjamim.\": para esses quadrados de Emília, não há lugar adequado para Benjamim.",
     "Só Valéria ainda pode estar na linha 2. → Valéria em [2,1]",
@@ -203,6 +211,7 @@
    "regels": "jedna osoba na rząd i na kolumnę · \"obok\" = bezpośrednio wyżej/niżej/na lewo/na prawo, w tym samym pomieszczeniu · na zablokowanych obiektach (⊘) nikt nie może być · ofiara nie ma wskazówki · cechy (♂ mężczyzna, ♀ kobieta, okulary, kapelusz) są podane przy każdym imieniu; przy liczeniu \"łącznie\" liczy się także sama osoba i ofiara.",
    "dader": "<strong>Sprawca: Andrzej (A).</strong> Ofiara (Valeria) leżała na tarasie.",
    "stappen": [
+    "Wskazówka Cyryla: \"Był sam na korytarzu. Znajdował się w 3. kolumnie.\" Ta wskazówka pasuje tylko do jednego pola. → Cyryl: [6,3]",
     "W kolumnie 5 może jeszcze być tylko Dagmara. → Dagmara: [4,5]",
     "\"Ewelina była w kolumnie bardziej na prawo niż Bernard.\": dla tych pól Eweliny nie ma odpowiedniego miejsca dla Bernarda.",
     "W rzędzie 2 może jeszcze być tylko Valeria. → Valeria: [2,1]",

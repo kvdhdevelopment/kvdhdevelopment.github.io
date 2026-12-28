@@ -19,6 +19,7 @@
    "regels": "one person per row and per column · \"next to\" = directly above/below/left/right, in the same room · nobody can be on blocked objects (⊘) · the victim has no clue · attributes (♂ man, ♀ woman, glasses, hat) follow each name; when counting \"in total\", the person themselves and the victim are included.",
    "dader": "<strong>The murderer is Bridget (B).</strong> The victim, Vladimir, lay in the monkey house.",
    "stappen": [
+    "Emily's clue: \"Was in the 4th row. Was directly next to a plant.\" Only one square fits. → Emily at [4,3]",
     "Emily is on [4,3], so row 4 and column 3 are ruled out for Aaron. → Aaron at [2,4]",
     "Only Catherine can still be in column 1. → Catherine at [5,1]",
     "\"Bridget was in a higher row than Aaron.\": for these squares of Bridget there is no fitting place for Aaron.",
@@ -42,6 +43,7 @@
    "regels": "één persoon per rij en per kolom · \"naast\" = direct boven/onder/links/rechts, in dezelfde ruimte · op geblokkeerde objecten (⊘) kan niemand staan · het slachtoffer heeft geen aanwijzing · kenmerken (♂ man, ♀ vrouw, bril, hoed) staan achter elke naam; bij tellingen \"in totaal\" tellen de persoon zelf en het slachtoffer mee.",
    "dader": "<strong>De dader is Benthe (B).</strong> Het slachtoffer Vladimir lag in het apenverblijf.",
    "stappen": [
+    "Aanwijzing van Esmee: \"Was in de 4e rij. Bevond zich direct naast een plant.\" Daar past maar één vakje bij. → Esmee op [4,3]",
     "Esmee staat op [4,3], dus rij 4 en kolom 3 vallen af voor Ahmed. → Ahmed op [2,4]",
     "In kolom 1 kan alleen Chantal nog staan. → Chantal op [5,1]",
     "\"Benthe bevond zich boven Ahmed.\": voor deze vakjes van Benthe is er geen passende plek voor Ahmed.",
@@ -65,6 +67,7 @@
    "regels": "eine Person pro Reihe und pro Spalte · \"neben\" = direkt darüber/darunter/links/rechts, im selben Raum · auf blockierten Objekten (⊘) kann niemand stehen · das Opfer hat keinen Hinweis · Merkmale (♂ Mann, ♀ Frau, Brille, Hut) stehen hinter jedem Namen; bei Zählungen mit \"insgesamt\" zählen die Person selbst und das Opfer mit.",
    "dader": "<strong>Die Tat beging Britta (B).</strong> Das Opfer, Vladimir, lag im Affenhaus.",
    "stappen": [
+    "Elenas Hinweis: \"War in der 4. Reihe. Befand sich direkt neben einer Pflanze.\" Dazu passt nur ein einziges Feld. → Elena in [4,3]",
     "Elena steht in [4,3], also fallen Reihe 4 und Spalte 3 für Arne weg. → Arne in [2,4]",
     "In Spalte 1 kann nur noch Clara stehen. → Clara in [5,1]",
     "\"Britta befand sich in einer Reihe weiter oben als Arne.\": Für diese Felder von Britta gibt es keinen passenden Platz für Arne.",
@@ -88,6 +91,7 @@
    "regels": "une personne par rangée et par colonne · \"à côté de\" = directement au-dessus, en dessous, à gauche ou à droite, dans la même pièce · personne ne peut se trouver sur un objet bloqué (⊘) · la victime n'a pas d'indice · les caractéristiques (♂ homme, ♀ femme, lunettes, chapeau) suivent chaque nom ; dans les décomptes \"au total\", la personne elle-même et la victime comptent aussi.",
    "dader": "<strong>Coupable : Bérénice (B).</strong> La victime, Valère, se trouvait dans l'enclos des singes.",
    "stappen": [
+    "L'indice d'Élise : \"Était dans la 4e rangée. Se trouvait juste à côté d'une plante.\" Une seule case convient. → Élise en [4,3]",
     "Élise se trouve en [4,3], donc la rangée 4 et la colonne 3 sont exclues pour Arnaud. → Arnaud en [2,4]",
     "Seule Cécile peut encore se trouver dans la colonne 1. → Cécile en [5,1]",
     "\"Bérénice était dans une rangée plus haute que celle d'Arnaud.\" : pour ces cases de Bérénice, il n'y a aucune place qui convienne pour Arnaud.",
@@ -111,6 +115,7 @@
    "regels": "una persona per riga e per colonna · \"accanto a\" = direttamente sopra/sotto/a sinistra/a destra, nella stessa stanza · sugli oggetti bloccati (⊘) non può stare nessuno · la vittima non ha indizi · le caratteristiche (♂ uomo, ♀ donna, occhiali, cappello) sono indicate dopo ogni nome; nei conteggi \"in totale\" contano anche la persona stessa e la vittima.",
    "dader": "<strong>Il colpevole è Bruna (B).</strong> La vittima, Virgilio, giaceva nel recinto delle scimmie.",
    "stappen": [
+    "Indizio di Elena: \"Era nella 4ª riga. Si trovava proprio accanto a una pianta.\" C'è una sola casella che va bene. → Elena in [4,3]",
     "Elena è in [4,3], quindi la riga 4 e la colonna 3 sono escluse per Arturo. → Arturo in [2,4]",
     "Solo Carolina può ancora essere nella colonna 1. → Carolina in [5,1]",
     "\"Bruna si trovava in una riga più in alto di Arturo.\": per queste caselle di Bruna non c'è un posto adatto per Arturo.",
@@ -134,6 +139,7 @@
    "regels": "una persona por fila y por columna · \"junto a\" = justo encima, debajo, a la izquierda o a la derecha, en la misma estancia · nadie puede estar en un objeto bloqueado (⊘) · la víctima no tiene pista · los rasgos (♂ hombre, ♀ mujer, gafas, sombrero) van detrás de cada nombre; al contar \"en total\", cuentan la propia persona y la víctima.",
    "dader": "<strong>El culpable es Belén (B).</strong> La víctima, Virgilio, yacía en la casa de los monos.",
    "stappen": [
+    "Pista de Elena: \"Se encontraba en la 4.ª fila. Se encontraba justo al lado de una planta.\" Solo encaja una casilla. → Elena en [4,3]",
     "Elena está en la fila 4, columna 3, así que la fila 4 y la columna 3 quedan descartadas para Álvaro. → Álvaro en [2,4]",
     "En la columna 1 ya solo puede estar Catalina. → Catalina en [5,1]",
     "\"Belén se encontraba en una fila más alta que la de Álvaro.\": para estas casillas de Belén no hay ningún sitio adecuado para Álvaro.",
@@ -157,6 +163,7 @@
    "regels": "uma pessoa por linha e por coluna · \"ao lado de\" = imediatamente acima/abaixo/à esquerda/à direita, na mesma divisão · ninguém pode estar em objetos bloqueados (⊘) · a vítima não tem pista · as características (♂ homem, ♀ mulher, óculos, chapéu) vêm a seguir a cada nome; nas contagens \"no total\" contam a própria pessoa e a vítima.",
    "dader": "<strong>Quem cometeu o crime foi Benedita (B).</strong> A vítima, Virgílio, estava na casa dos macacos.",
    "stappen": [
+    "Pista de Eva: \"Estava na 4.ª linha. Encontrava-se mesmo ao lado de uma planta.\" Só uma casa encaixa. → Eva: [4,3]",
     "Eva está na [4,3], por isso a linha 4 e a coluna 3 ficam excluídas para Artur. → Artur: [2,4]",
     "Só Carla ainda pode estar na coluna 1. → Carla: [5,1]",
     "\"Benedita encontrava-se numa linha mais acima do que Artur.\": para estas casas de Benedita não há nenhum sítio adequado para Artur.",
@@ -180,6 +187,7 @@
    "regels": "uma pessoa por linha e por coluna · \"ao lado de\" = imediatamente acima/abaixo/à esquerda/à direita, no mesmo cômodo · ninguém pode ficar em objetos bloqueados (⊘) · a vítima não tem pista · as características (♂ homem, ♀ mulher, óculos, chapéu) vêm depois de cada nome; nas contagens \"ao todo\", a própria pessoa e a vítima também contam.",
    "dader": "<strong>Quem cometeu o crime foi Bianca (B).</strong> A vítima, Vladimir, estava no recinto dos macacos.",
    "stappen": [
+    "Pista de Eliane: \"Encontrava-se na 4ª linha. Estava bem ao lado de uma planta.\" Só um quadrado serve. → Eliane em [4,3]",
     "Eliane está na [4,3], então a linha 4 e a coluna 3 ficam descartadas para Augusto. → Augusto em [2,4]",
     "Só Carolina ainda pode estar na coluna 1. → Carolina em [5,1]",
     "\"Bianca estava numa linha mais acima que a de Augusto.\": para esses quadrados de Bianca, não há lugar adequado para Augusto.",
@@ -203,6 +211,7 @@
    "regels": "jedna osoba na rząd i na kolumnę · \"obok\" = bezpośrednio wyżej/niżej/na lewo/na prawo, w tym samym pomieszczeniu · na zablokowanych obiektach (⊘) nikt nie może być · ofiara nie ma wskazówki · cechy (♂ mężczyzna, ♀ kobieta, okulary, kapelusz) są podane przy każdym imieniu; przy liczeniu \"łącznie\" liczy się także sama osoba i ofiara.",
    "dader": "<strong>Sprawca: Bożena (B).</strong> Ofiara (Volker) leżała w małpiarni.",
    "stappen": [
+    "Wskazówka Ewy: \"Znajdowała się w 4. rzędzie. Była bezpośrednio obok rośliny.\" Ta wskazówka pasuje tylko do jednego pola. → Ewa: [4,3]",
     "Ewa jest w rzędzie 4 i kolumnie 3, więc ten rząd i ta kolumna odpadają dla Andrzeja. → Andrzej: [2,4]",
     "W kolumnie 1 może jeszcze być tylko Carla. → Carla: [5,1]",
     "\"Bożena była w wyższym rzędzie niż Andrzej.\": dla tych pól Bożeny nie ma odpowiedniego miejsca dla Andrzeja.",

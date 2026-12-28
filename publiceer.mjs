@@ -205,6 +205,11 @@ const MEER_PRINTEN = {
   nl: { kop: 'Nog zes om te printen', zin: '<a href="/nl/moordpuzzels-printen/">Gratis moordpuzzels om te printen</a>: één pdf met zes zaken, van makkelijk tot moeilijk, met de oplossingen.' },
   de: { kop: 'Sechs weitere zum Ausdrucken', zin: '<a href="/de/krimiraetsel-zum-ausdrucken/">Kostenlose Krimirätsel zum Ausdrucken</a>: eine PDF mit sechs Fällen, von leicht bis schwer, mit den Lösungen.' },
 };
+// Link to the page with a puzzle around the reader's own friends (docs/website/namen/), in the languages that have one.
+const VRIENDEN = {
+  en: '<a href="/murder-mystery-puzzle-with-your-friends/">Make a murder mystery puzzle with your friends\' names</a>: fill in five first names and print or share it.',
+  nl: '<a href="/nl/moordpuzzel-met-je-vrienden/">Maak een moordpuzzel met de namen van je vrienden</a>: vul vijf voornamen in en print of deel hem.',
+};
 
 function overzichtPagina(lang) {
   const t = T[lang];
@@ -230,7 +235,7 @@ ${top(lang, overzicht)}
 <a class="uitgelicht" href="${weekPad(lang, nieuw.week)}"><img src="${weekPad(lang, nieuw.week)}zaak.webp" alt="" width="1000"><div><span>${esc(vul(t.week, { n: nieuw.week }))} · ${esc(datum(lang, datumVan(nieuw.week)))}</span><h3>${esc(dn.titel)}</h3><p>${esc(dn.niveau)}</p><p>${esc(dn.intro)}</p><span class="knop knop--rood">${PRINT_ICON}${esc(t.printPdf)}</span></div></a>
 </div></section>
 ${weken.length > 1 ? `<section style="padding-top:0"><div class="wrap"><h2>${esc(t.eerder)}</h2><ul class="lijst">${weken.slice(0, -1).reverse().map(kaart).join('')}</ul></div></section>` : ''}
-${MEER_PRINTEN[lang] ? `<section style="padding-top:0"><div class="wrap"><h2>${MEER_PRINTEN[lang].kop}</h2><p>${MEER_PRINTEN[lang].zin}</p></div></section>\n` : ''}${app(lang)}
+${MEER_PRINTEN[lang] ? `<section style="padding-top:0"><div class="wrap"><h2>${MEER_PRINTEN[lang].kop}</h2><p>${MEER_PRINTEN[lang].zin}</p>${VRIENDEN[lang] ? `<p>${VRIENDEN[lang]}</p>` : ''}</div></section>\n` : ''}${app(lang)}
 </main>
 ${voet(lang)}`;
 }
