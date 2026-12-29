@@ -759,7 +759,10 @@ async function haalVerborgen() {
     const eigen = new Map(), kl = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     try {
       const zet = (l) => {
-        for (const v of l) if (v.iedereen) eigen.set(kl(v.woord), v.pad);
+        // Extra gebaren bij een woord (id …-5c/5d, zie opnemen/vervangen.js) alleen als er geen hoofdgebaar is.
+        const extra = (v) => /-5[cd][0-9a-f]{2}000[0-9a-f]{5}$/i.test(v.id || '');
+        for (const v of l) if (v.iedereen && !extra(v)) eigen.set(kl(v.woord), v.pad);
+        for (const v of l) if (v.iedereen && extra(v) && !eigen.has(kl(v.woord))) eigen.set(kl(v.woord), v.pad);
         for (const v of l) if (v.iedereen) for (const s of v.synoniemen || []) if (!eigen.has(kl(s))) eigen.set(kl(s), v.pad);
       };
       const alles = await vraag('spel_videos_nieuw').catch(() => null);   // supabase/17: in één keer

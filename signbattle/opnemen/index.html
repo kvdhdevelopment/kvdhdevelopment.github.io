@@ -179,6 +179,13 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
 .wk.groen{background:#D6F5E4;border-color:#9FDDBB}.wk.zon{background:#FFF0B3;border-color:#E8CB62}.wk.rood{background:#FCD9DC;border-color:#EFA5AC}.wk.grijs{background:#eee;opacity:.75}
 #srOok{font:700 clamp(16px,1.6vw,24px) Nunito,sans-serif;opacity:.85}
 #srOok:empty{display:none}
+#serie.leeg #srVoor{display:none}
+/* 🔀 meer gebaren voor één woord */
+#woordkaart .duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+#wkMeer{margin-top:18px;border-top:2px solid rgba(61,44,141,.15);padding-top:12px}#wkMeer h3{font-size:20px;margin:0}#wkMeer p{margin:4px 0 10px}
+.vrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.vr{display:flex;flex-direction:column;gap:4px;min-width:0}.vr video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px}
+.vr small{font-weight:700;opacity:.75}.vr .twee{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 #woordkaart,#vergelijk{max-width:min(980px,94vw);width:94vw}
 
@@ -206,12 +213,12 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
 #srVorige{display:flex;align-items:center;gap:12px;min-width:0}
 #srVorige video{width:128px;aspect-ratio:16/9;border-radius:12px;border:3px solid var(--inkt);background:#111;cursor:pointer;flex:none}
 #srVorige b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#srVorige small{font-weight:800;opacity:.65}
-#srVorige>div{min-width:0}#srVorige .twee{display:flex;gap:6px;margin-top:4px}
+#srVorige>div{min-width:0}#srVorige .twee{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 #srVorige button{border:3px solid var(--inkt);background:#fff;border-radius:12px;font:800 14px Nunito,sans-serif;color:inherit;padding:5px 10px;cursor:pointer;white-space:nowrap}
 #srTerug{display:none}#srTerug video{width:100%;height:100%;display:block}
 #serie[data-staat=terug] #srTerug{display:block}#serie[data-staat=terug] #srCam{display:none}
 #serie[data-staat=terug] .strook{background:var(--zon)}
-@media(max-width:1000px){.srOnder{grid-template-columns:1fr auto}.srOnder .knoppen{grid-column:1/-1;grid-row:1}}
+@media(max-width:1100px){.srOnder{grid-template-columns:1fr auto}.srOnder .knoppen{grid-column:1/-1;grid-row:1}}
 /* 🔍 zoomen en bijsnijden */
 .zoombar{position:absolute;right:10px;bottom:10px;display:flex;gap:4px;background:rgba(255,255,255,.92);border-radius:999px;padding:3px}
 .zoombar button{border:0;background:none;border-radius:999px;font:800 15px Nunito,sans-serif;color:var(--inkt);min-width:34px;height:32px;padding:0 8px;cursor:pointer}
@@ -295,7 +302,7 @@ canvas.schuif{cursor:grab;touch-action:none}canvas.schuif:active{cursor:grabbing
     <div id="thMeld"></div>
     <div class="kaart" style="margin-top:16px">
       <div class="zoekrij">
-        <div class="keus" id="thFilter"><button data-v="alles">Alles<i></i></button><button data-v="doen">Nog te doen<i></i></button><button data-v="kijk">👀 Meest bekeken<i></i></button><button data-v="klaar">✅ Vervangen<i></i></button><button data-v="over">⏭ Overgeslagen<i></i></button></div>
+        <div class="keus" id="thFilter"><button data-v="alles">Alles<i></i></button><button data-v="doen">Nog te doen<i></i></button><button data-v="kijk">👀 Meest bekeken<i></i></button><button data-v="klaar">✅ Vervangen<i></i></button><button data-v="over">⏭ Overgeslagen<i></i></button><button data-v="meer" title="Woorden waarvoor meer dan één gebaar bestaat">🔀 Meer gebaren<i></i></button></div>
         <input type="text" id="thZoek" placeholder="Zoek een woord…" autocomplete="off">
       </div>
       <div id="thLijst" style="margin-top:12px"></div>
@@ -319,7 +326,7 @@ canvas.schuif{cursor:grab;touch-action:none}canvas.schuif:active{cursor:grabbing
     </div>
     <div class="srOnder">
       <div><div id="srVorige" class="verborgen"><video id="srMini" muted playsinline preload="auto" data-act="terug" title="Terugkijken (←)"></video>
-        <div><small>Vorige</small><b id="srVorigeW"></b><div class="twee"><button data-act="terug" title="Terugkijken (←)">👀 Kijk</button><button data-act="vorigeOver" title="Vorige opnieuw opnemen (R)">🔁 Opnieuw</button></div></div></div></div>
+        <div><small>Vorige</small><b id="srVorigeW"></b><div class="twee"><button data-act="terug" title="Terugkijken (←)">👀 Kijk</button><button data-act="vorigeOver" title="Vorige opnieuw opnemen (R)">🔁 Opnieuw</button><button data-act="extraVorige" title="Nog een gebaar voor dit woord opnemen">➕ Ander gebaar</button></div></div></div></div>
       <div class="knoppen" id="srKnoppen"></div>
       <div class="rechts"><span class="t" id="srTeller"></span>
         <div class="pm" title="Duur van deze opname (↑ en ↓)">⏱ <button data-act="korter">−</button><span id="srDuur"></span><button data-act="langer">+</button></div></div>
@@ -501,6 +508,7 @@ canvas.schuif{cursor:grab;touch-action:none}canvas.schuif:active{cursor:grabbing
     <div id="wkEigenVak"><video id="wkEigen" muted loop playsinline autoplay></video><b id="wkEigenTekst"></b></div></div>
   <div class="pm" style="margin:12px 0">⏱ Opnameduur <button data-wkd="-0.5">−</button><span id="wkDuur"></span><button data-wkd="0.5">+</button></div>
   <div class="knoppen" id="wkKnoppen" style="justify-content:flex-start"></div>
+  <div id="wkMeer"></div>
 </dialog>
 <dialog id="vergelijk"><b class="titel" id="vgTitel" style="font-size:28px"></b>
   <div class="duo"><div><video id="vgNieuw" muted loop playsinline autoplay></video><b>🎥 Jullie video</b></div><div><video id="vgOud" muted loop playsinline autoplay></video><b>Voorbeeld</b></div></div>
@@ -686,8 +694,8 @@ async function verder() {
     // Je eigen groepen (mijn_groepen); is de database nog niet bijgewerkt, dan alleen voor beheerders zoals vroeger.
     groepen = await api('POST', '/rest/v1/rpc/mijn_groepen', '{}').catch(async () =>
       beheerder ? ((await api('POST', '/rest/v1/rpc/app_beheer_overzicht', '{}')) || {}).groepen || [] : []) || [];
-    const v = await haalAlles('GET', '/rest/v1/videos?select=woord,status&order=gemaakt');
-    mijnStatus = new Map(v.map((x) => [norm(x.woord), x.status]));
+    const v = await haalAlles('GET', '/rest/v1/videos?select=id,woord,status&order=gemaakt');
+    mijnStatus = new Map(v.filter((x) => !/-5[cd][0-9a-f]{2}000[0-9a-f]{5}$/i.test(x.id)).map((x) => [norm(x.woord), x.status]));   // extra gebaren (vervangen.js) zeggen niets over het woord zelf
     opgenomen = new Set(v.filter((x) => x.status !== 'afgewezen').map((x) => norm(x.woord)));
     await haalBestaand();
     verbonden = true; laatsteFout = '';
@@ -1344,7 +1352,7 @@ document.addEventListener('keydown', (e) => {
   if (act) { e.preventDefault(); doe(act); }
 });
 </script>
-<script src="vervangen.js?v=7"></script>
+<script src="vervangen.js?v=9"></script>
 <script src="uitsnede.js?v=1"></script>
 <script>verder();</script>
 </body>
