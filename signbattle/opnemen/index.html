@@ -131,6 +131,35 @@ dialog{border:3px solid var(--inkt);border-radius:22px;padding:16px;max-width:mi
 dialog::backdrop{background:rgba(61,44,141,.6)}
 dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;display:block;margin:10px 0}
 
+/* 💡 Lampje op de webcam: elke keer bij het openen (eigenaar 2026-12-29). De tekening doet het voor: knopje 1 = aan (warm), knopje 2 = wit. */
+#lamp{width:min(560px,94vw);max-width:none;padding:0;border-radius:30px;overflow:hidden;background:var(--room);box-shadow:0 14px 0 rgba(61,44,141,.35),0 30px 80px rgba(0,0,0,.35)}
+#lamp[open]{animation:lampIn .45s cubic-bezier(.2,1.5,.4,1)}
+#lamp .toneel{position:relative;background:linear-gradient(180deg,#2b1f66,#4a37a8);overflow:hidden}
+#lamp .toneel::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,210,63,.35) 2px,transparent 2.5px) 0 0/38px 38px,radial-gradient(circle,rgba(255,107,61,.35) 2px,transparent 2.5px) 19px 19px/38px 38px}
+#lamp svg{display:block;position:relative;width:100%;height:clamp(150px,30vh,230px)}
+#lamp .in{padding:18px 22px 22px}
+#lamp h2{font-size:clamp(24px,3.4vh,30px);line-height:1.12;text-align:center;text-wrap:balance}
+#lamp p{margin:4px 0 14px;text-align:center;font-size:17px}
+#lamp ol{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+#lamp li{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--inkt);border-radius:20px;padding:10px 16px 10px 10px;box-shadow:0 4px 0 var(--inkt)}
+#lamp li i{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 26px Fredoka,sans-serif;color:var(--inkt);background:var(--zon);border:3px solid var(--inkt)}
+#lamp li:nth-child(2) i{background:#fff;box-shadow:0 0 0 4px #fff,0 0 18px 6px rgba(255,210,63,.9)}
+#lamp li b{display:block;font:700 20px/1.15 Fredoka,Nunito,sans-serif}
+#lamp li span{font-size:16px}
+#lamp .knop{width:100%;font-size:21px}
+#lamp .gloed{animation:lampGloed 6s infinite}
+#lamp .bol{animation:lampBol 6s infinite}
+#lamp .k1,#lamp .k2{transform-box:fill-box;transform-origin:center;animation:lampKnop 6s infinite}
+#lamp .k2{animation-delay:2.4s}
+#lamp .r1,#lamp .r2{transform-box:fill-box;transform-origin:center;opacity:0;animation:lampRing 6s infinite}
+#lamp .r2{animation-delay:2.4s}
+@keyframes lampIn{from{transform:translateY(40px) scale(.85);opacity:0}}
+@keyframes lampKnop{0%,8%,20%,100%{transform:none}13%{transform:scale(.72)}}
+@keyframes lampRing{0%,12%{opacity:0;transform:scale(.6)}15%{opacity:1}32%,100%{opacity:0;transform:scale(2.1)}}
+@keyframes lampBol{0%,14%{fill:#6f62ab}18%,54%{fill:#FFB84D}60%,94%{fill:#fff}100%{fill:#6f62ab}}
+@keyframes lampGloed{0%,14%{opacity:0;fill:#FFB84D}18%,54%{opacity:.55;fill:#FFB84D}60%,94%{opacity:.85;fill:#fff}100%{opacity:0;fill:#fff}}
+@media (prefers-reduced-motion:reduce){#lamp,#lamp *{animation:none!important}#lamp .bol{fill:#fff}#lamp .gloed{fill:#fff;opacity:.85}}
+
 /* sein: grote gekleurde rand, ook in je ooghoek te zien als je in de camera kijkt (eigenaar 2026-12-26).
    Midden wit houden: een heel gekleurd scherm geeft kleur op je gezicht. */
 #kader{position:fixed;inset:0;pointer-events:none;z-index:20;border:0 solid transparent}
@@ -536,6 +565,27 @@ canvas.schuif{cursor:grab;touch-action:none}canvas.schuif:active{cursor:grabbing
     <button class="knop wit klein" id="iMap"></button><button class="knop wit klein" id="iMapWeg" title="Niet meer bewaren">✖</button></div>
   <div class="knoppen"><button class="knop" id="iDicht">Klaar</button><button class="knop wit" id="iUitloggen">Uitloggen</button></div>
 </dialog>
+<dialog id="lamp" aria-labelledby="lampTitel">
+  <div class="toneel"><svg viewBox="0 0 560 230" role="img" aria-label="De achterkant van de webcam: het meest linkse knopje zet het lampje aan, het tweede van links maakt het licht wit">
+    <defs><radialGradient id="lampVerloop"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <mask id="lampMasker"><circle cx="280" cy="62" r="150" fill="url(#lampVerloop)"/></mask></defs>
+    <g mask="url(#lampMasker)"><rect class="gloed" x="120" y="-100" width="320" height="320" opacity="0"/></g>
+    <rect x="262" y="84" width="36" height="26" fill="#1d1450"/>
+    <rect x="196" y="38" width="168" height="50" rx="25" fill="#1d1450" stroke="#fff" stroke-width="4"/><rect class="bol" x="208" y="50" width="144" height="26" rx="13" fill="#6f62ab"/>
+    <rect x="120" y="106" width="320" height="86" rx="43" fill="#FF6B3D" stroke="#fff" stroke-width="5"/>
+    <rect x="244" y="194" width="72" height="50" rx="10" fill="#1d1450"/>
+    <circle class="r1" cx="188" cy="149" r="19" fill="none" stroke="#FFD23F" stroke-width="5"/><circle class="r2" cx="250" cy="149" r="19" fill="none" stroke="#fff" stroke-width="5"/>
+    <g class="k1"><circle cx="188" cy="149" r="19" fill="#FFD23F" stroke="#3D2C8D" stroke-width="4"/><text x="188" y="157" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="22" fill="#3D2C8D">1</text></g>
+    <g class="k2"><circle cx="250" cy="149" r="19" fill="#fff" stroke="#3D2C8D" stroke-width="4"/><text x="250" y="157" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="22" fill="#3D2C8D">2</text></g>
+    <g fill="#3D2C8D" opacity=".35"><circle cx="312" cy="149" r="13"/><circle cx="366" cy="149" r="13"/></g>
+  </svg></div>
+  <div class="in">
+    <h2 id="lampTitel">💡 Zet het lampje bovenop de webcam aan</h2>
+    <p>met de knopjes op de achterkant:</p>
+    <ol><li><i>1</i><div><b>Aanzetten</b><span>1x op het meest linkse knopje</span></div></li>
+      <li><i>2</i><div><b>Lichtkleur veranderen naar wit</b><span>1x op het tweede knopje van links</span></div></li></ol>
+    <button class="knop groen" id="lampKlaar" autofocus>✨ Hij brandt wit</button>
+  </div></dialog>
 <div id="kader"></div>
 
 <script>
@@ -684,10 +734,16 @@ $('uitloggen').onclick = () => {
 };
 
 // ---------------------------------------------------------------- start
+// 💡 Elke keer dat je de pagina opent eerst: het lampje op de webcam (eigenaar 2026-12-29). Spatie, Enter of de klikker = verder.
+let lampGetoond = false;
+function toonLamp() { if (lampGetoond) return; lampGetoond = true; $('lamp').showModal(); }
+$('lampKlaar').onclick = () => $('lamp').close();
+$('lamp').onkeydown = (e) => { if (e.key === 'PageDown') { e.preventDefault(); $('lamp').close(); } };
+
 async function verder() {
   if (!lees(OPEN, 0)) { toon('slot'); $('slotWw').focus(); return; }
   if (!sessie) { await laadClips(); return naarLogin(); }
-  toon('thuis');
+  toon('thuis'); toonLamp();
   $('wie').textContent = $('thWie').textContent = '👤 ' + sessie.user.email;
   try {
     beheerder = !!(await api('POST', '/rest/v1/rpc/is_beheerder', '{}'));
