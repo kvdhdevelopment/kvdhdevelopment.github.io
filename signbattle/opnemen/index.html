@@ -132,12 +132,12 @@ dialog::backdrop{background:rgba(61,44,141,.6)}
 dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;display:block;margin:10px 0}
 
 /* 💡 Lampje op de webcam: elke keer bij het openen (eigenaar 2026-12-29). De tekening doet het voor: knopje 1 = aan (warm), knopje 2 = wit. */
-#lamp{width:min(560px,94vw);max-width:none;padding:0;border-radius:30px;overflow:hidden;background:var(--room);box-shadow:0 14px 0 rgba(61,44,141,.35),0 30px 80px rgba(0,0,0,.35)}
+#lamp{width:min(560px,94vw);max-width:none;max-height:97vh;padding:0;border-radius:30px;overflow:hidden auto;background:var(--room);box-shadow:0 14px 0 rgba(61,44,141,.35),0 30px 80px rgba(0,0,0,.35)}
 #lamp[open]{animation:lampIn .45s cubic-bezier(.2,1.5,.4,1)}
 #lamp .toneel{position:relative;background:linear-gradient(180deg,#2b1f66,#4a37a8);overflow:hidden}
 #lamp .toneel::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,210,63,.35) 2px,transparent 2.5px) 0 0/38px 38px,radial-gradient(circle,rgba(255,107,61,.35) 2px,transparent 2.5px) 19px 19px/38px 38px}
-#lamp svg{display:block;position:relative;width:100%;height:clamp(160px,33vh,270px)}
-#lamp .in{padding:18px 22px 22px}
+#lamp svg{display:block;position:relative;width:100%;height:min(clamp(120px,45vh - 100px,270px),46vw)}
+#lamp .in{padding:clamp(10px,2vh,18px) 22px clamp(12px,2.2vh,22px)}
 #lamp h2{font-size:clamp(24px,3.4vh,30px);line-height:1.12;text-align:center;text-wrap:balance}
 #lamp p{margin:4px 0 14px;text-align:center;font-size:17px}
 #lamp ol{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
@@ -147,6 +147,7 @@ dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;dis
 #lamp li b{display:block;font:700 20px/1.15 Fredoka,Nunito,sans-serif}
 #lamp li span{font-size:16px}
 #lamp .knop{width:100%;font-size:21px}
+#lamp p.tip{margin:clamp(10px,1.8vh,14px) 6px 0;font-size:14px;line-height:1.35;opacity:.75;text-wrap:balance}
 #lamp .gloed{animation:lampGloed 6s infinite}
 #lamp .ring{animation:lampRingAan 6s infinite}
 #lamp .k1,#lamp .k2{transform-box:fill-box;transform-origin:center;animation:lampKnop 6s infinite}
@@ -592,6 +593,7 @@ canvas.schuif{cursor:grab;touch-action:none}canvas.schuif:active{cursor:grabbing
     <ol><li><i>1</i><div><b>Aanzetten</b><span>1x op het meest linkse knopje</span></div></li>
       <li><i>2</i><div><b>Lichtkleur veranderen naar wit</b><span>1x op het tweede knopje van links</span></div></li></ol>
     <button class="knop groen" id="lampKlaar" autofocus>✨ Hij brandt wit</button>
+    <p class="tip"><b>Klaar?</b> Zet het lampje weer uit door 1x op de aan-/uitknop te drukken. Dit is het meest linkse knopje op de achterkant.</p>
   </div></dialog>
 <div id="kader"></div>
 
