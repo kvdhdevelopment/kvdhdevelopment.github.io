@@ -1116,7 +1116,8 @@ function tekenUploads() {
   $('uploads1').textContent = t; $('uploads2').textContent = t;
 }
 function upload(it) {
-  it.th = themasKunnen ? [...themasVan(it)] : [];
+  // Oude themanaam (uit een lesmethode) nog in de rij of de instellingen: de naam van nu (data.namen, 2026-12-29).
+  it.th = themasKunnen ? [...new Set(themasVan(it).map((s) => (data && data.namen && data.namen[s]) || s))] : [];
   uploadKetting = uploadKetting.then(async () => {
     const id = crypto.randomUUID();
     const pad = `${sessie.user.id}/${id}.mp4`;
