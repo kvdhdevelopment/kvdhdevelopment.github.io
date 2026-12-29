@@ -136,7 +136,7 @@ dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;dis
 #lamp[open]{animation:lampIn .45s cubic-bezier(.2,1.5,.4,1)}
 #lamp .toneel{position:relative;background:linear-gradient(180deg,#2b1f66,#4a37a8);overflow:hidden}
 #lamp .toneel::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,210,63,.35) 2px,transparent 2.5px) 0 0/38px 38px,radial-gradient(circle,rgba(255,107,61,.35) 2px,transparent 2.5px) 19px 19px/38px 38px}
-#lamp svg{display:block;position:relative;width:100%;height:clamp(150px,30vh,230px)}
+#lamp svg{display:block;position:relative;width:100%;height:clamp(160px,33vh,270px)}
 #lamp .in{padding:18px 22px 22px}
 #lamp h2{font-size:clamp(24px,3.4vh,30px);line-height:1.12;text-align:center;text-wrap:balance}
 #lamp p{margin:4px 0 14px;text-align:center;font-size:17px}
@@ -148,7 +148,7 @@ dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;dis
 #lamp li span{font-size:16px}
 #lamp .knop{width:100%;font-size:21px}
 #lamp .gloed{animation:lampGloed 6s infinite}
-#lamp .bol{animation:lampBol 6s infinite}
+#lamp .ring{animation:lampRingAan 6s infinite}
 #lamp .k1,#lamp .k2{transform-box:fill-box;transform-origin:center;animation:lampKnop 6s infinite}
 #lamp .k2{animation-delay:2.4s}
 #lamp .r1,#lamp .r2{transform-box:fill-box;transform-origin:center;opacity:0;animation:lampRing 6s infinite}
@@ -156,9 +156,9 @@ dialog video{width:100%;aspect-ratio:16/9;background:#111;border-radius:14px;dis
 @keyframes lampIn{from{transform:translateY(40px) scale(.85);opacity:0}}
 @keyframes lampKnop{0%,8%,20%,100%{transform:none}13%{transform:scale(.72)}}
 @keyframes lampRing{0%,12%{opacity:0;transform:scale(.6)}15%{opacity:1}32%,100%{opacity:0;transform:scale(2.1)}}
-@keyframes lampBol{0%,14%{fill:#6f62ab}18%,54%{fill:#FFB84D}60%,94%{fill:#fff}100%{fill:#6f62ab}}
+@keyframes lampRingAan{0%,14%{stroke:#6f62ab}18%,54%{stroke:#FFB84D}60%,94%{stroke:#fff}100%{stroke:#6f62ab}}
 @keyframes lampGloed{0%,14%{opacity:0;fill:#FFB84D}18%,54%{opacity:.55;fill:#FFB84D}60%,94%{opacity:.85;fill:#fff}100%{opacity:0;fill:#fff}}
-@media (prefers-reduced-motion:reduce){#lamp,#lamp *{animation:none!important}#lamp .bol{fill:#fff}#lamp .gloed{fill:#fff;opacity:.85}}
+@media (prefers-reduced-motion:reduce){#lamp,#lamp *{animation:none!important}#lamp .ring{stroke:#fff}#lamp .gloed{fill:#fff;opacity:.85}}
 
 /* sein: grote gekleurde rand, ook in je ooghoek te zien als je in de camera kijkt (eigenaar 2026-12-26).
    Midden wit houden: een heel gekleurd scherm geeft kleur op je gezicht. */
@@ -566,22 +566,29 @@ canvas.schuif{cursor:grab;touch-action:none}canvas.schuif:active{cursor:grabbing
   <div class="knoppen"><button class="knop" id="iDicht">Klaar</button><button class="knop wit" id="iUitloggen">Uitloggen</button></div>
 </dialog>
 <dialog id="lamp" aria-labelledby="lampTitel">
-  <div class="toneel"><svg viewBox="0 0 560 230" role="img" aria-label="De achterkant van de webcam: het meest linkse knopje zet het lampje aan, het tweede van links maakt het licht wit">
-    <defs><radialGradient id="lampVerloop"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-      <mask id="lampMasker"><circle cx="280" cy="62" r="150" fill="url(#lampVerloop)"/></mask></defs>
-    <g mask="url(#lampMasker)"><rect class="gloed" x="120" y="-100" width="320" height="320" opacity="0"/></g>
-    <rect x="262" y="84" width="36" height="26" fill="#1d1450"/>
-    <rect x="196" y="38" width="168" height="50" rx="25" fill="#1d1450" stroke="#fff" stroke-width="4"/><rect class="bol" x="208" y="50" width="144" height="26" rx="13" fill="#6f62ab"/>
-    <rect x="120" y="106" width="320" height="86" rx="43" fill="#FF6B3D" stroke="#fff" stroke-width="5"/>
-    <rect x="244" y="194" width="72" height="50" rx="10" fill="#1d1450"/>
-    <circle class="r1" cx="188" cy="149" r="19" fill="none" stroke="#FFD23F" stroke-width="5"/><circle class="r2" cx="250" cy="149" r="19" fill="none" stroke="#fff" stroke-width="5"/>
-    <g class="k1"><circle cx="188" cy="149" r="19" fill="#FFD23F" stroke="#3D2C8D" stroke-width="4"/><text x="188" y="157" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="22" fill="#3D2C8D">1</text></g>
-    <g class="k2"><circle cx="250" cy="149" r="19" fill="#fff" stroke="#3D2C8D" stroke-width="4"/><text x="250" y="157" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="22" fill="#3D2C8D">2</text></g>
-    <g fill="#3D2C8D" opacity=".35"><circle cx="312" cy="149" r="13"/><circle cx="366" cy="149" r="13"/></g>
+  <div class="toneel"><svg viewBox="0 0 560 270" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Een ringlamp bovenop de webcam, van voren en van achteren. Achterop, aan de bovenkant van de ring, zet het meest linkse knopje de lamp aan en maakt het tweede van links het licht wit">
+    <defs><radialGradient id="lampVerloop"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <mask id="lampMasker"><circle cx="128" cy="116" r="126" fill="url(#lampVerloop)"/><circle cx="378" cy="112" r="158" fill="url(#lampVerloop)"/></mask></defs>
+    <g mask="url(#lampMasker)"><rect class="gloed" x="0" y="-60" width="560" height="340" opacity="0"/></g>
+    <!-- voorkant: de ring geeft licht -->
+    <path d="M116 172h24l6 22h-36z" fill="#1d1450"/><rect x="98" y="188" width="60" height="14" rx="6" fill="#1d1450"/>
+    <circle cx="128" cy="116" r="46" fill="none" stroke="#1d1450" stroke-width="32"/><circle class="ring" cx="128" cy="116" r="46" fill="none" stroke="#6f62ab" stroke-width="22"/>
+    <rect x="66" y="200" width="124" height="38" rx="19" fill="#FF6B3D" stroke="#fff" stroke-width="4"/><circle cx="128" cy="219" r="12" fill="#1d1450"/><circle cx="124" cy="215" r="3.5" fill="#fff"/>
+    <text x="128" y="260" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" fill="#fff">voorkant</text>
+    <!-- achterkant: de knopjes zitten bovenin de ring -->
+    <path d="M358 200h40l8 26h-56z" fill="#1d1450"/><rect x="330" y="218" width="96" height="14" rx="6" fill="#1d1450"/>
+    <circle class="ring" cx="378" cy="112" r="75" fill="none" stroke="#6f62ab" stroke-width="52"/><circle cx="378" cy="112" r="75" fill="none" stroke="#1d1450" stroke-width="42"/>
+    <path d="M292 132A88 88 0 0 0 338 190" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".25"/>
+    <path d="M290 270v-18a20 20 0 0 1 20-20h136a20 20 0 0 1 20 20v18" fill="#FF6B3D" stroke="#fff" stroke-width="4"/>
+    <text x="378" y="258" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" fill="#fff">achterkant</text>
+    <circle class="r1" cx="315.1" cy="71.2" r="17" fill="none" stroke="#FFD23F" stroke-width="5"/><circle class="r2" cx="353.6" cy="41.1" r="17" fill="none" stroke="#fff" stroke-width="5"/>
+    <g class="k1"><circle cx="315.1" cy="71.2" r="17" fill="#FFD23F"/><text x="315.1" y="78.7" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="22" fill="#3D2C8D">1</text></g>
+    <g class="k2"><circle cx="353.6" cy="41.1" r="17" fill="#fff"/><text x="353.6" y="48.6" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="22" fill="#3D2C8D">2</text></g>
+    <g fill="#6f62ab"><circle cx="402.4" cy="41.1" r="12"/><circle cx="440.9" cy="71.2" r="12"/></g>
   </svg></div>
   <div class="in">
     <h2 id="lampTitel">💡 Zet het lampje bovenop de webcam aan</h2>
-    <p>met de knopjes op de achterkant:</p>
+    <p>met de knopjes op de achterkant, bovenaan de ring:</p>
     <ol><li><i>1</i><div><b>Aanzetten</b><span>1x op het meest linkse knopje</span></div></li>
       <li><i>2</i><div><b>Lichtkleur veranderen naar wit</b><span>1x op het tweede knopje van links</span></div></li></ol>
     <button class="knop groen" id="lampKlaar" autofocus>✨ Hij brandt wit</button>
