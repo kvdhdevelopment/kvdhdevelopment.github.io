@@ -194,8 +194,7 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
 .meter i{display:block;height:100%;background:var(--groen);border-radius:99px;transition:width .5s}
 .reus{font-size:26px;padding:20px 28px;border-radius:24px;white-space:normal}
 .reus small{display:block;font-size:15px;font-weight:800;margin-top:3px}
-.perkeer{display:flex;align-items:center;gap:10px;font-weight:800;flex-wrap:wrap;justify-content:flex-end}
-@media (max-width:820px){.held{grid-template-columns:1fr}.perkeer{justify-content:flex-start}}
+@media (max-width:820px){.held{grid-template-columns:1fr}}
 #inlogBalk{position:sticky;top:8px;z-index:20;max-width:1240px;margin:8px auto 0;box-shadow:0 4px 16px #0002}
 .meld{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#E8E4FA;border-radius:18px;padding:11px 16px;margin-top:12px;font-size:17px}
 .meld>span{flex:1;min-width:220px}.meld.zon{background:#FFE89A}.meld.rood{background:#FCD9DC}
@@ -242,21 +241,18 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
 #serie[data-staat=opname] .vul{display:block}
 .srMidden{display:flex;justify-content:center;align-items:center;gap:2vw;padding:2vh 7vmin;min-height:0}
 .srMidden .paneel{flex:0 1 auto;height:100%;max-width:100%;aspect-ratio:16/9;min-width:0}
-#serie[data-staat=voorbeeld] .paneel{width:50%;height:auto;max-height:100%}
-#serie:not([data-staat=voorbeeld]) #srVoor{display:none}
+#serie[data-staat=voorbeeld] .paneel,#serie[data-staat=kijken] .paneel{width:50%;height:auto;max-height:100%}
+#serie:not([data-staat=voorbeeld]):not([data-staat=kijken]) #srVoor{display:none}
+#serie.leeg .paneel{width:auto;height:100%}
 #serie[data-staat=opname] .gids,#serie[data-staat=klaar] .gids{display:none}
 .gids{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;opacity:.6}
 .srOnder{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px 26px;padding:0 5vmin 5vmin}
 .srOnder .knoppen{margin:0;justify-content:center}.srOnder .rechts{justify-self:end;display:flex;align-items:center;gap:20px}.srOnder .t{font-weight:800;font-size:18px;white-space:nowrap}
-/* vorige opname: vaste plek linksonder, altijd dezelfde twee knoppen */
-#srVorige{display:flex;align-items:center;gap:12px;min-width:0}
-#srVorige video{width:128px;aspect-ratio:16/9;border-radius:12px;border:3px solid var(--inkt);background:#111;cursor:pointer;flex:none}
-#srVorige b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#srVorige small{font-weight:800;opacity:.65}
-#srVorige>div{min-width:0}#srVorige .twee{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-#srVorige button{border:3px solid var(--inkt);background:#fff;border-radius:12px;font:800 14px Nunito,sans-serif;color:inherit;padding:5px 10px;cursor:pointer;white-space:nowrap}
+/* je opname terugkijken: naast het voorbeeld, met goed / opnieuw / overslaan */
+#srExtra{white-space:normal;text-align:left}
 #srTerug{display:none}#srTerug video{width:100%;height:100%;display:block}
-#serie[data-staat=terug] #srTerug{display:block}#serie[data-staat=terug] #srCam{display:none}
-#serie[data-staat=terug] .strook{background:var(--zon)}
+#serie[data-staat=kijken] #srTerug{display:block}#serie[data-staat=kijken] #srCam{display:none}
+#serie[data-staat=kijken] .strook{background:var(--zon)}
 @media(max-width:1100px){.srOnder{grid-template-columns:1fr auto}.srOnder .knoppen{grid-column:1/-1;grid-row:1}}
 /* 🔍 zoomen en bijsnijden */
 .zoombar{position:absolute;right:10px;bottom:10px;display:flex;gap:4px;background:rgba(255,255,255,.92);border-radius:999px;padding:3px}
@@ -335,7 +331,6 @@ canvas.schuif{cursor:grab;touch-action:none}canvas.schuif:active{cursor:grabbing
       <button class="knop groen reus" id="thStart" disabled><span id="thStartTekst">Even laden…</span> <kbd>Spatie</kbd><small id="thStartTijd"></small></button>
       <div class="meter"><i id="thMeter" style="width:0"></i></div>
       <div id="thVolgende"></div>
-      <div class="perkeer">Per keer <div class="keus" id="perKeer"><button data-v="5">5</button><button data-v="10">10</button><button data-v="20">20</button><button data-v="40">40</button></div></div>
       <label class="vink" style="grid-column:1/-1;margin:0"><input type="checkbox" id="thLicht"> 💡 Zet verlichting goed <span class="klein" id="thLichtUitleg"></span></label>
     </div>
     <div id="thMeld"></div>
@@ -361,11 +356,10 @@ canvas.schuif{cursor:grab;touch-action:none}canvas.schuif:active{cursor:grabbing
         <canvas id="srDoek" width="640" height="360"></canvas>
         <svg class="gids" viewBox="0 0 640 360" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round"><ellipse cx="320" cy="98" rx="42" ry="55"/><path d="M296 150c0 22-14 28-46 36-34 9-46 34-50 78l-8 94M344 150c0 22 14 28 46 36 34 9 46 34 50 78l8 94"/></svg>
       </div>
-      <div class="paneel" id="srTerug"><video id="srTerugVideo" muted loop playsinline></video><div class="rechtsboven"><button data-act="snij" title="Inzoomen en verschuiven (B)">🔲 Bijsnijden</button></div></div>
+      <div class="paneel" id="srTerug"><video id="srTerugVideo" muted loop playsinline></video><span class="label">🎬 Jouw opname</span><div class="rechtsboven"><button data-act="snij" title="Inzoomen en verschuiven (B)">🔲 Bijsnijden</button></div></div>
     </div>
     <div class="srOnder">
-      <div><div id="srVorige" class="verborgen"><video id="srMini" muted playsinline preload="auto" data-act="terug" title="Terugkijken (←)"></video>
-        <div><small>Vorige</small><b id="srVorigeW"></b><div class="twee"><button data-act="terug" title="Terugkijken (←)">👀 Kijk</button><button data-act="vorigeOver" title="Vorige opnieuw opnemen (R)">🔁 Opnieuw</button><button data-act="extraVorige" title="Nog een gebaar voor dit woord opnemen">➕ Ander gebaar</button></div></div></div></div>
+      <div><button class="knop wit klein verborgen" id="srExtra" data-act="extra" title="Deze is goed. Daarna neem je nog een ander gebaar voor hetzelfde woord op.">➕ Nog een gebaar voor dit woord<kbd>V</kbd></button></div>
       <div class="knoppen" id="srKnoppen"></div>
       <div class="rechts"><span class="t" id="srTeller"></span>
         <div class="pm" title="Duur van deze opname (↑ en ↓)">⏱ <button data-act="korter">−</button><span id="srDuur"></span><button data-act="langer">+</button></div></div>
@@ -548,6 +542,16 @@ canvas.schuif{cursor:grab;touch-action:none}canvas.schuif:active{cursor:grabbing
   <div class="pm" style="margin:12px 0">⏱ Opnameduur <button data-wkd="-0.5">−</button><span id="wkDuur"></span><button data-wkd="0.5">+</button></div>
   <div class="knoppen" id="wkKnoppen" style="justify-content:flex-start"></div>
   <div id="wkMeer"></div>
+</dialog>
+<dialog id="eindVenster" style="width:min(520px,92vw);text-align:center;padding:24px 22px">
+  <div id="eiKop" style="font-size:56px;line-height:1"></div>
+  <div id="eiAantal" style="font:700 84px/1.05 Fredoka,sans-serif;margin-top:6px"></div>
+  <b class="titel" id="eiTekst" style="font-size:26px;display:block"></b>
+  <p id="eiMeer" style="font-size:18px;margin:12px 0 0;line-height:1.5"></p>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+    <button class="knop wit verborgen" id="eiNakijken">👀 Nakijken</button>
+    <button class="knop groen" id="eiDicht" autofocus>Klaar<kbd>Enter</kbd></button>
+  </div>
 </dialog>
 <dialog id="vergelijk"><b class="titel" id="vgTitel" style="font-size:28px"></b>
   <div class="duo"><div><video id="vgNieuw" muted loop playsinline autoplay></video><b>🎥 Jullie video</b></div><div><video id="vgOud" muted loop playsinline autoplay></video><b>Voorbeeld</b></div></div>
@@ -1419,7 +1423,7 @@ document.addEventListener('keydown', (e) => {
   if (act) { e.preventDefault(); doe(act); }
 });
 </script>
-<script src="vervangen.js?v=9"></script>
+<script src="vervangen.js?v=10"></script>
 <script src="uitsnede.js?v=1"></script>
 <script>verder();</script>
 </body>

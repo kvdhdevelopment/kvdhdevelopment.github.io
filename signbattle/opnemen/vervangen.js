@@ -5,9 +5,12 @@
 
   * Thuis: hoeveel er vervangen zijn, per thema (volgorde van het leerpad = van makkelijk naar moeilijk), en één knop om
     verder te gaan. Woord, niveau, thema, "ook wel" en omschrijving komen uit data.json; niets invullen.
-  * Serie: voorbeeld → aftellen → opnemen → volgende, zonder iets aan te raken. De duur komt uit het voorbeeld (gebaarduur.py)
-    en is per woord aan te passen. Grote gekleurde rand (sein) zodat je het ook ziet als je in de camera kijkt.
-  * Nakijken: alles tegelijk op één scherm. Goed = voor iedereen in de app en het oude filmpje onzichtbaar (nooit gewist).
+  * Serie (eigenaar 2026-12-30): één knop 🎬 Start, en het gaat door tot je stopt. Voorbeeld → aftellen → opnemen → je opname
+    meteen terugkijken naast het voorbeeld: ✅ goed (Enter) = meteen versturen, 🔁 opnieuw (R) of ⏭ overslaan (S). Goed = voor
+    iedereen in de app en het oude filmpje onzichtbaar (nooit gewist). Stoppen = een venster met hoeveel je er opnam.
+    De duur komt uit het voorbeeld (gebaarduur.py) en is per woord aan te passen. Grote gekleurde rand (sein) zodat je het ook
+    ziet als je in de camera kijkt.
+  * Nakijken: alleen nog voor opnames die op deze laptop bleven staan zonder oordeel (bijvoorbeeld gestopt midden in een opname).
   * 🌍 Rest van het woordenboek (eigenaar 2026-12-26: "ik wil dus ook die andere 20000 woorden opnemen"): dezelfde stroom, met
     veelgebruikte woorden eerst. De duur volgt uit de lengte van het voorbeeld zodra dat laadt. Deze video's krijgen het thema
     "Woordenboek": in de app dan alleen in het woordenboek en het niveau 🌍 Alles, niet in de lessen en niet vooraf gedownload.
@@ -19,7 +22,7 @@
 const LOKAAL = { over: 'signbattle-opnemen-over', duur: 'signbattle-opnemen-duur', homey: 'signbattle-opnemen-homey' };
 let over = new Set(lees(LOKAAL.over, []));          // filmnummers die je oversloeg
 let eigenDuur = lees(LOKAAL.duur, {});              // {filmnummer: seconden} zelf bijgesteld
-inst = Object.assign({ perKeer: 10, vb: 1, tempo: 0, piep: true }, inst);
+inst = Object.assign({ vb: 1, tempo: 0, piep: true }, inst);
 // Het Homey-ID apart: een ander open tabblad met oude instellingen kan het dan niet overschrijven.
 inst.homey = lees(LOKAAL.homey, '') || inst.homey || '';
 if (inst.homey) bewaar(LOKAAL.homey, inst.homey);
@@ -228,7 +231,7 @@ function naarThuis() {
 }
 function tekenThuis() {
   if (!W.length) return;
-  const boek = inst.deel === 'boek', deel = W.filter(inDeel), klaar = deel.filter(isKlaar).length, open = volgorde(deel), nu = open.slice(0, inst.perKeer || open.length);
+  const boek = inst.deel === 'boek', deel = W.filter(inDeel), klaar = deel.filter(isKlaar).length, open = volgorde(deel), nu = open;
   keuzes('thDeel', boek ? 'boek' : 'app', (v) => { zetInst('deel', v); tekenThuis(); });
   document.querySelectorAll('#thDeel button').forEach((b) => {
     const l = W.filter((w) => w.boek === (b.dataset.v === 'boek')), k = l.filter(isKlaar).length;
@@ -246,11 +249,10 @@ function tekenThuis() {
     $('thStart').disabled = true; $('thStartTekst').textContent = 'Even wachten…'; $('thStartTijd').textContent = '';
     tekenLicht(); return tekenMeldingen();
   }
-  $('thVolgende').innerHTML = nu.length ? 'Nu: ' + nu.slice(0, 10).map((w) => `<b>${esc(w.woord)}</b>`).join(', ') + (nu.length > 10 ? ' …' : '') : '';
+  $('thVolgende').innerHTML = nu.length ? 'Eerst: ' + nu.slice(0, 10).map((w) => `<b>${esc(w.woord)}</b>`).join(', ') + (nu.length > 10 ? ' …' : '') : '';
   $('thStart').disabled = !nu.length;
-  $('thStartTekst').textContent = nu.length ? `🎬 Neem ${nu.length === 1 ? '1 woord' : nu.length + ' woorden'} op` : 'Niets meer te doen';
-  $('thStartTijd').textContent = nu.length ? tijdTekst(tijdVoor(nu)) : '';
-  keuzes('perKeer', inst.perKeer, (v) => { zetInst('perKeer', +v); tekenThuis(); });
+  $('thStartTekst').textContent = nu.length ? '🎬 Start' : 'Niets meer te doen';
+  $('thStartTijd').textContent = nu.length ? 'Gaat door tot je stopt' : '';
   tekenLicht(); tekenMeldingen(); tekenLijst();
 }
 /** Knoppenrij met één keuze: <div id><button data-v>. */
@@ -271,6 +273,7 @@ function tekenMeldingen() {
     bijCloudflare && bijCloudflare.bytes > bijCloudflare.max * 0.8 && `<div class="meld zon"><span>📦 De gratis opslag bij Cloudflare is voor <b>${Math.round(bijCloudflare.bytes / bijCloudflare.max * 100)}%</b> vol. Er komen nooit vanzelf kosten; als hij vol is, blijven nieuwe video's bij Supabase staan.</span></div>`,
     laatsteFout && `<div class="meld rood"><span>⚠️ ${esc(laatsteFout)}</span><button class="knop wit klein" data-m="oke">Oké</button></div>`,
   ].filter(Boolean).join('');
+  tekenEind();
 }
 $('thMeld').onclick = async (e) => {
   const b = e.target.closest('[data-m]'); if (!b) return;
@@ -339,7 +342,7 @@ $('thLijst').onclick = (e) => {
   else if (c) toonWoordkaart(opFilm.get(+c.dataset.f));
 };
 $('thZoek').oninput = tekenLijst;
-$('thStart').onclick = () => startSerie(volgorde().slice(0, inst.perKeer || undefined));
+$('thStart').onclick = () => startSerie(volgorde());
 $('wkOud').onloadedmetadata = () => { meetDuur(kaartW, $('wkOud').duration); $('wkDuur').textContent = seconden(duurVan(kaartW)); };
 $('thAnder').onclick = () => { toon('wachtrij'); tekenInstellingen(); tekenApp(); tekenRij(); };
 $('rijThuis').onclick = naarThuis;
@@ -459,8 +462,10 @@ async function zetOudUit(w) {
 function zetOver(w, aan) { aan ? over.add(w.f) : over.delete(w.f); bewaar(LOKAAL.over, [...over]); }
 function pasDuurAan(w, d) { eigenDuur[w.f] = Math.max(1.5, Math.min(10, duurVan(w) + d)); bewaar(LOKAAL.duur, eigenDuur); }
 
-// ---------------------------------------------------------------- serie: voorbeeld → aftellen → opnemen → volgende
-const S = { items: [], pos: 0, staat: 'uit', recs: [], timer: 0, stop: 0, beurt: 0, keer: 0, wakker: null };
+// ---------------------------------------------------------------- serie: voorbeeld → aftellen → opnemen → zelf beoordelen → volgende
+// Eigenaar 2026-12-30: één startknop, de serie gaat door tot je stopt. Na elke opname zie je hem meteen terug, naast het voorbeeld:
+// ✅ goed = meteen versturen (beheerder: meteen voor iedereen in de app), 🔁 opnieuw of ⏭ overslaan. Stoppen = hoeveel je er opnam.
+const S = { items: [], pos: 0, staat: 'uit', recs: [], timer: 0, stop: 0, beurt: 0, keer: 0, wakker: null, clip: null, goed: 0, over: 0, naPauze: '' };
 const HD = document.createElement('canvas'); HD.width = 1280; HD.height = 720;
 let hdAan = false;
 const nuW = () => S.items[S.pos];
@@ -468,7 +473,7 @@ const nuW = () => S.items[S.pos];
 async function startSerie(items) {
   if (!items.length || S.staat !== 'uit') return;
   if (!MIME) { alert('Deze browser kan geen mp4 opnemen. Gebruik de nieuwste Edge of Chrome.'); return; }
-  S.items = items.slice(); S.pos = 0; S.staat = 'laden';
+  Object.assign(S, { items: items.slice(), pos: 0, staat: 'laden', clip: null, goed: 0, over: 0, naPauze: '', extra: null, af: null });
   toon('serie'); zicht = $('srDoek'); tekenSerie(); lichtAan();
   document.documentElement.requestFullscreen?.().catch(() => {});
   navigator.wakeLock?.request('screen').then((l) => { S.wakker = l; }, () => {});
@@ -487,14 +492,17 @@ function laadVoorbeeld(v, w) {
 }
 srVideos.forEach((v) => {
   v.onended = () => {
-    if (S.staat !== 'voorbeeld' || v !== S.video) return;
+    if (v !== S.video) return;
+    if (S.staat === 'kijken') { v.currentTime = 0; v.play().catch(() => {}); return; }   // naast je opname: in een lus
+    if (S.staat !== 'voorbeeld') return;
     if (inst.vb && ++S.keer >= inst.vb) aftellen(); else { v.currentTime = 0; v.play().catch(() => {}); }
   };
   v.onloadedmetadata = () => { meetDuur(opFilm.get(+v.dataset.f), v.duration); if (S.staat === 'voorbeeld' && v === S.video) tekenSerie(); };
   v.onerror = () => { v.dataset.mis = '1'; if (S.staat === 'voorbeeld' && v === S.video) tekenSerie(); };
 });
+const stilTerug = () => $('srTerugVideo').pause();
 function voorbeeld() {
-  stopTimers();
+  stopTimers(); stilTerug();
   const w = nuW();
   if (!w) return eindeSerie();
   if (!voorbeeldVan(w)) return zonderVoorbeeld();
@@ -517,27 +525,25 @@ function zonderVoorbeeld() {
   sein(''); tekenSerie();
 }
 /**
- * 🔀 Nog een gebaar voor dit woord (toets V), meteen na het gewone. Staat er precies één ander gebaar in het woordenboek, dan is
- * dat het voorbeeld; klopt dat niet, dan nog een keer V = zonder voorbeeld. [vorige] = voor het woord dat je net opnam.
+ * 🔀 Nog een gebaar voor dit woord (toets V). Bij het terugkijken: deze is goed, en het andere gebaar komt meteen hierna.
+ * Staat er precies één ander gebaar in het woordenboek, dan is dat het voorbeeld; klopt dat niet, dan nog een keer V = zonder voorbeeld.
  */
-function extraGebaar(vorige) {
-  const w = vorige ? vorigeW() : nuW(); if (!w) return;
-  if (!vorige && w.van && w.vb && S.staat === 'voorbeeld' && !eigenVan(w).length) {
+function extraGebaar() {
+  const w = nuW(); if (!w) return;
+  if (w.van && w.vb && S.staat === 'voorbeeld' && !eigenVan(w).length) {
     opFilm.delete(w.f); S.items.splice(S.pos, 1); S.items.splice(S.pos, 0, nieuweVariant(w.van)); return voorbeeld();
   }
   const hoofd = hoofdVan(w), boek = nogInBoek(hoofd).filter((x) => x !== w && !isKlaar(x));
   const x = nieuweVariant(hoofd, boek.length === 1 ? boek[0] : null);
-  const plek = vorige && S.staat !== 'klaar' ? S.pos : S.pos + 1;
-  S.items.splice(plek, 0, x);
-  // Bij het vorige woord ben je nog: dat extra gebaar komt nu. Anders eerst dit woord afmaken.
-  if (plek === S.pos) voorbeeld(); else { S.extra = x; tekenSerie(); }
+  S.items.splice(S.pos + 1, 0, x); S.extra = x;
+  if (S.staat === 'kijken') keurGoed(); else tekenSerie();
 }
 function stopTimers() {
   clearTimeout(S.timer); clearTimeout(S.stop); S.beurt++;
   S.recs.forEach((r) => { r.onstop = r.onstart = null; if (r.state !== 'inactive') r.stop(); }); S.recs = [];
 }
 function aftellen() {
-  stopTimers(); S.video?.pause();
+  stopTimers(); stilTerug(); S.video?.pause();
   S.staat = 'aftellen'; S.tel = inst.aftel;
   const stap = () => {
     if (S.tel <= 0) return neemOp();
@@ -575,111 +581,142 @@ function neemOp() {
 function opnameKlaar() {
   if (S.staat !== 'opname') return;
   clearTimeout(S.stop); clearTimeout(S.timer);
-  const w = nuW(), duur = Math.round((Date.now() - S.begin) / 100) / 10;
-  S.staat = 'klaar'; S.binnen = false; sein('klaar'); if (inst.piep) piep(440, 160); tekenSerie();
+  const w = nuW(), duur = Math.round((Date.now() - S.begin) / 100) / 10, beurt = S.beurt;
+  S.staat = 'klaar'; sein('klaar'); if (inst.piep) piep(440, 160); tekenSerie();
   const af = S.klaarmaken(); S.recs.forEach((r) => r.stop()); S.recs = [];
-  af.then(([blob, hd]) => {
+  S.af = af.then(([blob, hd]) => {
     clips.filter((c) => c.film === w.f && c.staat === 'nakijken').forEach(wisClip);   // nieuwe poging vervangt de vorige
     const c = { id: nieuwId(w), film: w.f, ...(w.van ? { van: w.van.f, nr: w.nr, vb: w.vb ? w.vb.f : 0 } : {}), blob, hd, staat: 'nakijken', tijd: Date.now(), duur };
-    clips.push(c); bewaarClip(c); zetOver(w, false); S.binnen = true; tekenVorige();
+    clips.push(c); bewaarClip(c); zetOver(w, false);
+    if (beurt === S.beurt && S.staat === 'klaar') kijken(c);
+    else if (S.staat === 'pauze' && nuW() === w) S.clip = c;   // na de pauze eerst deze beoordelen
+    else if (S.staat !== 'uit') wisClip(c);                     // je nam hem al opnieuw op, of sloeg het woord over
+    // Gestopt voordat hij binnen was: dan blijft hij op deze laptop staan om na te kijken.
   });
-  const beurt = S.beurt;
-  S.af = af;
-  S.timer = setTimeout(() => { if (beurt === S.beurt) { S.pos++; voorbeeld(); } }, 700);
 }
-/** 👀 De vorige opname terugkijken (eigenaar 2026-12-27): groot en herhalend; nog een keer ← of R = opnieuw opnemen. */
-const duurW = () => S.staat === 'terug' ? vorigeW() : nuW();
-const vorigeW = () => S.items[S.staat === 'klaar' ? S.pos : S.pos - 1];
-const kijkClip = (w) => w && clips.filter((c) => c.film === w.f && c.staat === 'nakijken').pop();
-async function terugkijken() {
-  if (S.staat === 'klaar') S.pos++;                      // die opname is al binnen
-  stopTimers(); S.video?.pause(); S.staat = 'terug'; sein(''); tekenSerie();
-  const beurt = S.beurt; await S.af;
-  if (beurt !== S.beurt || S.staat !== 'terug') return;
-  const c = kijkClip(vorigeW()); if (!c) return voorbeeld();
+/** 👀 De opname groot terugkijken, in een lus naast het voorbeeld. Daarna zelf kiezen: goed, opnieuw of overslaan. */
+function kijken(c) {
+  stopTimers(); S.clip = c; S.naPauze = ''; S.staat = 'kijken';
   const v = $('srTerugVideo'); URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(c.blob);
-  v.playbackRate = v.defaultPlaybackRate = slomo ? 0.5 : 1; v.play().catch(() => {}); tekenSerie();
+  v.playbackRate = v.defaultPlaybackRate = slomo ? 0.5 : 1; v.play().catch(() => {});
+  if (S.video) { S.video.currentTime = 0; S.video.play().catch(() => {}); }
+  tekenSerie();
 }
-/** De kaart linksonder: stilstaand beeld van de laatste opname. Weg tijdens het aftellen en opnemen. */
-function tekenVorige() {
-  const w = ['voorbeeld', 'pauze', 'klaar'].includes(S.staat) ? vorigeW() : null, c = S.staat === 'klaar' && !S.binnen ? null : kijkClip(w), m = $('srMini');
-  $('srVorige').classList.toggle('verborgen', !c);
-  if (!c) return;
-  $('srVorigeW').textContent = w.woord + (w.van ? ` (${w.nr})` : '');
-  if (m.dataset.c !== c.id) { m.dataset.c = c.id; URL.revokeObjectURL(m.src); m.src = URL.createObjectURL(c.blob) + '#t=' + (c.duur / 2 || 1); }
+/** De opname die je bekijkt weggooien (opnieuw of overslaan). */
+function gooiClip() { if (S.clip) wisClip(S.clip); S.clip = null; stilTerug(); }
+/** ✅ Goed: meteen versturen en door naar het volgende woord. Lukt versturen niet, dan blijft hij op deze laptop en gaat hij vanzelf opnieuw. */
+function keurGoed() {
+  const c = S.clip; if (!c) return;
+  S.clip = null; S.goed++; stilTerug();
+  c.staat = 'uploaden'; ['mis', 'prul', 'bron', 'hdBron', 'snede'].forEach((k) => delete c[k]); bewaarClip(c);
+  verstuur();
+  S.pos++; voorbeeld();
+}
+/** ⏭ Dit woord overslaan (de opname, als die er al is, gaat weg). Het woord komt bij "Overgeslagen" op het beginscherm. */
+function overslaan() {
+  const w = nuW(); if (!w) return;
+  gooiClip(); if (!w.van) zetOver(w, true); S.over++;
+  S.items.splice(S.pos, 1); voorbeeld();
 }
 async function eindeSerie() { await S.af; stopSerie(true); }
 function pauze() {
   if (['uit', 'laden', 'pauze'].includes(S.staat)) return;
-  if (S.staat === 'klaar') S.pos++;                      // die opname is al binnen
-  stopTimers(); S.video?.pause(); S.staat = 'pauze'; sein(''); tekenSerie();
+  S.naPauze = ['kijken', 'klaar'].includes(S.staat) ? 'kijken' : '';   // die opname is nog niet beoordeeld
+  stopTimers(); S.video?.pause(); stilTerug(); S.staat = 'pauze'; sein(''); tekenSerie();
 }
-function stopSerie(kijken) {
-  stopTimers(); S.staat = 'uit'; sein(''); stopCamera(); lichtStraksUit(); zicht = camDoek; hdAan = false;
+function naPauze() {
+  if (S.naPauze === 'kijken' && S.clip) return kijken(S.clip);
+  if (S.naPauze === 'kijken' && S.af) return void S.af.then(() => { if (S.staat === 'pauze') S.clip ? kijken(S.clip) : voorbeeld(); });
+  voorbeeld();
+}
+function stopSerie(eind) {
+  const goed = S.goed, over = S.over;
+  stopTimers(); S.staat = 'uit'; S.clip = null; sein(''); stopCamera(); lichtStraksUit(); zicht = camDoek; hdAan = false;
   srVideos.forEach((v) => { v.pause(); v.removeAttribute('src'); v.dataset.f = ''; v.load(); }); S.video = null;
-  for (const v of [$('srTerugVideo'), $('srMini')]) { URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.dataset.c = ''; v.load(); }
+  const tv = $('srTerugVideo'); URL.revokeObjectURL(tv.src); tv.removeAttribute('src'); tv.load();
   S.wakker?.release().catch(() => {}); S.wakker = null;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  if (kijken && clipsIn('nakijken').length) naarNakijken(); else naarThuis();
+  naarThuis();
+  if (eind) toonEind(goed, over);
 }
 function doeSerie(act) {
-  const w = nuW();
+  const s = S.staat;
   switch (act) {
-    case 'door':      // spatie: verder met de volgende stap
-      if (S.staat === 'voorbeeld') aftellen(); else if (S.staat === 'opname') opnameKlaar(); else if (['pauze', 'terug'].includes(S.staat)) voorbeeld(); break;
-    case 'terug':     // ← : de vorige bekijken, nog een keer ← = opnieuw; tijdens het opnemen meteen opnieuw
-      if (['voorbeeld', 'aftellen', 'pauze', 'klaar'].includes(S.staat)) { if (S.staat === 'klaar' || S.pos > 0) terugkijken(); } else doeSerie('opnieuw');
+    case 'door':      // spatie of Enter: de volgende stap
+      if (s === 'voorbeeld') aftellen(); else if (s === 'opname') opnameKlaar(); else if (s === 'kijken') keurGoed(); else if (s === 'pauze') naPauze(); break;
+    case 'terug':     // ← of PageUp (presentatieklikker): opnieuw opnemen; bij het voorbeeld nog een keer kijken
+      doeSerie(['kijken', 'opname', 'klaar'].includes(s) ? 'opnieuw' : 'nogeens'); break;
+    case 'opnieuw':
+      if (s === 'kijken' || (s === 'pauze' && S.clip)) { gooiClip(); aftellen(); } else if (['aftellen', 'opname', 'klaar'].includes(s)) aftellen();
       break;
+    case 'over': if (['voorbeeld', 'aftellen', 'pauze', 'kijken'].includes(s)) overslaan(); break;
     case 'snij': {    // de opname die je terugkijkt bijsnijden
-      const c = S.staat === 'terug' && kijkClip(vorigeW());
-      if (c) openSnijden(c, vorigeW().woord, () => { bewaarClip(c); $('srMini').dataset.c = ''; if (S.staat === 'terug') { const v = $('srTerugVideo'); URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(c.blob); v.play().catch(() => {}); } });
+      const c = s === 'kijken' && S.clip;
+      if (c) openSnijden(c, nuW().woord, () => { bewaarClip(c); if (S.clip === c && S.staat === 'kijken') { const v = $('srTerugVideo'); URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(c.blob); v.play().catch(() => {}); } });
       break;
     }
-    case 'vorigeOver': doeSerie('opnieuw'); break;
-    case 'opnieuw':   // tijdens het voorbeeld, de pauze of het terugkijken: de vorige; anders deze
-      if (['voorbeeld', 'pauze', 'terug'].includes(S.staat)) { if (S.pos > 0) { S.pos--; aftellen(); } }
-      else if (['aftellen', 'opname', 'klaar'].includes(S.staat)) aftellen();
+    case 'extra': if (['voorbeeld', 'aftellen', 'kijken'].includes(s)) extraGebaar(); break;
+    case 'nogeens':
+      if (s === 'aftellen') voorbeeld(); else if (s === 'pauze') naPauze();
+      else if (['voorbeeld', 'kijken'].includes(s) && S.video) { S.keer = 0; S.video.currentTime = 0; S.video.play().catch(() => {}); }
       break;
-    case 'extra': if (['voorbeeld', 'aftellen'].includes(S.staat)) extraGebaar(false); else if (['pauze', 'terug', 'klaar'].includes(S.staat)) extraGebaar(true); break;
-    case 'extraVorige': if (['voorbeeld', 'pauze', 'terug', 'klaar'].includes(S.staat) && vorigeW()) extraGebaar(true); break;
-    case 'nogeens': if (S.staat === 'pauze' || S.staat === 'aftellen') voorbeeld(); else if (S.staat === 'voorbeeld' && S.video) { S.keer = 0; S.video.currentTime = 0; S.video.play().catch(() => {}); } break;
-    case 'over': if (w && ['voorbeeld', 'aftellen', 'pauze'].includes(S.staat)) { if (!w.van) zetOver(w, true); S.items.splice(S.pos, 1); voorbeeld(); } break;
     case 'pauze': pauze(); break;
     case 'stop': S.af ? S.af.then(() => stopSerie(true)) : stopSerie(true); break;
-    case 'korter': case 'langer': if (duurW()) { pasDuurAan(duurW(), act === 'langer' ? 0.5 : -0.5); tekenSerie(); } break;
-    case 'traag': slomo = !slomo; $('slomo').classList.toggle('aan', slomo); srVideos.forEach((v) => { v.playbackRate = v.defaultPlaybackRate = slomo ? 0.5 : 1; }); $('srTerugVideo').playbackRate = slomo ? 0.5 : 1; tekenSerie(); break;
+    case 'korter': case 'langer': if (nuW()) { pasDuurAan(nuW(), act === 'langer' ? 0.5 : -0.5); tekenSerie(); } break;
+    case 'traag': slomo = !slomo; $('slomo').classList.toggle('aan', slomo); [...srVideos, $('srTerugVideo')].forEach((v) => { v.playbackRate = v.defaultPlaybackRate = slomo ? 0.5 : 1; }); tekenSerie(); break;
   }
 }
 function tekenSerie() {
   const w = nuW(), s = S.staat;
   $('serie').dataset.staat = s;
-  $('srWoord').textContent = s === 'klaar' ? 'Klaar!' : s === 'terug' ? vorigeW()?.woord || '' : w ? w.woord : '';
-  const extra = S.extra && S.items.indexOf(S.extra) > S.pos ? '🔀 Hierna: nog een gebaar voor dit woord' : '', dit = s === 'terug' ? vorigeW() : w;
-  $('srOok').textContent = s === 'klaar' || !dit ? '' : dit.van ? `🔀 Ander gebaar (${dit.nr})${s === 'voorbeeld' ? (dit.vb ? ' · V = zonder dit voorbeeld' : ' · geen voorbeeld') : ''}`
-    : extra || (dit.versie && s !== 'terug' ? dit.ook.slice(0, 3).join(', ') : '');
-  $('serie').classList.toggle('leeg', s === 'voorbeeld' && !!w && !voorbeeldVan(w));
+  $('srWoord').textContent = s === 'klaar' ? 'Klaar!' : w ? w.woord : '';
+  const extra = S.extra && S.items.indexOf(S.extra) > S.pos ? '🔀 Hierna: nog een gebaar voor dit woord' : '';
+  $('srOok').textContent = s === 'klaar' || !w ? '' : w.van ? `🔀 Ander gebaar (${w.nr})${s === 'voorbeeld' ? (w.vb ? ' · V = zonder dit voorbeeld' : ' · geen voorbeeld') : ''}`
+    : extra || (w.versie && s !== 'kijken' ? w.ook.slice(0, 3).join(', ') : '');
+  $('serie').classList.toggle('leeg', ['voorbeeld', 'kijken'].includes(s) && !!w && !voorbeeldVan(w));
   $('srGetal').textContent = s === 'aftellen' ? S.tel : s === 'klaar' ? '✓' : '';
-  $('srZeg').textContent = { laden: 'Camera aan…', voorbeeld: w && !voorbeeldVan(w) ? 'Bedenk het andere gebaar' : 'Kijk even', aftellen: 'Zet je klaar', opname: 'Gebaar nu!', klaar: '', terug: '👀 Terugkijken', pauze: '⏸ Pauze' }[s] || '';
-  $('srTeller').textContent = `${Math.min(S.pos + (s === 'terug' ? 0 : 1), S.items.length)} van ${S.items.length}`;
-  $('srDuur').textContent = duurW() ? seconden(duurVan(duurW())) : '';
+  $('srZeg').textContent = { laden: 'Camera aan…', voorbeeld: w && !voorbeeldVan(w) ? 'Bedenk het andere gebaar' : 'Kijk even', aftellen: 'Zet je klaar', opname: 'Gebaar nu!', klaar: '', kijken: '👀 Is hij goed?', pauze: '⏸ Pauze' }[s] || '';
+  $('srTeller').textContent = S.goed ? `✅ ${nl(S.goed)} opgenomen` : '';
+  $('srDuur').textContent = w ? seconden(duurVan(w)) : '';
   const mis = s === 'voorbeeld' && S.video?.dataset.mis;
   $('srMis').classList.toggle('verborgen', !mis);
   $('srSlomo').classList.toggle('aan', slomo);
-  // Hooguit drie knoppen; wat over de vorige gaat staat op de kaart linksonder. S, W en P werken altijd.
-  tekenVorige();
+  $('srExtra').classList.toggle('verborgen', s !== 'kijken');
+  // Hooguit drie knoppen. W, T, B, V en ↑↓ werken altijd met het toetsenbord.
   $('srKnoppen').innerHTML = ({
     voorbeeld: [['groen', 'door', '⏺ Nu opnemen', 'Spatie'], ['wit', 'over', '⏭ Overslaan', 'S'], ['wit', 'pauze', '⏸ Pauze', 'Esc']],
     aftellen: [['wit', 'nogeens', '👀 Voorbeeld', 'W'], ['wit', 'pauze', '⏸ Pauze', 'Esc']],
     opname: [['groen', 'door', '⏹ Klaar', 'Spatie'], ['wit', 'opnieuw', '🔁 Opnieuw', 'R']],
-    terug: [['groen', 'door', '✅ Goed, verder', 'Spatie'], ['wit', 'opnieuw', '🔁 Opnieuw', 'R']],
-    pauze: [['groen', 'door', '▶ Verder', 'Spatie'], ['inkt', 'stop', '🏁 Stoppen en nakijken', 'Esc']],
-  }[s] || []).filter(Boolean).map(([kl, act, t, k]) => `<button class="knop ${kl}" data-act="${act}">${t}<kbd>${k}</kbd></button>`).join('');
+    kijken: [['groen', 'door', '✅ Goed', 'Enter'], ['wit', 'opnieuw', '🔁 Opnieuw', 'R'], ['wit', 'over', '⏭ Overslaan', 'S']],
+    pauze: [['groen', 'door', '▶ Verder', 'Spatie'], ['inkt', 'stop', '🏁 Stoppen', 'Esc']],
+  }[s] || []).map(([kl, act, t, k]) => `<button class="knop ${kl}" data-act="${act}">${t}<kbd>${k}</kbd></button>`).join('');
 }
 $('serie').onclick = (e) => { const b = e.target.closest('[data-act]'); if (b) { b.blur(); doeSerie(b.dataset.act); } };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) pauze(); });   // Esc sluit eerst volledig scherm
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauze(); else if (Date.now() - laatstVers > 120000) versThuis(); });
 
-// ---------------------------------------------------------------- nakijken: alles tegelijk
+// ---------------------------------------------------------------- gestopt: hoeveel je opnam
+let eind = null;
+function toonEind(goed, over) { eind = { goed, over }; tekenEind(); $('eindVenster').showModal(); $('eiDicht').focus(); }
+function tekenEind() {
+  if (!eind) return;
+  const { goed, over } = eind, weg_ = clipsIn('uploaden'), fout = weg_.filter((c) => c.fout).length, kijk = clipsIn('nakijken').length;
+  $('eiKop').textContent = goed ? '🎉' : '👋';
+  $('eiAantal').textContent = nl(goed);
+  $('eiTekst').textContent = goed === 1 ? 'video opgenomen' : "video's opgenomen";
+  $('eiMeer').innerHTML = [
+    goed && (fout ? `❌ ${fout} nog niet verstuurd. Ze staan veilig op deze laptop en gaan vanzelf opnieuw.`
+      : weg_.length ? `⏳ Nog ${weg_.length} aan het versturen…` : beheerder ? '✅ Ze staan in de app.' : '✅ Verstuurd; de beheerder kijkt ze na.'),
+    over && `⏭ ${over} overgeslagen`,
+    kijk && `👀 ${kijk} ${kijk === 1 ? 'opname wacht' : 'opnames wachten'} nog op je oordeel.`,
+  ].filter(Boolean).join('<br>');
+  $('eiNakijken').classList.toggle('verborgen', !kijk);
+}
+$('eiDicht').onclick = () => $('eindVenster').close();
+$('eiNakijken').onclick = () => { $('eindVenster').close(); naarNakijken(); };
+$('eindVenster').onclose = () => { eind = null; };
+
+// ---------------------------------------------------------------- nakijken: opnames die nog zonder oordeel op deze laptop staan
 let kijkLijst = [], kijkUrls = [];
 function naarNakijken() {
   kijkLijst = clipsIn('nakijken').sort((a, b) => a.tijd - b.tijd);
