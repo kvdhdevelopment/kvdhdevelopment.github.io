@@ -676,7 +676,10 @@ function tekenSerie() {
   $('serie').classList.toggle('leeg', ['voorbeeld', 'kijken'].includes(s) && !!w && !voorbeeldVan(w));
   $('srGetal').textContent = s === 'aftellen' ? S.tel : s === 'klaar' ? '✓' : '';
   $('srZeg').textContent = { laden: 'Camera aan…', voorbeeld: w && !voorbeeldVan(w) ? 'Bedenk het andere gebaar' : 'Kijk even', aftellen: 'Zet je klaar', opname: 'Gebaar nu!', klaar: '', kijken: '👀 Is hij goed?', pauze: '⏸ Pauze' }[s] || '';
-  $('srTeller').textContent = S.goed ? `✅ ${nl(S.goed)} opgenomen` : '';
+  if ($('srAantal').textContent !== String(S.goed)) {   // er is er een bij: even opspringen
+    $('srAantal').textContent = S.goed; $('srAantalT').textContent = S.goed === 1 ? 'video opgenomen' : "video's opgenomen";
+    if (S.goed) { $('srTeller').classList.remove('erbij'); void $('srTeller').offsetWidth; $('srTeller').classList.add('erbij'); }
+  }
   $('srDuur').textContent = w ? seconden(duurVan(w)) : '';
   const mis = s === 'voorbeeld' && S.video?.dataset.mis;
   $('srMis').classList.toggle('verborgen', !mis);

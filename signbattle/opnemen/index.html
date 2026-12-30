@@ -236,6 +236,11 @@ body:has(#serie:not(.verborgen)) #kader{border-top-width:0}   /* daar is de stro
 .strook .w{font:700 clamp(40px,11vh,120px)/1.05 Fredoka,sans-serif;overflow-wrap:anywhere}
 .strook .tel{font:700 20vh/1 Fredoka,sans-serif;min-width:.7em}.strook .tel:empty{display:none}
 .strook .tel.pof{animation:pof .9s ease-out}
+/* teller: hoeveel video's in deze reeks (eigenaar 2026-12-30) */
+.strook>.teller{position:absolute;left:3vmin;top:2.2vh;display:flex;align-items:baseline;gap:8px;background:#fff;color:var(--inkt);border:3px solid var(--inkt);border-radius:999px;padding:4px 16px 6px;box-shadow:0 3px 0 var(--inkt)}
+.strook>.teller b{font:700 clamp(26px,4.4vh,44px)/1 Fredoka,sans-serif}.strook>.teller span{font-weight:800;font-size:clamp(14px,2vh,20px)}
+.strook>.teller.erbij{animation:erbij .7s ease-out}
+@keyframes erbij{0%{transform:scale(1)}30%{transform:scale(1.35);background:#D6F5E4}100%{transform:scale(1)}}
 #serie[data-staat=aftellen] .strook{background:#FF9F1C;animation:klop2 1s infinite}
 #serie[data-staat=opname] .strook{background:#0A5C2E;color:#fff}
 #serie[data-staat=opname] .vul{display:block}
@@ -345,7 +350,7 @@ canvas.schuif{cursor:grab;touch-action:none}canvas.schuif:active{cursor:grabbing
 
   <!-- Serie: voorbeeld, aftellen, opnemen, volgende -->
   <section id="serie" class="verborgen">
-    <div class="strook"><i class="vul" id="srVul"></i><span class="tel" id="srGetal"></span><div><div class="zeg" id="srZeg"></div><div class="w" id="srWoord"></div><div id="srOok"></div></div></div>
+    <div class="strook"><i class="vul" id="srVul"></i><div class="teller" id="srTeller" title="Zoveel video's heb je in deze reeks opgenomen"><b id="srAantal">0</b><span id="srAantalT">video's opgenomen</span></div><span class="tel" id="srGetal"></span><div><div class="zeg" id="srZeg"></div><div class="w" id="srWoord"></div><div id="srOok"></div></div></div>
     <div class="srMidden">
       <div class="paneel" id="srVoor">
         <video id="srA" muted playsinline preload="auto"></video><video id="srB" class="verborgen" muted playsinline preload="auto"></video>
@@ -361,7 +366,7 @@ canvas.schuif{cursor:grab;touch-action:none}canvas.schuif:active{cursor:grabbing
     <div class="srOnder">
       <div><button class="knop wit klein verborgen" id="srExtra" data-act="extra" title="Deze is goed. Daarna neem je nog een ander gebaar voor hetzelfde woord op.">➕ Nog een gebaar voor dit woord<kbd>V</kbd></button></div>
       <div class="knoppen" id="srKnoppen"></div>
-      <div class="rechts"><span class="t" id="srTeller"></span>
+      <div class="rechts">
         <div class="pm" title="Duur van deze opname (↑ en ↓)">⏱ <button data-act="korter">−</button><span id="srDuur"></span><button data-act="langer">+</button></div></div>
     </div>
   </section>
@@ -1423,7 +1428,7 @@ document.addEventListener('keydown', (e) => {
   if (act) { e.preventDefault(); doe(act); }
 });
 </script>
-<script src="vervangen.js?v=10"></script>
+<script src="vervangen.js?v=11"></script>
 <script src="uitsnede.js?v=1"></script>
 <script>verder();</script>
 </body>
